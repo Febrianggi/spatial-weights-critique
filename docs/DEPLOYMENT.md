@@ -3,7 +3,7 @@
 ## Website (GitHub Pages)
 
 The website is the landing page `index.html`, the knitted report `reports/Columbus_Spatial_Analysis.html`
-and the dashboard `dashboard_html/index.html`. Both pages are self-contained (figures, data and fonts are
+and the dashboard `dashboard_html/index.html`. The report and dashboard are self-contained (figures, data and fonts are
 embedded), and every link between them is relative, so the same files work when opened from a local folder
 and when served from `https://<user>.github.io/<repository>/`.
 

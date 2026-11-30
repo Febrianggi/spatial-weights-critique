@@ -1,5 +1,5 @@
-"""Uji dashboard HTML (satu halaman, khusus CRIME): konsol bersih, kontrol berfungsi, mobile tanpa overflow,
-dan angka yang tampil sama dengan CSV hasil Rmd. Jalankan: python3 -I test_html_dashboard.py <proyek> <folder_screenshot>"""
+"""Test the HTML dashboard (single page, CRIME only): clean console, working controls, no mobile overflow,
+and displayed numbers match the Rmd CSV outputs. Run: python tests/test_html_dashboard.py <project_dir> <screenshot_dir>"""
 import csv, json, os, sys, pathlib
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -16,7 +16,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=proj))
 Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/dashboard_html/index.html"
-url = base + "?lang=id"          # angka diperiksa dengan format Indonesia; versi Inggris diperiksa terpisah di bawah
+url = base + "?lang=id"          # numbers checked in Indonesian locale; English version checked separately below
 V = "CRIME"
 glob = list(csv.DictReader(open(proj / "output/csv/05_global_moran_geary_semua_spesifikasi.csv", encoding="utf-8")))
 G = {(r["var"], r["spec_id"], r["index"]): r for r in glob}
@@ -37,7 +37,7 @@ def check_cards(page, spec):
         dd = cards.nth(i).locator("dd").all_inner_texts()
         assert dd[2] == fmt(float(r["z_perm"]), 3) and dd[3] == fp(float(r["p_two"])), (spec, ix, dd)
         assert dd[6] == fmt(float(r["es"]), 4), (spec, ix, "ES", dd[6], r["es"])
-    # panel simulasi di kartu hasil dan rincian mengikuti matriks yang sama
+    # simulation panel in result cards and details follow the same matrix
     sim = page.locator(".side .wstats").first.inner_text()
     assert fmt(float(C[spec]["K3 penyesalan maks Moran"]), 3) in sim, (spec, sim)
     assert labs[spec] in page.inner_text("#detail h3"), (spec, page.inner_text("#detail h3"))
@@ -89,11 +89,11 @@ with sync_playwright() as p:
     page.click("#btnRef")
     check_cards(page, "queen_W"); n += 1
     page.screenshot(path=str(shots / "html_desktop_awal.png"), full_page=True)
-    # rekomendasi
+    # recommendation
     best = min((r for r in crit if r["K1 Moran"] == "Wajar"), key=lambda r: float(r["K3 penyesalan maks Moran"]))
     assert page.inner_text(".hero .pick").strip() == best["Spesifikasi"]
     page.click("#btnRec"); check_cards(page, best["W"]); n += 1
-    # keluarga + parameter + skema
+    # family + parameter + weighting scheme
     page.get_by_role("button", name="K tetangga terdekat", exact=True).click()
     page.select_option("#selParam", "k = 6"); check_cards(page, "knn6_W"); n += 1
     page.locator("#segStyle button").first.click(); check_cards(page, "knn6_B"); n += 1
@@ -113,7 +113,7 @@ with sync_playwright() as p:
     page.select_option("#selParam", "d ≤ 0.90")
     page.locator("#segStyle button").last.click()
     check_cards(page, "band090_W"); n += 1
-    # lapisan peta + link
+    # map layers + neighbour links
     page.click("#tab-maps")
     page.click("#btnRef")
     page.set_viewport_size({"width": 1120, "height": 640})
@@ -153,7 +153,7 @@ with sync_playwright() as p:
         assert page.locator("#mapLisa path.reg").count() == 49
     page.check("#chkLinks"); assert page.locator("#mapVal line").count() > 0
     page.click("#btnRef"); check_cards(page, "queen_W"); n += 1
-    # tabel 32 matriks + kolom simulasi
+    # 32-matrix table + simulation columns
     assert page.locator("#cmp tbody tr").count() == 32
     for tid, nrow in [("#sensNum", 6), ("#sensInf", 7), ("#sensOut", 6), ("#cmpTbl", 6)]:
         assert page.locator(f"{tid} tbody tr").count() == nrow, tid
@@ -194,7 +194,7 @@ with sync_playwright() as p:
     with open(d1.value.path(), encoding="utf-8-sig", newline="") as downloaded:
         assert [r["spec_id"] for r in csv.DictReader(downloaded)] == default_order
     assert d1.value.suggested_filename.endswith(".csv") and d2.value.suggested_filename.endswith(".json")
-    # simulasi: penyesalan dan daya = CSV
+    # simulation: regret and power match CSV
     f3 = lambda x: fmt(float(x), 3); f2 = lambda x: fmt(float(x), 2)
     assert page.locator("#board button, #bars [role=button]").count() == 0 and page.locator("#bars .brow").count() == 32
     page.click("#tab-simulation")
@@ -263,12 +263,12 @@ with sync_playwright() as p:
     assert pin_motion().get("frames") is None
     assert page.evaluate("document.getAnimations().every(a => a.id !== 'dashboard-motion')")
     page.emulate_media(reduced_motion="no-preference")
-    # semua 32 matriks: kartu hasil = CSV
+    # all 32 matrices: result cards match CSV
     for s in sorted({k[1] for k in G}):
         page.evaluate(f"selectSpec('{s}')"); check_cards(page, s); n += 1
     page.evaluate("selectSpec('queen_W')")
     page.screenshot(path=str(shots / "html_desktop_penuh.png"), full_page=True)
-    # ---- versi Inggris (bawaan): format angka, terjemahan, dan bagian tujuan ----
+    # ---- English version (default): number format, translations, and purpose section ----
     e = b.new_page(viewport={"width": 1400, "height": 900})
     e.on("pageerror", lambda x: errors.append(str(x)))
     e.goto(base); e.wait_for_selector("[role=tab][aria-selected=true]")

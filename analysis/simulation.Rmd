@@ -5,8 +5,8 @@ Writes output/simulasi/ and output/rds/simulasi_crime.rds, and injects the resul
 -->
 
 ```{r sim-setup}
-# Bab revisi: simulasi robustness matriks bobot untuk satu variabel (CRIME).
-# Bisa dijalankan sebagai bab dalam Rmd utama (objek LW, col sudah ada) atau berdiri sendiri.
+# Revision chapter: weights-matrix robustness simulation for one variable (CRIME).
+# Can run as a child of the main Rmd (LW and col already loaded) or standalone.
 suppressPackageStartupMessages({ library(sf); library(spdep); library(dplyr); library(tidyr); library(ggplot2); library(knitr) })
 if (!exists("LW"))  LW  <- readRDS("output/rds/weights_listw.rds")
 if (!exists("col") || !inherits(col, "sf")) col <- st_read("data/geoda_sal/columbus.shp", quiet = TRUE)
@@ -20,21 +20,20 @@ sim_png <- function(p, name, w = 9, h = 6) ggsave(file.path(SIM_OUT, paste0(name
 SIM_SEED <- 20261117L; A <- 0.05
 x0  <- col$CRIME; n <- length(x0)
 ids <- names(LW); Wd <- lapply(LW, listw2mat)
-lab <- setNames(sub("_B$", " · B", sub("_W$", " · W", ids)), ids)
 lab <- setNames(c("Queen · B","Queen · W","Rook · B","Rook · W",
                   paste0("k = ", rep(c(2,3,4,5,6,8), each = 2), c(" · B"," · W")),
                   paste0("d ≤ ", rep(c("0,62","0,75","0,90","1,10","1,35","1,65"), each = 2), c(" · B"," · W")),
                   "1/d · mentah","1/d · W","1/d² · mentah","1/d² · W"), ids)
 fam <- setNames(rep(c("Contiguity","KNN","Distance band","Inverse distance"), c(4,12,12,4)), ids)
 
-# I dan C tervektorisasi untuk banyak kumpulan data sekaligus (kolom X = satu kumpulan data)
+# Vectorized I and C across multiple datasets at once (each column of X is one dataset)
 stat_IC <- function(W, X) {
   Z <- sweep(X, 2, colMeans(X)); m2 <- colSums(Z^2); S0 <- sum(W)
   q <- colSums(Z * (W %*% Z)); rc <- rowSums(W) + colSums(W)
   list(I = n / S0 * q / m2, C = (n - 1) / (2 * S0) * (colSums(rc * Z^2) - 2 * q) / m2)
 }
-# Momen randomisasi. Semua data simulasi adalah susunan ulang nilai CRIME, sehingga kurtosis
-# (dan karenanya E dan Var di bawah H0 randomisasi) sama untuk setiap ulangan: cukup dihitung sekali per W.
+# Randomization moments. All simulated datasets are rearrangements of CRIME, so kurtosis
+# (and thus E and Var under randomization H0) is identical across replications: compute once per W.
 mom <- t(sapply(ids, function(id) {
   m <- moran.test(x0, LW[[id]], randomisation = TRUE, zero.policy = TRUE)$estimate
   g <- geary.test(x0, LW[[id]], randomisation = TRUE, zero.policy = TRUE)$estimate
@@ -44,26 +43,26 @@ mom <- t(sapply(ids, function(id) {
 
 ```{r sim-tests}
 set.seed(SIM_SEED)
-Q  <- Wd[["queen_B"]]; QW <- Wd[["queen_W"]]
+Q  <- Wd[["queen_B"]]
 one <- function(W, x) { s <- stat_IC(W, matrix(x)); c(I = s$I, C = s$C) }
 obs <- t(sapply(ids, function(id) one(Wd[[id]], x0)))
 
-# U1. Implementasi = spdep
+# U1. Implementation = spdep
 u1 <- max(sapply(ids, function(id) max(abs(obs[id, "I"] - moran(x0, LW[[id]], n, Szero(LW[[id]]), zero.policy = TRUE)$I),
                                        abs(obs[id, "C"] - geary(x0, LW[[id]], n, n - 1, Szero(LW[[id]]), zero.policy = TRUE)$C))))
-# U2. Label: ubah urutan wilayah pada x dan W secara bersamaan (P x, P W P')
+# U2. Labels: reorder regions in x and W together (P x, P W P')
 u2 <- max(sapply(1:200, function(r) { p <- sample(n); max(sapply(ids, function(id) max(abs(one(Wd[[id]][p, p], x0[p]) - obs[id, ])))) }))
-# U3. Letak: susunan ulang tetangga. Jumlah tetangga tiap wilayah dipertahankan, tetapi siapa tetangganya diacak.
+# U3. Placement: rewire neighbours. Keep each region's neighbour count, but randomize who the neighbours are.
 rewire <- function(W) { R <- matrix(0, n, n); for (i in 1:n) { k <- sum(W[i, ] > 0); R[i, sample(setdiff(1:n, i), k)] <- 1 }; R }
 rw <- t(replicate(999, one(rewire(Q), x0)))
-# U4. Diagonal: w_ii = 1 pada Queen biner
+# U4. Diagonal: w_ii = 1 on binary Queen
 QD <- Q + diag(n); od <- one(QD, x0); z <- x0 - mean(x0)
-u4_I_pred <- n / sum(QD) * (sum(z * (Q %*% z)) + sum(z^2)) / sum(z^2)     # I dengan diagonal (rumus)
-u4_C_pred <- obs["queen_B", "C"] * sum(Q) / sum(QD)                         # C hanya berubah lewat S0
-# U5. Simetrisasi (W + W')/2 dan U6. skala c·W
+u4_I_pred <- n / sum(QD) * (sum(z * (Q %*% z)) + sum(z^2)) / sum(z^2)     # I with diagonal (closed-form formula)
+u4_C_pred <- obs["queen_B", "C"] * sum(Q) / sum(QD)                         # C changes only through S0
+# U5. Symmetrization (W + W')/2 and U6. scaling c·W
 u5 <- max(sapply(ids, function(id) max(abs(one((Wd[[id]] + t(Wd[[id]])) / 2, x0) - obs[id, ]))))
 u6 <- max(sapply(ids, function(id) max(abs(one(7.3 * Wd[[id]], x0) - obs[id, ]))))
-# U7. Momen randomisasi analitik vs momen 9.999 permutasi
+# U7. Analytic randomization moments vs 9,999-permutation moments
 P <- replicate(9999, sample(x0))
 emp <- t(sapply(ids, function(id) { s <- stat_IC(Wd[[id]], P); c(mean(s$I), sd(s$I), mean(s$C), sd(s$C)) }))
 u7 <- max(abs(emp[, c(2, 4)] / mom[, c("sdI", "sdC")] - 1))
@@ -110,7 +109,7 @@ gen_X <- function(g, s, R) {
                  solve(diag(n) - s * Wd[[gW[g]]], E))
   to_crime(Y)
 }
-test_all <- function(X) {               # keputusan untuk 32 W: +1 positif, -1 negatif, 0 tidak signifikan
+test_all <- function(X) {               # decisions for 32 W: +1 positive, -1 negative, 0 not significant
   zc <- qnorm(1 - A / 2)
   do.call(rbind, lapply(ids, function(id) {
     s <- stat_IC(Wd[[id]], X)
@@ -123,7 +122,7 @@ summ <- function(d, g, lv, par) d |> group_by(W) |>
             agree = mean(dI == dC), mean_I = mean(I), mean_C = mean(C), .groups = "drop") |>
   mutate(gen = g, level = lv, param = par)
 
-# Kalibrasi: untuk tiap pembangkit, cari parameter kekuatan yang membuat daya Moran terbaik = 0,30/0,50/0,70/0,90
+# Calibration: for each generator, find the strength parameter where best Moran power = 0.30/0.50/0.70/0.90
 set.seed(SIM_SEED)
 GRID <- seq(0.05, 0.95, by = 0.05)
 cal_grid <- bind_rows(lapply(GEN, function(g) bind_rows(lapply(GRID, function(s)
@@ -149,7 +148,7 @@ sim_csv(cal_out, "S02a_kalibrasi_kekuatan"); sim_csv(cal_grid, "S02b_grid_kalibr
 ```
 
 ```{r sim-verify}
-# V1. Uji analitik vs uji permutasi 999 kali pada 300 ulangan nol untuk 4 matriks
+# V1. Analytic test vs 999-permutation test on 300 null replications for 4 matrices
 set.seed(SIM_SEED + 1)
 perm_p <- function(W, x, R = 999) { s0 <- stat_IC(W, matrix(x)); s <- stat_IC(W, replicate(R, sample(x)))
   c(pI = min(1, 2 * min(mean(c(s$I, s0$I) >= s0$I), mean(c(s$I, s0$I) <= s0$I))),
@@ -163,11 +162,11 @@ v1 <- bind_rows(lapply(chkW, function(id) {
              `Size permutasi C` = mean(pp[, "pC"] <= A), `Size analitik C` = mean(aa$dC != 0),
              `Keputusan C sama (%)` = 100 * mean((pp[, "pC"] <= A) == (aa$dC != 0)), check.names = FALSE)
 }))
-# V2. Moran rata-rata naik monoton terhadap kekuatan pola pada matriks pembangkitnya sendiri
+# V2. Mean Moran increases monotonically with pattern strength across all generators
 v2 <- sim |> filter(gen != "H0") |> group_by(gen, level) |> summarise(m = mean(mean_I), .groups = "drop") |>
   arrange(gen, level) |> group_by(gen) |> summarise(`Monoton naik` = all(diff(m) > 0),
   `Rata-rata I (tingkat 0,30)` = first(m), `Rata-rata I (tingkat 0,90)` = last(m)) |> mutate(gen = glab[gen])
-# V3. Reprodusibilitas: skenario G1, rho = 0,30 diulang dengan seed yang sama
+# V3. Reproducibility: scenario G1, rho = 0.30 repeated with the same seed
 rep_once <- function() { set.seed(99); E <- matrix(rnorm(n * 200), n, 200)
   test_all(to_crime(solve(diag(n) - 0.3 * Wd[["queen_W"]], E))) }
 v3 <- identical(rep_once(), rep_once())
@@ -248,7 +247,7 @@ p_cur; sim_png(p_cur, "S08_kurva_daya", 12, 5.5)
 ```
 
 ```{r sim-robust-check}
-# Kepekaan klasifikasi terhadap batas: apakah matriks rekomendasi tetap sama bila batas diubah?
+# Sensitivity of the recommendation to selection rules: does the recommendation stay the same when the rule changes?
 rec_id <- crit |> filter(`K1 Moran` == "Wajar") |> slice_min(`K3 penyesalan maks Moran`, n = 1, with_ties = FALSE) |> pull(W)
 rec_C  <- crit |> filter(`K1 Geary` == "Wajar") |> slice_min(`K3 penyesalan maks Geary`, n = 1, with_ties = FALSE) |> pull(W)
 alt_rule <- reg |> group_by(W) |> summarise(mean_reg = mean(regI), q90 = quantile(regI, .9), .groups = "drop") |>
@@ -262,17 +261,15 @@ sens_rule <- data.frame(
                      { w <- reg |> filter(level <= .50) |> group_by(W) |> summarise(m = max(regI)) |>
                          filter(W %in% alt_rule$W) |> arrange(m); paste(lab[w$W[1:3]], collapse = "; ") }),
   check.names = FALSE)
-nb_stat <- c(robust = sum(crit$Kelas == "Robust"), menengah = sum(crit$Kelas == "Menengah"), sensitif = sum(crit$Kelas == "Sensitif"))
 kt(sens_rule); sim_csv(sens_rule, "S09_kepekaan_aturan")
-rcr <- crit |> filter(W == rec_id)
 rec_J <- crit |> filter(`K1 Moran` == "Wajar", `K1 Geary` == "Wajar") |> arrange(`Penyesalan maks gabungan`) |> head(3)
-se_pow <- sqrt(.25 / R1); se_reg <- sqrt(2) * se_pow   # SE daya terburuk (p = 0,5) dan SE selisih dua daya
+se_pow <- sqrt(.25 / R1); se_reg <- sqrt(2) * se_pow   # worst-case SE of power (p = 0.5) and SE of the difference of two powers
 both_rob <- crit$Spesifikasi[crit$Kelas == "Robust" & crit$`Kelas (Geary)` == "Robust"]
 both_sen <- crit$Spesifikasi[crit$Kelas == "Sensitif" & crit$`Kelas (Geary)` == "Sensitif"]
 ```
 
 ```{r sim-export, include = FALSE}
-# Ekspor hasil simulasi untuk dashboard HTML (sumber tunggal: bab ini). Tidak ada statistik yang dihitung ulang di dashboard.
+# Export simulation results for the HTML dashboard (single source: this chapter). No statistics are recomputed in the dashboard.
 crit_js <- crit |> transmute(W, label = Spesifikasi, family = Keluarga,
   size_I = `Size Moran`, size_C = `Size Geary`, pow_I = `K2 daya rata-rata Moran`, pow_C = `K2 daya rata-rata Geary`,
   reg_I = `K3 penyesalan maks Moran`, reg_C = `K3 penyesalan maks Geary`, reg_J = `Penyesalan maks gabungan`,

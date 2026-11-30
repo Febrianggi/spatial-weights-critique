@@ -45,8 +45,7 @@ gC <- glob |> filter(var == "CRIME")
 gM <- filter(gC, index == "Moran's I") |> arrange(order); gG <- filter(gC, index == "Geary's C") |> arrange(order)
 rM <- gM[gM$spec_id == REF, ]; rG <- gG[gG$spec_id == REF, ]
 I_lo <- gM$spec_id[which.min(gM$stat)]; I_hi <- gM$spec_id[which.max(gM$stat)]
-C_lo <- gG$spec_id[which.min(gG$stat)]; C_hi <- gG$spec_id[which.max(gG$stat)]
-sigM <- sum(gM$signif); sigG <- sum(gG$signif); n_neg <- sum(gC$conclusion == "Negatif")
+sigM <- sum(gM$signif); sigG <- sum(gG$signif)
 dC <- desc[desc$Variabel == "CRIME", ]
 aC <- agree |> filter(var == "CRIME"); n_agree <- sum(aC$M == aC$G)
 only_M <- sum(aC$kategori == "Hanya Moran signifikan"); only_G <- sum(aC$kategori == "Hanya Geary signifikan")
@@ -59,14 +58,12 @@ fdr_hi <- names(fdr)[which.max(fdr)]; n_zero <- sum(fdr == 0)
 lC <- lisa |> filter(var == "CRIME")
 ref_sig <- lC |> filter(spec_id == REF, class_fdr != "NS") |> arrange(POLYID)
 hh_ref <- ref_sig$POLYID[ref_sig$class_fdr == "HH"]
-crR <- cr; raw_ref <- sum(crR$p < ALPHA)
-stabC <- region_stab |> filter(var == "CRIME")
+raw_ref <- sum(cr$p < ALPHA)
 ever_sig <- lC |> group_by(POLYID) |> summarise(k = sum(class_fdr != "NS"), .groups = "drop")
 n_ever <- sum(ever_sig$k > 0); n_always <- sum(ever_sig$k == nrow(specs))
 lsupC <- loc_sup |> filter(var == "CRIME")
 gi_hot <- lsupC$POLYID[lsupC$Gi_class == "Hot spot"]; gi_cold <- lsupC$POLYID[lsupC$Gi_class == "Cold spot"]
 lc_sig <- sum(lsupC$localC_class != "Tidak signifikan")
-glC <- gl |> filter(var == "CRIME"); gl_pct <- 100 * mean(glC$Sejalan)
 min_same <- min(lsC$`Sama dgn acuan, FDR (%)`); min_same_w <- lsC$spec_id[which.min(lsC$`Sama dgn acuan, FDR (%)`)]
 ssC <- glob |> filter(var == "CRIME") |> group_by(index) |> summarise(pmin = min(p_two), wmin = spec_id[which.min(p_two)],
   pmax = max(p_two), wmax = spec_id[which.max(p_two)], pct = 100 * mean(signif), .groups = "drop")
@@ -113,13 +110,10 @@ local_txt <- function(spec, l) {
   else sprintf("%d lingkungan signifikan: %s", tot, paste(parts, collapse = "; "))
 }
 cls_all <- lC |> group_by(spec_id) |> summarise(HH = sum(class_fdr == "HH"), LL = sum(class_fdr == "LL"), OUT = sum(class_fdr %in% c("HL", "LH")))
-rec_sig <- lC |> filter(spec_id == rec_id, class_fdr != "NS")
 hh_mean <- mean(col$CRIME[hh_ref]); city_mean <- mean(col$CRIME)
 # how central the High-High neighbourhoods are: share of the 49 at least as close to the CBD (DISCBD) as the farthest of them
 hh_cbd_pct <- if (length(hh_ref)) 100 * mean(col$DISCBD <= max(col$DISCBD[hh_ref])) else NA
 n_half <- sum(ever_sig$k >= nrow(specs) / 2); half_ids <- sort(ever_sig$POLYID[ever_sig$k >= nrow(specs) / 2])
-cls_txt <- function(x, l) { t <- table(factor(x, c("HH", "LL", "HL", "LH"))); t <- t[t > 0]
-  and_list(sprintf("%d %s", t, LISA_LAB[[l]][names(t)]), l) }
 ```
 
 <meta name="title-en" content="When the definition of neighbour changes spatial reality">

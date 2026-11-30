@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='24' height='26' fill='%23FAFAF7' stroke='%2317233B' stroke-width='2'/%3E%3Cpath d='M9 3v26' stroke='%237D1F31' stroke-width='3'/%3E%3Cpath d='M12 10h13M12 15h13M12 20h13M12 25h13' stroke='%23C9D3DF' stroke-width='1.5'/%3E%3C/svg%3E">
-<title>Columbus · Sensitivitas Moran's I dan Geary's C</title>
+<title>Columbus · CRIME · Sensitivity of Moran's I and Geary's C</title>
 <style>
 /*__FONTS__*/
 :root{
   /* statistical-archive tokens, shared with report_assets/report.css and index.html */
-  --bg:#F1F1EC; --bg-2:#E9EAE4; --surface:#FAFAF7; --surface-2:#F0F2F4;
+  --bg:#F1F1EC; --surface:#FAFAF7; --surface-2:#F0F2F4;
   --line:#C9D3DF; --line-strong:#9AA7B8;
   --text:#17233B; --muted:#4B5566; --faint:#5A6271;
   --accent:#7D1F31; --accent-ink:#fff; --accent-soft:rgba(125,31,49,.08);
-  /* encoding data */
+  /* data encoding */
   --moran:#24477A; --geary:#9A3D24; --pos:#A3263A; --neg:#24477A; --ns:#9AA0A8;
-  --success:#2D6A4A; --warning:#8d560d; --danger:#A3263A;
+  --danger:#A3263A;
   --robust:#2D6A4A; --mid:#5F6673; --sens:#A3263A;
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
-  --r-sm:3px; --r-md:4px; --r-lg:5px; --r-xl:6px;
+  --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --r-sm:3px; --r-md:4px; --r-lg:5px;
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   color-scheme:light;
@@ -61,9 +61,8 @@ header.top{border-bottom:1px solid var(--line)}
 .compare-plate figcaption strong{font-size:13px;color:var(--accent)}
 .compare-map{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:center}
 .compare-map svg{display:block;width:100%;height:auto;max-height:300px}
-.compare-map .reg{cursor:pointer;stroke:#fff;stroke-width:.85px;vector-effect:non-scaling-stroke}
+.compare-map .reg{cursor:pointer;stroke:#fff;stroke-width:.85px;vector-effect:non-scaling-stroke;transition:fill 460ms ease-in-out}
 .compare-map .reg:hover{stroke:var(--text);stroke-width:1.8px}
-.compare-map .reg{transition:fill 460ms ease-in-out}
 @keyframes show-links{from{opacity:0}to{opacity:1}}
 .neighbour-links{animation:show-links 320ms ease-out}
 .compare-outline{fill:none;stroke:var(--text);stroke-width:2px;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -131,7 +130,7 @@ section{margin-bottom:var(--s7)}
 .sec-head p{max-width:720px;font-size:14px}
 .panel{background:var(--surface);border:1px solid var(--line);border-top:1.5px solid var(--text);padding:var(--s5)}
 
-/* ---------- hasil ---------- */
+/* ---------- results ---------- */
 .result{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s4)}
 .idx{grid-column:span 4;position:relative;overflow:hidden}
 .idx::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--moran)}
@@ -147,8 +146,7 @@ section{margin-bottom:var(--s7)}
 .wstats div{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .wstats b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 
-/* ---------- peta ---------- */
-.maps{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+/* ---------- maps ---------- */
 .analysis-maps figcaption{display:grid;align-content:space-between;align-items:start;justify-content:start;gap:var(--s2);padding-block:var(--s3)}
 .analysis-maps figcaption h3{max-width:32ch}
 .analysis-maps .field,.analysis-maps select{max-width:100%}
@@ -166,7 +164,7 @@ section{margin-bottom:var(--s7)}
 .check{display:inline-flex;align-items:center;gap:var(--s2);font-size:14px;min-height:44px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 
-/* ---------- grafik ---------- */
+/* ---------- charts ---------- */
 .charts{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--s4)}
 .chart svg{display:block;width:100%}
 .axis text{font:11.5px var(--font);font-variant-numeric:tabular-nums;fill:var(--faint)}
@@ -180,7 +178,7 @@ section{margin-bottom:var(--s7)}
 .dotplot .row.sel .spec-label{font-weight:650;color:var(--accent)}
 .dotplot .fam{font-size:12px;font-weight:600;color:var(--muted);padding:var(--s3) 8px 2px}
 
-/* ---------- tabel ---------- */
+/* ---------- tables ---------- */
 .seg button,#dashboard-tabs button,.dotplot .row,.bars .brow,.pheat .rl,.pheat .c,#cmp th button{position:relative}
 .moving-highlight{position:absolute;inset:0;border:2px solid var(--accent);border-radius:2px;pointer-events:none;z-index:2;transform-origin:top left}
 #dashboard-tabs .moving-highlight,#cmp .moving-highlight{top:auto;height:3px;border:0;background:var(--accent)}
@@ -213,11 +211,10 @@ tbody tr:hover td{background:var(--surface-2)}
 .state.err{border-color:var(--danger);color:var(--danger);background:rgba(163,38,58,.06)}
 footer{border-top:1.5px solid var(--text);padding:var(--s5) 0;color:var(--muted);font-size:13px}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--text);color:var(--surface);font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:var(--r-md);max-width:300px;display:none;box-shadow:0 8px 24px rgba(20,39,57,.22)}
-#tip b{color:inherit}
-#tip b{font-weight:650}
+#tip b{color:inherit;font-weight:650}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---------- simulasi ---------- */
+/* ---------- simulation ---------- */
 .answer{display:grid;grid-template-columns:1.35fr 1fr;gap:var(--s4)}
 .answer .hero{padding:var(--s6);background:var(--surface);border:1px solid var(--line);border-top:1.5px solid var(--text);border-left:3px solid var(--accent);display:flex;flex-direction:column;position:relative;overflow:hidden}
 .hero .q{font-size:15px;color:var(--muted)}
@@ -280,18 +277,17 @@ footer{border-top:1.5px solid var(--text);padding:var(--s5) 0;color:var(--muted)
 .evid li:last-child{border-bottom:0}
 .evid b{font:600 20px var(--serif);white-space:nowrap;color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
 .purpose>*{min-width:0}
-.answer>*,.split>*,.split3>*,.two>*,.charts>*,.maps>*,.classboard>*{min-width:0}
+.answer>*,.split>*,.split3>*,.two>*,.charts>*,.classboard>*{min-width:0}
 
 @media (max-width:1080px){
-  .idx,.side{grid-column:span 6} .side{grid-column:span 12;flex-direction:row;flex-wrap:wrap} .side>*{flex:1 1 280px}
+  .idx{grid-column:span 6} .side{grid-column:span 12;flex-direction:row;flex-wrap:wrap} .side>*{flex:1 1 280px}
   .charts,.concl,.answer,.split3,.purpose{grid-template-columns:1fr}
   .mult{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:760px){
   .wrap{padding:0 var(--s4)}
   .atlas-compare{padding-block:var(--s5)}
-  .idx{grid-column:span 12} .maps,.two,.split,.classboard{grid-template-columns:1fr}
-  .toolbar{position:static}
+  .idx{grid-column:span 12} .two,.split,.classboard{grid-template-columns:1fr}
   .toolbar .field{flex:1 1 100%} .seg button{flex:1 1 auto} .toolbar select{width:100%}
   .dotplot .row{grid-template-columns:104px 1fr}
   .answer .hero{padding:var(--s5)}
@@ -359,8 +355,6 @@ footer{border-top:1.5px solid var(--text);padding:var(--s5) 0;color:var(--muted)
     </div>
   </div>
 
-
-
 <div class="wrap" id="app">
   <div class="state" id="loading">Loading results…</div>
 </div></main>
@@ -371,10 +365,10 @@ footer{border-top:1.5px solid var(--text);padding:var(--s5) 0;color:var(--muted)
 const DATA = /*__DATA__*/null;
 const SIM = /*__SIM__*/null;
 
-/* ---------- bahasa / language ---------- */
+/* ---------- language ---------- */
 const LANG = new URLSearchParams(location.search).get("lang") === "id" ? "id" : "en";
-const L = (id, en) => LANG === "id" ? id : en;                      // teks antarmuka: (Indonesia, English)
-const DICT = {                                                       // nilai teks yang berasal dari hasil Rmd
+const L = (id, en) => LANG === "id" ? id : en;                      // UI strings: (Indonesian, English)
+const DICT = {                                                       // text values from Rmd outputs
   "Positif": "Positive", "Negatif": "Negative", "Tidak signifikan": "Not significant",
   "Sepakat: positif": "Agree: positive", "Sepakat: negatif": "Agree: negative", "Sepakat: tidak signifikan": "Agree: not significant",
   "Hanya Moran signifikan": "Only Moran significant", "Hanya Geary signifikan": "Only Geary significant", "Arah berlawanan": "Opposite directions",
@@ -412,9 +406,9 @@ const DICT = {                                                       // nilai te
   "GeoDa/SAL columbus (data/geoda_sal; identik dengan spData::columbus.shp, lihat Bagian 3.2)": "GeoDa/SAL columbus (data/geoda_sal; identical to spData::columbus.shp, see report section 3.2)",
   "satuan peta (koordinat digitasi arbitrer; CRS tidak terdefinisi)": "map units (arbitrary digitizing coordinates; CRS undefined)"
 };
-const T = x => (LANG === "id" || x == null) ? x : (DICT[x] ?? x);  // terjemahkan nilai data
-const LB = x => x == null ? x : LANG === "en" ? String(x).replace(/(\d),(\d)/g, "$1.$2").replace(/ · mentah$/, " · raw").replace(/; /g, "; ").replace(/ mentah;/g, " raw;")
-  : String(x).replace(/(\d)\.(\d)/g, "$1,$2");                    // label matriks mengikuti format desimal bahasa
+const T = x => (LANG === "id" || x == null) ? x : (DICT[x] ?? x);  // translate data values
+const LB = x => x == null ? x : LANG === "en" ? String(x).replace(/(\d),(\d)/g, "$1.$2").replace(/ · mentah$/, " · raw").replace(/ mentah;/g, " raw;")
+  : String(x).replace(/(\d)\.(\d)/g, "$1,$2");                    // matrix labels follow the active language decimal separator
 const RES = x => LANG === "id" ? x : String(x).replace("maks |selisih|", "max |diff|").replace("maks |rasio − 1|", "max |ratio − 1|").replace("rata-rata", "mean").replace("rumus", "formula").replace(/(\d),(\d)/g, "$1.$2");
 const DEC = LANG === "id" ? "," : ".";
 document.documentElement.lang = LANG;
@@ -480,7 +474,7 @@ if (!DATA) {
       "Results are not embedded yet. Knit Columbus_Spatial_Analysis.Rmd from the project folder; it writes dashboard_html/index.html with the data.")));
   throw new Error("DATA missing");
 }
-const M = DATA.meta, VARS = M.vars;
+const M = DATA.meta;
 const SPECS = rows(DATA.specs).sort((a, b) => a.order - b.order);
 const GLOB = rows(DATA.global), AGREE = rows(DATA.agreement), LSUM = rows(DATA.lisa_summary);
 const LISA = rows(DATA.lisa), SNUM = rows(DATA.sensitivity_num), SINF = rows(DATA.sensitivity_inf), SLOC = rows(DATA.sensitivity_local);
@@ -498,7 +492,7 @@ const curSpec = () => specOf(state.fam, state.variant, state.style);
 /* range over the 32 matrices of the number of neighbourhoods of variable `vv` whose 5% FDR class is in `cls` */
 const nrange = (vv, cls) => { const n = SPECS.map(s => LISA.filter(r => r.var === vv && r.spec_id === s.id && cls.includes(r.class_fdr)).length);
   return `${Math.min(...n)}–${Math.max(...n)}`; };
-/* ---------- teks statis / static text ---------- */
+/* ---------- static text ---------- */
 $("#tTitle").textContent = L("Di mana hasil LISA berubah?", "Where do the LISA results change?");
 $("#tLead").textContent = L(
   "Bandingkan kelas LISA (klaster Tinggi–tinggi dan Rendah–rendah, pencilan Tinggi–rendah dan Rendah–tinggi) pada data pencurian rumah dan kendaraan yang sama dengan dua definisi tetangga.",
@@ -732,7 +726,7 @@ function drawMaps() {
   rateMap.setEdges(state.links ? DATA.edges[s.id] : null);
   legend($("#legVal"), SEQ.map((c, i) => [c, `${fmt(br[i], 2)} – ${fmt(br[i + 1], 2)}`]), L("Pencurian rumah dan kendaraan per 1.000 rumah tangga", "Residential burglaries and vehicle thefts per 1,000 households"));
   const lay = state.layer;
-  let fill, items, title, ltitle;
+  let fill, items, title, ltitle, tipOf;
   if (lay === "fdr" || lay === "raw") {
     const key = lay === "fdr" ? "class_fdr" : "class_raw";
     fill = i => COL_LISA[LL[i][key]];
@@ -754,7 +748,7 @@ function drawMaps() {
     items = COL_STAB.map((c, k) => [c, `${TT[k]} (${K.filter(x => cut(x) === k).length})`]);
     title = L(`Stabilitas: signifikan (FDR 5%) pada berapa dari ${nW} matriks`, `Stability: significant (5% FDR) under how many of ${nW} matrices`);
     ltitle = L("Jumlah matriks", "Number of matrices");
-    var tipOf = i => [`POLYID ${REG.POLYID[i]}`, `${v} = ${fmt(vals[i], 3)}`, L(`Signifikan pada ${K[i]} dari ${nW} matriks`, `Significant under ${K[i]} of ${nW} matrices`)];
+    tipOf = i => [`POLYID ${REG.POLYID[i]}`, `${v} = ${fmt(vals[i], 3)}`, L(`Signifikan pada ${K[i]} dari ${nW} matriks`, `Significant under ${K[i]} of ${nW} matrices`)];
   } else {
     const S = SUP.filter(r => r.var === v).sort((a, b) => a.POLYID - b.POLYID);
     const key = lay === "gi" ? "Gi_class" : "localC_class";
@@ -764,7 +758,7 @@ function drawMaps() {
     const lbl = lay === "lc" ? (k => LC_LBL[k] ?? T(k)) : T;
     items = Object.keys(C).map(k => [C[k], `${lbl(k)} (${S.filter(r => r[key] === k).length})`]);
     title = lay === "gi" ? L("Getis–Ord Gi* · Queen + diri sendiri · FDR 5%", "Getis–Ord Gi* · Queen + self · FDR 5%") : "Local Geary · Queen · W · FDR 5%";
-    const tb = tipBase; var tipOf = i => [...tb(i).slice(0, 2), lay === "gi" ? `Gi* z = ${fmt(S[i].Gi_star_z, 3)} · p FDR = ${fp(S[i].Gi_p_fdr)}` : `Cᵢ = ${fmt(S[i].localC, 3)} · p FDR = ${fp(S[i].localC_p_fdr)}`, lbl(S[i][key])];
+    tipOf = i => [...tipBase(i).slice(0, 2), lay === "gi" ? `Gi* z = ${fmt(S[i].Gi_star_z, 3)} · p FDR = ${fp(S[i].Gi_p_fdr)}` : `Cᵢ = ${fmt(S[i].localC, 3)} · p FDR = ${fp(S[i].localC_p_fdr)}`, lbl(S[i][key])];
   }
   $("#mapLisaTitle").textContent = title;
   $("#selLayer").value = lay;
@@ -847,7 +841,6 @@ function drawDots() {
   node.replaceChildren(...out);
 }
 
-/* ---------- heatmap ---------- */
 /* ---------- comparison table ---------- */
 let cmpRows = [];
 const tableSort = { column: null, direction: 1 };
@@ -1018,7 +1011,7 @@ function drawDashboard() {
   if (SIM) drawRev();
 }
 
-/* ================= SIMULASI ROBUSTNESS (CRIME) ================= */
+/* ================= ROBUSTNESS SIMULATION (CRIME) ================= */
 const CLS_COL = { Robust: "#2D6A4A", Menengah: "#8A919C", Sensitif: "#A3263A" };
 const badge = (cls, text) => el("span", { class: "badge b-" + cls }, text ?? T(cls));
 const rstate = { ix: "I", level: 0.5 };
@@ -1115,12 +1108,12 @@ function revSections() {
       el("div", { style: "margin-top:16px" },
         rtable(L("Kalibrasi kekuatan pola", "Pattern strength calibration"), [L("Pola", "Pattern"), L("Target daya terbaik", "Target best power"), L("Parameter kekuatan", "Strength parameter"), L("Daya terbaik tercapai", "Best power reached"), L("Matriks terbaik", "Best matrix")],
           rows(SIM.calibration).map(r => [T(r.Pembangkit), fmt(r["Target daya terbaik"], 2), fmt(r["Parameter kekuatan"], 3), fmt(r["Daya terbaik tercapai"], 3), LB(r["Matriks terbaik"])]))),
-      el("div", { style: "margin-top:16px", class: "row-actions" },
+      el("div", { style: "margin-top:16px" },
         el("button", { class: "btn", type: "button", onclick: () => download(L("simulasi_crime_kriteria.csv", "simulation_crime_criteria.csv"),
           toCSV(Object.keys(SIM.crit), RC), "text/csv") }, L("Unduh kriteria 32 matriks (CSV)", "Download criteria for 32 matrices (CSV)"))))];
 }
 
-/* ---------- tujuan: kritik terhadap pemakaian metode yang sembarangan ---------- */
+/* ---------- purpose: critique of arbitrary method choices ---------- */
 function purposeSection() {
   const v = "CRIME", Lc = SLOC.find(r => r.var === v), ref = LSUM.find(r => r.var === v && r.spec_id === M.ref)["Sig. (FDR)"];
   const I = GLOB.filter(r => r.var === v && r.index === "Moran's I"), C = GLOB.filter(r => r.var === v && r.index === "Geary's C");

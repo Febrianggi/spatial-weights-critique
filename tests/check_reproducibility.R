@@ -1,4 +1,4 @@
-# Bandingkan keluaran dua knit independen. Pemakaian: Rscript tests/check_reproducibility.R <folder_a> <folder_b>
+# Compare outputs from two independent knits. Usage: Rscript tests/check_reproducibility.R <dir_a> <dir_b>
 a <- commandArgs(TRUE)[1]; b <- commandArgs(TRUE)[2]
 fa <- sort(list.files(file.path(a, "output/csv"))); fb <- sort(list.files(file.path(b, "output/csv")))
 stopifnot(identical(fa, fb))

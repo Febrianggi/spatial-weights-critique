@@ -69,12 +69,12 @@ pass <- function(ok, lang = "en") sprintf('<span class="badge %s">%s</span>', if
 # ---------- figures ----------
 # Colours and theme come from analysis/style.R (loaded by core.Rmd), so report figures, output/png and the dashboard agree.
 if (!exists("ARC")) source("analysis/style.R")
-PAL <- list(bg = ARC$field, text = ARC$ink, muted = ARC$muted, faint = ARC$faint, moran = ARC$moran, geary = ARC$geary,
-            accent = ARC$maroon, band = ARC$band, ns = ARC$ns, robust = ARC$robust, mid = ARC$mid, sens = ARC$sens)
+PAL <- list(bg = ARC$field, faint = ARC$faint, band = ARC$band)
 PF <- ARC_FONT
 theme_case <- function(base = 12.5) theme_archive(base)
 png_uri <- function(p, w, h) {
   f <- tempfile(fileext = ".png")
+  on.exit(unlink(f), add = TRUE)
   if (capabilities("cairo")) png(f, width = w, height = h, units = "in", res = 144, type = "cairo", bg = PAL$bg)
   else png(f, width = w, height = h, units = "in", res = 144, bg = PAL$bg)
   print(p); dev.off()

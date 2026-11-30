@@ -9,11 +9,11 @@ suppressPackageStartupMessages({
   library(sf); library(spdep); library(dplyr); library(tidyr)
   library(ggplot2); library(patchwork); library(jsonlite); library(knitr); library(scales)
 })
-SEED  <- 20261112L   # seed tetap
-NSIM  <- 9999L       # jumlah permutasi
+SEED  <- 20261112L   # fixed seed
+NSIM  <- 9999L       # number of permutations
 ALPHA <- 0.05
 VARS  <- c("HOVAL", "INC", "CRIME", "OPEN", "PLUMB", "DISCBD")
-REF   <- "queen_W"   # spesifikasi acuan
+REF   <- "queen_W"   # reference specification
 
 OUT <- "output"
 for (d in file.path(OUT, c("csv", "png", "rds", "json"))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
@@ -63,7 +63,7 @@ save_csv(checks, "01_validasi_data")
 ```
 
 ```{r equivalence}
-data("columbus", package = "spData")   # tabel ketik-ulang Anselin + col.gal.nb
+data("columbus", package = "spData")   # Anselin re-typed table + col.gal.nb
 a <- st_drop_geometry(col); b <- st_drop_geometry(col_spdata)
 va <- st_coordinates(col); vb <- st_coordinates(col_spdata)
 eqv <- tibble(
@@ -299,7 +299,7 @@ perm_summ <- function(obs, sim, orient) {
   m <- mean(sim); s <- sd(sim)
   list(perm_mean = m, perm_sd = s, z_perm = orient * (obs - m) / s,
        p_two = min(1, 2 * min(hi, lo)),
-       p_pos = if (orient > 0) hi else lo)   # satu sisi: arah autokorelasi positif
+       p_pos = if (orient > 0) hi else lo)   # one-sided: positive autocorrelation direction
 }
 global_one <- function(x, lw, seed) {
   set.seed(seed);     mc <- moran.mc(x, lw, nsim = NSIM, zero.policy = TRUE)
@@ -325,9 +325,9 @@ glob <- bind_rows(lapply(seq_len(nrow(specs)), function(s) bind_rows(lapply(seq_
                                 index == "Moran's I" & stat > expected ~ "Positif",
                                 index == "Geary's C" & stat < expected ~ "Positif",
                                 TRUE ~ "Negatif"),
-         # ukuran efek berorientasi (deterministik, tanpa noise Monte Carlo): >0 = autokorelasi positif
+         # oriented effect size (deterministic, no Monte Carlo noise): >0 = positive autocorrelation
          es = ifelse(index == "Moran's I", stat - expected, expected - stat),
-         # galat Monte Carlo p dua sisi: p = 2q, SE(p) = 2*sqrt(q(1-q)/R)
+         # Monte Carlo error of two-sided p: p = 2q, SE(p) = 2*sqrt(q(1-q)/R)
          p_mc_se = 2 * sqrt((p_two / 2) * (1 - p_two / 2) / NSIM),
          p_mc_lo = pmax(0, p_two - 1.96 * p_mc_se), p_mc_hi = pmin(1, p_two + 1.96 * p_mc_se),
          borderline = p_mc_lo <= ALPHA & p_mc_hi >= ALPHA) |>
@@ -366,7 +366,7 @@ p_glob; save_png(p_glob, "06_global_z_semua_spesifikasi", 14, 8)
 ```
 
 ```{r audit}
-# A1. Moran's I dan Geary's C dengan aljabar matriks langsung (rumus Bagian 2.1), 32 W × 6 variabel
+# A1. Moran's I and Geary's C via direct matrix algebra, 32 W x 6 variables
 ind <- bind_rows(lapply(specs$id, function(id) { W <- listw2mat(LW[[id]]); S0 <- sum(W)
   bind_rows(lapply(VARS, function(v) { x <- col[[v]]; z <- x - mean(x); n <- length(x)
     tibble(spec_id = id, var = v, I_man = n / S0 * sum(W * outer(z, z)) / sum(z^2),
@@ -374,7 +374,7 @@ ind <- bind_rows(lapply(specs$id, function(id) { W <- listw2mat(LW[[id]]); S0 <-
 a1 <- glob |> select(spec_id, var, index, stat) |> pivot_wider(names_from = index, values_from = stat) |> left_join(ind, by = c("spec_id", "var"))
 dI_man <- max(abs(a1$`Moran's I` - a1$I_man)); dC_man <- max(abs(a1$`Geary's C` - a1$C_man))
 
-# A2. Uji permutasi ditulis ulang tanpa spdep (Queen·W, seed berbeda), dibandingkan dengan galat Monte Carlo
+# A2. Independent permutation test without spdep (Queen·W, different seed), compared against Monte Carlo error
 own_perm <- function(x, W, R, seed) {
   set.seed(seed); n <- length(x); S0 <- sum(W)
   st <- function(v) { z <- v - mean(v); c(I = n / S0 * sum(z * (W %*% z)) / sum(z^2),
@@ -393,13 +393,13 @@ a2 <- bind_rows(lapply(seq_along(VARS), function(v) { o <- own_perm(col[[VARS[v]
   mutate(`|Δp| / (√2·SE_MC)` = abs(p_spdep - p_sendiri) / (sqrt(2) * pmax(se_mc, 2 / (NSIM + 1))), dz = abs(z_spdep - z_sendiri))
 kt(a2, 4); save_csv(a2, "05c_audit_permutasi_independen")
 
-# A3. Noise Monte Carlo pada z: untuk KNN, W = B/k sehingga I dan C identik; selisih z murni noise permutasi
+# A3. Monte Carlo noise in z: for KNN, W = B/k so I and C are identical; z differences are pure permutation noise
 knn_pair <- glob |> filter(family == "KNN") |> mutate(base = sub("_[BW]$", "", spec_id)) |>
   select(base, var, index, style, stat, z_perm) |> pivot_wider(names_from = style, values_from = c(stat, z_perm))
 d_stat_knn <- max(abs(knn_pair$stat_B - knn_pair$stat_W))
-NOISE_DZ <- qnorm(0.975) * sd(knn_pair$z_perm_W - knn_pair$z_perm_B)   # selisih z dua run yang < ini dianggap noise
+NOISE_DZ <- qnorm(0.975) * sd(knn_pair$z_perm_W - knn_pair$z_perm_B)   # z differences between two runs below this are treated as noise
 
-# A4. z permutasi vs z randomisasi analitik
+# A4. Permutation z vs analytic randomization z
 a4 <- glob |> group_by(index) |> summarise(r = cor(z_perm, z_rand), maks = max(abs(z_perm - z_rand)), .groups = "drop")
 
 audit <- tibble(
@@ -510,7 +510,6 @@ std_summ <- std_eff |> group_by(var, index) |>
 kt(std_summ, 3)
 std_mech <- std_eff |> group_by(base) |> summarise(`Rata-rata |ΔES| (6 var × 2 indeks)` = mean(abs(des)), .groups = "drop") |>
   left_join(card_cv, by = "base")
-rho_std <- cor(std_mech[[2]], std_mech[[3]], method = "spearman")
 kt(std_mech |> arrange(`CV jumlah bobot baris (B)`), 3)
 save_csv(std_eff, "09_efek_standardisasi_pasangan"); save_csv(std_summ, "10_efek_standardisasi_ringkasan")
 save_csv(std_mech, "10b_efek_standardisasi_vs_keragaman_tetangga")
@@ -747,7 +746,7 @@ own_lisa <- function(x, W, R, seed) {
   sapply(seq_len(n), function(i) {
     nb <- which(W[i, ] != 0); w <- W[i, nb]; others <- z[-i]
     obs <- z[i] / m2 * sum(w * z[nb])
-    sim <- z[i] / m2 * replicate(R, sum(w * sample(others, length(nb))))   # tanpa pengembalian
+    sim <- z[i] / m2 * replicate(R, sum(w * sample(others, length(nb))))   # without replacement
     min(1, 2 * min((sum(sim >= obs) + 1) / (R + 1), (sum(sim <= obs) + 1) / (R + 1)))
   })
 }
@@ -883,7 +882,7 @@ rings <- lapply(seq_len(nrow(col)), function(i) {
   grp <- interaction(as.data.frame(m[, grep("^L", colnames(m)), drop = FALSE]), drop = TRUE)
   unname(lapply(split(seq_len(nrow(m)), grp), function(r) round(unname(m[r, 1:2]), 5)))
 })
-edges_all <- lapply(specs$id, function(id) { nb <- LW[[id]]$neighbours   # pasangan tak berarah unik (indeks 1..49)
+edges_all <- lapply(specs$id, function(id) { nb <- LW[[id]]$neighbours   # unique undirected pairs (indices 1..49)
   e <- do.call(rbind, lapply(seq_along(nb), function(i) cbind(pmin(i, nb[[i]]), pmax(i, nb[[i]]))))
   unique(e) })
 names(edges_all) <- specs$id
@@ -908,7 +907,7 @@ saveRDS(LW, file.path(OUT, "rds", "weights_listw.rds"))
 json_txt <- toJSON(results, dataframe = "columns", digits = I(10), auto_unbox = TRUE, na = "null")
 writeLines(json_txt, file.path(OUT, "json", "columbus_results.json"))
 
-# Dashboard HTML: sisipkan JSON yang sama ke template (sumber tunggal)
+# HTML dashboard: inject the same JSON into the template (single source)
 tpl <- "dashboard_html/template.html"
 if (file.exists(tpl)) {
   html <- paste(readLines(tpl, encoding = "UTF-8"), collapse = "\n")

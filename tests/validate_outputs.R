@@ -1,5 +1,5 @@
-# Validasi seluruh keluaran Rmd: kelengkapan, rentang, konsistensi silang, CSV = JSON = RDS, PNG, laporan HTML.
-# Jalankan dari folder proyek: Rscript tests/validate_outputs.R
+# Validate all Rmd outputs: completeness, value ranges, cross-consistency, CSV = JSON = RDS, PNG, and HTML report.
+# Run from the project root: Rscript tests/validate_outputs.R
 suppressPackageStartupMessages({ library(jsonlite); library(dplyr) })
 ok <- 0L; fail <- character()
 chk <- function(name, cond) { if (isTRUE(cond)) ok <<- ok + 1L else fail <<- c(fail, name) }
@@ -42,7 +42,7 @@ chk("LISA: kelas FDR hanya bila p_fdr < 0.05", all((l$class_fdr != "NS") == (l$p
 re3 <- l |> group_by(spec_id, var) |> summarise(n = sum(class_fdr != "NS"), hh = sum(class_fdr == "HH"), .groups = "drop")
 y <- left_join(ls, re3, by = c("spec_id", "var"))
 chk("LISA ringkasan cocok dengan tabel detail", nrow(ls) == 192 && all(y$`Sig. (FDR)` == y$n) && all(y$HH == y$hh))
-# BH dihitung ulang
+# Recompute BH adjustment
 re4 <- l |> group_by(spec_id, var) |> mutate(bh = p.adjust(p, "BH")) |> ungroup()
 chk("LISA: p_fdr = BH(p) per peta", max(abs(re4$bh - re4$p_fdr)) < 1e-12)
 
@@ -64,7 +64,7 @@ chk("JSON: versi 2 dan waktu sama dengan RDS", identical(J$meta$version, "2") &&
 chk("JSON: kunci untuk dashboard lengkap", all(c("sensitivity_num", "sensitivity_inf", "sensitivity_local", "comparison", "jackknife", "rank",
                                                   "standardization", "noise_dz", "lisa", "lisa_summary", "edges", "regions") %in% names(J)))
 
-# PNG: tanda tangan, ukuran, dimensi dari header IHDR
+# PNG: signature, file size, and dimensions from the IHDR header
 pngs <- list.files("output/png", "\\.png$", full.names = TRUE)
 chk("jumlah PNG >= 20", length(pngs) >= 20)
 for (f in pngs) {
@@ -73,7 +73,7 @@ for (f in pngs) {
         file.size(f) > 20000 && w >= 900 && h >= 400)
 }
 
-# Laporan HTML
+# HTML report
 h <- paste(readLines("reports/Columbus_Spatial_Analysis.html", warn = FALSE, encoding = "UTF-8"), collapse = "\n")
 body <- gsub("<script.*?</script>|<style.*?</style>", "", h, perl = TRUE)
 chk("laporan: tidak ada keluaran error R", !grepl("## Error", body, fixed = TRUE))
