@@ -18,7 +18,6 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 | Besar efek sangat bergantung pada *W* | Moran's I berkisar **0,153 sampai 0,607** untuk data yang sama (Geary's C: 0,325 sampai 0,846) |
 | Arahnya stabil | CRIME mengelompok secara signifikan pada ke-32 matriks; tidak ada matriks yang membalik tandanya |
 | Sebagian matriks jauh lebih robust | Dalam simulasi dengan 5 pola spasial yang diketahui, **1/d · W** paling banyak kehilangan 12 poin persen daya dibanding matriks terbaik untuk setiap pola; **k = 2** dan pita jarak lebar kehilangan sampai 39 |
-| Pada sinyal yang lebih lemah, signifikansi pun bisa dipilih | Dalam pipeline yang sama, kesimpulan signifikan/tidak signifikan untuk HOVAL, OPEN, dan Geary's C pada PLUMB bergantung pada *W* yang dipakai (`output/csv/05d_risiko_specification_searching.csv`) |
 
 **Rekomendasi.** Bila tidak ada informasi awal tentang proses spasialnya, gunakan **1/d · W** (invers jarak yang distandardisasi baris) untuk Moran's I, dan laporkan matriks lain yang masuk akal sebagai uji sensitivitas. Queen · W tetap wajar bila interaksi diperkirakan terjadi lewat batas wilayah.
 
@@ -57,7 +56,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | Lokasi | Isi |
 |---|---|
 | `Columbus_Spatial_Analysis.Rmd` | Berkas yang di-knit. Menjalankan semua bagian di bawah dan menulis laporan CRIME dua bahasa |
-| `analysis/core.Rmd` | Seluruh komputasi untuk 6 variabel × 32 matriks; menulis `output/` dan dashboard |
+| `analysis/core.Rmd` | Seluruh komputasi untuk CRIME × 32 matriks; menulis `output/` dan dashboard |
 | `analysis/simulation.Rmd` | Simulasi robustness untuk CRIME; menulis `output/simulasi/` |
 | `analysis/report_helpers.R` | Format angka, tabel dua bahasa, grafik, dan peta laporan (tanpa perhitungan statistik) |
 | `report_assets/` | Template halaman, CSS, dan skrip laporan |
@@ -65,7 +64,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `dashboard_html/index.html` | Dashboard dua bahasa dengan semua hasil tersemat |
 | `dashboard_html/template.html` | Template dashboard; Rmd mengisinya menjadi `index.html` |
 | `data/geoda_sal/` | Data Columbus (distribusi GeoDa/SAL): shapefile, `columbus.gal`, metadata |
-| `output/csv/` | 42 tabel hasil (validasi data, uji global, sensitivitas, LISA, jackknife, …) |
+| `output/csv/` | 41 tabel hasil khusus CRIME (validasi data, uji global, sensitivitas, LISA, jackknife, …) |
 | `output/simulasi/` | Hasil simulasi: kriteria per matriks, daya, kalibrasi, uji komputasi, grafik |
 | `output/png/`, `output/json/`, `output/rds/` | Grafik, JSON untuk dashboard, objek R (hasil dan 32 objek `listw`) |
 | `analysis/style.R` | Palet arsip dan tema ggplot bersama: satu warna per kelas di semua grafik, peta, dan dashboard |
@@ -76,7 +75,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 
 ## Ringkasan metode
 
-- **Data:** 49 lingkungan Columbus, 1980 (Anselin, 1988). Laporan, dashboard, dan simulasi berfokus pada **CRIME** (pencurian rumah dan kendaraan per 1.000 rumah tangga). Komputasinya juga mencakup HOVAL, INC, OPEN, PLUMB, dan DISCBD; hasilnya ada di `output/csv/`.
+- **Data:** 49 lingkungan Columbus, 1980 (Anselin, 1988). Seluruh alur analisis (tabel, grafik, dashboard, laporan, dan simulasi) hanya membahas **CRIME** (pencurian rumah dan kendaraan per 1.000 rumah tangga), sementara berkas data asli GeoDa/SAL di `data/geoda_sal/` dipertahankan utuh.
 - **32 matriks bobot:** kontiguitas Queen dan Rook; k tetangga terdekat (k = 2, 3, 4, 5, 6, 8); enam pita jarak; invers jarak 1/d dan 1/d². Masing-masing dalam bentuk biner atau mentah dan bentuk standardisasi baris.
 - **Uji global:** Moran's I dan Geary's C dengan 9.999 permutasi, p-value dua sisi dengan selang kepercayaan Monte Carlo, skor-z berorientasi, dan ukuran efek.
 - **Uji lokal:** LISA dengan permutasi bersyarat tanpa pengembalian (Anselin, 1995) dan koreksi FDR Benjamini–Hochberg; Local Geary dan Getis–Ord Gi* sebagai pendukung.

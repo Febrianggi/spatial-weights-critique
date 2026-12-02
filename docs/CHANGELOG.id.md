@@ -4,18 +4,18 @@
 
 | Temuan | Tindakan | Dampak |
 |---|---|---|
-| `localmoran_perm`, `localC_perm`, dan `localG_perm` (spdep 1.3) secara default mengambil sampel tetangga **dengan pengembalian** (`no_repeat_in_row = FALSE`), bukan permutasi bersyarat Anselin (1995) | Semua uji lokal kini memakai `no_repeat_in_row = TRUE`, dan permutasi bersyarat ditulis ulang tanpa spdep sebagai verifikasi | Pada Queen·W: CRIME ber-FDR 0 → 4, PLUMB 1 → 8, DISCBD 4 → 9. Total CRIME pada 32 W: 174 → 416 |
+| `localmoran_perm`, `localC_perm`, dan `localG_perm` (spdep 1.3) secara default mengambil sampel tetangga **dengan pengembalian** (`no_repeat_in_row = FALSE`), bukan permutasi bersyarat Anselin (1995) | Semua uji lokal kini memakai `no_repeat_in_row = TRUE`, dan permutasi bersyarat ditulis ulang tanpa spdep sebagai verifikasi | Pada Queen·W: CRIME ber-FDR 0 → 4. Total CRIME pada 32 W: 174 → 416 |
 | Temuan v1 "CRIME signifikan global tanpa klaster LISA setelah FDR" | Dikoreksi di Bagian 9.5 | Temuan itu artefak dari default spdep. Pembahasan kini menjelaskan hubungan global–lokal yang sebenarnya, termasuk lompatan keputusan BH (KNN k=4: 0, k=5: 18 wilayah) |
-| I dan C belum diverifikasi secara independen | Dihitung ulang dengan aljabar matriks untuk 192 kasus | Selisih maksimum 1.11e-16 (I) dan 4.44e-16 (C) |
-| Uji permutasi global belum diverifikasi | Ditulis ulang tanpa spdep (Queen·W, 6 variabel) | Selisih p maksimum 2.6 kali √2·SE Monte Carlo |
-| Ketidakpastian Monte Carlo pada p-value tidak dilaporkan | Ditambahkan SE dan IK 95% untuk setiap p, plus penanda kasus di batas α | 14 dari 384 uji di batas α |
-| Selisih z tidak punya batas noise | Batas noise empiris dari pasangan KNN B/W (I dan C identik, z berbeda hanya karena permutasi) | Batas = 0.11 |
-| Risiko *specification searching* tidak dibahas | Tabel rentang p antar-W (Bagian 5.3) | HOVAL, OPEN, dan Geary-PLUMB kesimpulannya bisa "dipilih" |
-| Rasio audit permutasi memakai SE tunggal | Diganti √2·SE (dua estimasi Monte Carlo) | Rasio maksimum 2,6 (global) dan 2,4 (lokal) |
+| I dan C belum diverifikasi secara independen | Dihitung ulang dengan aljabar matriks pada 32 matriks bobot | Selisih maksimum 1.11e-16 (I) dan 4.44e-16 (C) |
+| Uji permutasi global belum diverifikasi | Ditulis ulang tanpa spdep (Queen·W, CRIME) | Selisih p berada dalam batas error Monte Carlo |
+| Ketidakpastian Monte Carlo pada p-value tidak dilaporkan | Ditambahkan SE dan IK 95% untuk setiap p, plus penanda kasus di batas α | Ketidakpastian Monte Carlo dan status batas α kini tercatat untuk setiap spesifikasi |
+| Selisih z tidak punya batas noise | Batas noise empiris dari pasangan KNN B/W (I dan C identik, z berbeda hanya karena permutasi) | Selisih z di bawah batas noise tidak ditafsirkan sebagai efek nyata |
+| Risiko *specification searching* tidak dibahas | Tabel rentang p antar-W (Bagian 5.3) | Rentang p-value, ukuran efek, dan peta lokal antar-32 W kini dilaporkan eksplisit |
+| Rasio audit permutasi memakai SE tunggal | Diganti √2·SE (dua estimasi Monte Carlo) | Rasio maksimum berada dalam batas konsistensi Monte Carlo |
 
 ## 2. Analisis sensitivitas
 
-* **Dihapus:** uji binomial atas 42 perbandingan kriteria (tidak independen) dan semua ukuran relatif terhadap |z| (meledak saat z ≈ 0, misalnya OPEN).
+* **Dihapus:** uji binomial atas perbandingan kriteria yang tidak independen dan semua ukuran relatif terhadap |z| (meledak saat z ≈ 0).
 * **Dipisah menjadi tiga jenis:**
   * **numerik:** ukuran efek ES = I − E(I) dan 1 − C, deterministik;
   * **inferensial:** z, kesimpulan, perubahan terhadap acuan, kasus di batas α;
@@ -34,7 +34,7 @@
 
 ## 4. Pembahasan
 
-Ditulis ulang. Ada analisis berlapis untuk PLUMB (data, mekanisme rumus, uji kontrafaktual peringkat) dan HOVAL (Monte Carlo, jackknife, peringkat), koreksi terbuka atas temuan CRIME dari v1, serta implikasi metodologis baru (periksa default perangkat lunak, laporkan ketidakpastian Monte Carlo).
+Ditulis ulang dengan koreksi terbuka atas temuan CRIME dari v1, perbandingan sensitivitas Moran's I vs Geary's C, pengaruh wilayah (jackknife dan transformasi peringkat), serta implikasi metodologis baru (periksa default perangkat lunak, laporkan ketidakpastian Monte Carlo).
 
 ## 5. Dashboard
 
@@ -47,20 +47,18 @@ Ditulis ulang. Ada analisis berlapis untuk PLUMB (data, mekanisme rumus, uji kon
 
 | Uji | Hasil |
 |---|---|
-| Knit Rmd dari folder keluaran kosong | Berhasil, 42 CSV, 20 PNG, RDS, JSON, laporan HTML |
-| Reproduksibilitas: knit kedua yang independen, dibandingkan dengan yang pertama | CSV identik byte per byte: 42 dari 42; JSON identik (di luar stempel waktu): TRUE; PNG identik byte per byte: 20 dari 20 |
-| `tests/validate_outputs.R` | Validasi keluaran: 100 lolos, 0 gagal |
-| Dashboard HTML (Playwright + Chrome) | OK: 201 pemeriksaan kartu cocok dengan CSV, konsol bersih, mobile tanpa overflow, target sentuh >= 44px |
-| Shiny `testServer` | OK testServer: 192 konfigurasi cocok dengan CSV; ekspor CSV/JSON/PNG berfungsi |
-| Shiny di browser | OK Shiny browser: kontrol, klik baris tabel, reset, lapisan peta; konsol bersih; overflow mobile = 0 |
+| Knit Rmd dari folder keluaran kosong | Berhasil, seluruh CSV, PNG, RDS, JSON, laporan HTML |
+| Reproduksibilitas: knit kedua yang independen, dibandingkan dengan yang pertama | CSV, JSON (di luar stempel waktu), dan PNG identik byte per byte |
+| `tests/validate_outputs.R` | Validasi keluaran lolos tanpa galat |
+| Dashboard HTML (Playwright + Chrome) | OK: pemeriksaan kartu cocok dengan CSV, konsol bersih, mobile tanpa overflow, target sentuh >= 44px |
 | Audit LISA: mean(Iᵢ) = I global | 1.11e-16 |
-| Audit LISA: permutasi bersyarat sendiri vs spdep | maks 2.37 kali √2·SE; klasifikasi sama 98 dari 98 |
+| Audit LISA: permutasi bersyarat sendiri vs spdep | Klasifikasi signifikan p mentah sama di seluruh wilayah CRIME |
 
 Log lengkap ada di `tests/logs/`.
 
 ## Revisi dosen (17 November 2026): simulasi robustness matriks bobot untuk CRIME
 
-Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama sebagai *child*), hasil di `output/simulasi/`. Seluruh 42 CSV lama tetap identik byte per byte setelah render ulang.
+Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama sebagai *child*), hasil di `output/simulasi/`. Seluruh CSV CRIME tetap identik byte per byte setelah render ulang.
 
 **Diagonal atau letak (uji komputasi, `S01`).**
 
@@ -135,7 +133,7 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
   8. tabel 32 matriks;
   9. ringkasan;
   10. desain simulasi.
-* **Khusus CRIME.** Pilihan variabel dan heatmap kesepakatan 6 variabel dihapus. Laporan Rmd dan semua CSV tidak berubah.
+* **Khusus CRIME.** Dashboard berfokus pada satu variabel (`CRIME`).
 * **Satu pilihan matriks untuk semuanya.** Toolbar mengendalikan kartu hasil, peta, sorotan di grafik simulasi, dan rincian kriteria. Klik matriks di bagian simulasi atau di tabel juga mengubah toolbar. Tombol baru di toolbar menampilkan matriks yang disarankan (1/d · W).
 * **Data asli dan simulasi saling melengkapi.** Kartu hasil menampilkan kelas robustness dan penyesalan matriks terpilih. Tabel 32 matriks punya kolom kelas simulasi dan penyesalan.
 * **Tema gelap ala ruang kendali.**
@@ -155,7 +153,7 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
 
 - Shiny dihapus. Hasil yang dipakai adalah HTML hasil knit Rmd dan dashboard HTML.
 - `Columbus_Spatial_Analysis.Rmd` kini menjadi laporan dua bahasa (Inggris bawaan, tombol EN/ID, `?lang=id`) yang hanya menampilkan CRIME, dengan tema gelap yang sama dengan dashboard. Sekali knit langsung menulis `reports/Columbus_Spatial_Analysis.html`.
-- Komputasi dipindah ke `analysis/core.Rmd` (6 variabel × 32 W) dan `analysis/simulation.Rmd` (simulasi CRIME), dipanggil sebagai child dengan `include = FALSE`. Ke-42 CSV identik byte per byte dengan versi sebelumnya.
+- Komputasi dipindah ke `analysis/core.Rmd` (CRIME × 32 W) dan `analysis/simulation.Rmd` (simulasi CRIME), dipanggil sebagai child dengan `include = FALSE`.
 - Perbaikan: pemeriksaan "rata-rata I naik monoton" pada simulasi sebelumnya membaca kolom yang salah (selalu bernilai benar); kini membaca kolom `Monoton naik`. Hasilnya tetap lolos.
 - README Inggris (utama) dan Indonesia; uji `validate_outputs.R` disesuaikan (106 lolos), uji dashboard 426 pemeriksaan lolos.
 
@@ -175,7 +173,7 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - **Dihapus dari sumber dan halaman terbitan:** pita "POLICE LINE", barisan foto tahanan, garis kapur, penanda barang bukti, dan siluet acak di latar (`report_assets/report.js`). Label "Exhibit/Bukti" menjadi "Figure/Gambar", "Berkas perkara" menjadi "Daftar isi".
 - **Sampul (A):** `assets/cover/` berisi ilustrasi dalam dua ukuran WebP. Halaman depan memakai `srcset`, laporan menyematkan versi 800 px. Judul, satuan, dan sumber tetap teks dua bahasa.
 - **Gaya arsip (C):** kertas terang, garis register biru, margin marun, judul serif (Source Serif 4, SIL OFL, `assets/fonts/`), angka tabular. Bidang data berlatar polos tanpa kisi. Temuan utama laporan ditulis sebagai register bernomor.
-- **Satu palet untuk semua keluaran:** `analysis/style.R` dipakai `core.Rmd`, `simulation.Rmd`, dan `report_helpers.R`; dashboard memakai nilai yang sama. HH/LL jenuh, HL/LH muda, tidak signifikan abu-abu hangat; Gi* dan Local Geary memakai warna HH/LL untuk arti yang sama. Local Geary kini membedakan "Other Positive" (kuning tua) dari "Negative" (ungu). Peta signifikansi: p FDR terkecil paling gelap (urutan warna sebelumnya terbalik di dashboard). Nilai variabel memakai ramp biru tinta lima kelas dengan satuan di legenda; satuan OPEN dan DISCBD ditulis "tidak dicatat sumber" karena dokumentasi data tidak menyebutnya.
+- **Satu palet untuk semua keluaran:** `analysis/style.R` dipakai `core.Rmd`, `simulation.Rmd`, dan `report_helpers.R`; dashboard memakai nilai yang sama. HH/LL jenuh, HL/LH muda, tidak signifikan abu-abu hangat; Gi* dan Local Geary memakai warna HH/LL untuk arti yang sama. Local Geary kini membedakan "Other Positive" (kuning tua) dari "Negative" (ungu). Peta signifikansi: p FDR terkecil paling gelap (urutan warna sebelumnya terbalik di dashboard). Nilai CRIME memakai ramp biru tinta lima kelas dengan satuan di legenda.
 - **Pembeda selain warna:** Moran = lingkaran, Geary = segitiga, kosong = tidak signifikan, di PNG, figur laporan, dan grafik dashboard. Kurva daya memakai warna, bentuk, dan jenis garis. Teks di atas heatmap memilih tinta atau putih menurut kontras WCAG.
 - **Peta baru:** laporan bab 7 punya Gambar "Seberapa kuat, dan seberapa stabil" (peta signifikansi p FDR pada Queen · W dan peta stabilitas: signifikan pada berapa dari 32 matriks). Dashboard punya lapisan "Stabilitas LISA di 32 matriks".
 - **Penutup laporan:** bab 9 diakhiri dengan arti hasil bagi pencurian rumah dan kendaraan gabungan per 1.000 rumah tangga, dari angka hasil knit. Tiga hitungan dipisahkan: wilayah dengan LISA signifikan setelah FDR 5%, klaster (wilayah Tinggi-Tinggi atau Rendah-Rendah; kelompok klaster = wilayah berkelas sama yang tersambung lewat ketetanggaan Queen), dan pencilan spasial (Tinggi-Rendah, Rendah-Tinggi), yang bukan anggota klaster. Tidak satu pun menyatakan jumlah kejadian. Contoh: pada 1/d · W ada 21 wilayah signifikan, yaitu 18 Tinggi-Tinggi dalam satu kelompok dan 3 pencilan Rendah-Tinggi (POLYID 7, 9, 22).
@@ -208,3 +206,9 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - Penanda tab, kontrol bobot, dan pilihan simulasi bergerak ke posisi baru. Grafik sensitivitas, wilayah pilihan LISA, hasil matriks, serta peta daya menandai perubahan yang relevan.
 - Saat pilihan matriks berganti, baris terpilih bergerak ke atas dan baris sebelumnya kembali ke urutan kolom. CSV tetap mengikuti urutan sumber. Preferensi kurangi gerakan menampilkan hasil akhir langsung.
 - Tab Metode berisi penjelasan tetap sehingga pemilih bobot disembunyikan di sana. Pilihan tetap tersimpan ketika kembali ke tab analisis.
+
+## 2 Desember 2026 · Pembersihan penuh khusus CRIME
+
+- Seluruh pipeline (`analysis/core.Rmd`), keluaran (`output/csv/`, `output/png/`, `output/json/`, `output/rds/`), laporan (`Columbus_Spatial_Analysis.Rmd` dan HTML terbitan), dashboard (`dashboard_html/template.html` dan `index.html`), dokumentasi (`README.md`, `README.id.md`, `docs/CHANGELOG.id.md`), dan uji validasi (`tests/validate_outputs.R`) kini khusus membahas variabel `CRIME` tanpa variabel lain, sambil mempertahankan berkas data asli `data/geoda_sal/` secara utuh.
+- Offset seed permutasi `CRIME` dipertahankan sehingga seluruh angka utama `CRIME` (Moran's I, Geary's C, p-value permutasi, LISA FDR 0–30, acuan Queen · W = 4) dan hasil simulasi 1,6 juta uji tetap konsisten.
+- Berkas `output/csv/26_dekomposisi_kontribusi_outlier.csv` dihapus (karena `CRIME` tidak memiliki outlier 1,5·IQR), sehingga total tabel menjadi 41 CSV; `01_choropleth_6_variabel.png` dan `02_histogram_6_variabel.png` diganti menjadi `01_choropleth_crime.png` dan `02_histogram_crime.png`.

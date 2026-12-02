@@ -284,7 +284,7 @@ sim_res <- list(
               diag_I = unname(od["I"]), diag_C = unname(od["C"]), EI = -1 / (n - 1)),
   gens = data.frame(id = GEN, label = unname(glab[GEN]),
     form = c("SAR dengan Queen · W", "SAR dengan k = 4 · W", "SAR dengan pita jarak d ≤ 1,10 · W",
-             "Geostatistik, kovarians eksponensial e^(−d/1)", "Tren radial dari DISCBD"),
+             "Geostatistik, kovarians eksponensial e^(−d/1)", "Tren radial dari pusat kota"),
     shape = c("Klaster antartetangga yang bersentuhan", "Klaster antartetangga terdekat", "Klaster dalam radius tetap",
               "Kemiripan meluruh mulus dengan jarak", "Gradien pusat kota ke pinggiran")),
   crit = crit_js,

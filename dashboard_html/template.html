@@ -399,7 +399,7 @@ const DICT = {                                                       // text val
   "Hanya pola lemah–sedang (tingkat ≤ 0,50)": "Weak to moderate patterns only (level ≤ 0.50)",
   "G1 SAR Queen": "G1 SAR Queen", "G2 SAR k = 4": "G2 SAR k = 4", "G3 SAR pita 1,10": "G3 SAR band 1.10", "G4 Geostatistik": "G4 Geostatistical", "G5 Tren radial": "G5 Radial trend",
   "SAR dengan Queen · W": "SAR with Queen · W", "SAR dengan k = 4 · W": "SAR with k = 4 · W", "SAR dengan pita jarak d ≤ 1,10 · W": "SAR with distance band d ≤ 1.10 · W",
-  "Geostatistik, kovarians eksponensial e^(−d/1)": "Geostatistical, exponential covariance e^(−d/1)", "Tren radial dari DISCBD": "Radial trend from DISCBD",
+  "Geostatistik, kovarians eksponensial e^(−d/1)": "Geostatistical, exponential covariance e^(−d/1)", "Tren radial dari pusat kota": "Radial trend from city centre",
   "Klaster antartetangga yang bersentuhan": "Clusters among touching neighbours", "Klaster antartetangga terdekat": "Clusters among nearest neighbours",
   "Klaster dalam radius tetap": "Clusters within a fixed radius", "Kemiripan meluruh mulus dengan jarak": "Similarity decays smoothly with distance",
   "Gradien pusat kota ke pinggiran": "Gradient from downtown to the outskirts",
@@ -1120,7 +1120,6 @@ function purposeSection() {
   const rng = (A, k) => [Math.min(...A.map(r => r[k])), Math.max(...A.map(r => r[k]))];
   const [i0, i1] = rng(I, "stat"), [c0, c1] = rng(C, "stat"), sig = 100 * I.filter(r => r.signif).length / I.length;
   const worst = RC.reduce((a, b) => (b.reg_I > a.reg_I ? b : a)), rec = critOf(RM.rec_id);
-  const SS = rows(DATA.spec_search).filter(r => r["Kesimpulan bisa dipilih"]).map(r => `${r.var} (${r.index})`);
   const fact = (big, txt) => el("li", {}, el("b", {}, big), el("span", {}, txt));
   return el("section", { id: "tujuan", "aria-labelledby": "h-tujuan" },
     el("div", { class: "purpose" },
@@ -1141,8 +1140,7 @@ function purposeSection() {
             `neighbourhoods with significant local Moran statistics after 5% FDR correction, depending on the matrix. Of these, High–high clusters ${nrange(v, ["HH"])}, Low–low ${nrange(v, ["LL"])} and outliers ${nrange(v, ["HL", "LH"])}. At the Queen · W reference: ${ref}.`)),
           fact(`${fmt(i0, 3)}–${fmt(i1, 3)}`, L(`rentang Moran's I untuk data yang sama (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`, `range of Moran's I for the same data (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`)),
           fact(`${Math.round(100 * worst.reg_I)} ${L("poin", "pts")}`, L(`daya yang hilang di simulasi bila memakai ${LB(worst.label)}, dibanding ${Math.round(100 * rec.reg_I)} poin untuk ${LB(RM.rec_label)}.`, `of power lost in the simulation with ${LB(worst.label)}, against ${Math.round(100 * rec.reg_I)} for ${LB(RM.rec_label)}.`)),
-          fact(`${fmt(sig, 0)}%`, L(`matriks memberi Moran's I signifikan untuk ${v}. Arah pola tidak pernah berbalik, jadi yang rawan dimanipulasi adalah besarnya efek dan peta lokal.`, `of matrices give a significant Moran's I for ${v}. The direction never flips, so what is open to cherry-picking is the effect size and the local map.`))),
-        el("p", { class: "note" }, L(`Pada variabel lain di laporan, kesimpulan signifikan atau tidak bahkan bisa dipilih: ${SS.join(", ")}.`, `For other variables in the report, even the significant/not-significant conclusion can be picked: ${SS.join(", ")}.`)))));
+          fact(`${fmt(sig, 0)}%`, L(`matriks memberi Moran's I signifikan untuk ${v}. Arah pola tidak pernah berbalik, jadi yang rawan dimanipulasi adalah besarnya efek dan peta lokal.`, `of matrices give a significant Moran's I for ${v}. The direction never flips, so what is open to cherry-picking is the effect size and the local map.`))))));
 }
 
 function revControls() {

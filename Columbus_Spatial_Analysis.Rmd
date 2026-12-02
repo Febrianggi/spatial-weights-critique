@@ -16,9 +16,9 @@ knit: (function(input, ...) rmarkdown::render(input, output_dir = "reports", env
 
 <!--
 Knit this file (RStudio: Knit, or rmarkdown::render("Columbus_Spatial_Analysis.Rmd", output_dir = "reports")).
-1. analysis/core.Rmd runs the whole study (6 variables x 32 weights matrices) and writes output/ and the dashboard.
+1. analysis/core.Rmd runs the whole study (CRIME x 32 weights matrices) and writes output/ and the dashboard.
 2. analysis/simulation.Rmd runs the robustness simulation for CRIME.
-3. The rest of this file only displays CRIME results, in English and Indonesian, from the objects built in 1 and 2.
+3. The rest of this file displays CRIME results, in English and Indonesian, from the objects built in 1 and 2.
 -->
 
 ```{r setup, include = FALSE}
@@ -111,8 +111,6 @@ local_txt <- function(spec, l) {
 }
 cls_all <- lC |> group_by(spec_id) |> summarise(HH = sum(class_fdr == "HH"), LL = sum(class_fdr == "LL"), OUT = sum(class_fdr %in% c("HL", "LH")))
 hh_mean <- mean(col$CRIME[hh_ref]); city_mean <- mean(col$CRIME)
-# how central the High-High neighbourhoods are: share of the 49 at least as close to the CBD (DISCBD) as the farthest of them
-hh_cbd_pct <- if (length(hh_ref)) 100 * mean(col$DISCBD <= max(col$DISCBD[hh_ref])) else NA
 n_half <- sum(ever_sig$k >= nrow(specs) / 2); half_ids <- sort(ever_sig$POLYID[ever_sig$k >= nrow(specs) / 2])
 ```
 
@@ -206,11 +204,11 @@ p-value kecil pada satu $W$ hanya menunjukkan bahwa $W$ itu menemukan struktur p
 </div>
 
 ::: en
-The study computed the same pipeline for six Columbus variables; their full results are in `output/csv/` and in the dashboard. This report reads only CRIME, as the revision asked, so that every chart and table follows one variable from start to finish.
+This study focuses solely on CRIME across all 32 weights matrices, so every chart, table, and interactive view follows one variable from start to finish.
 :::
 
 ::: id
-Pipeline yang sama dijalankan untuk enam variabel Columbus; hasil lengkapnya ada di `output/csv/` dan di dashboard. Laporan ini hanya membaca CRIME, sesuai permintaan revisi, sehingga setiap grafik dan tabel mengikuti satu variabel dari awal sampai akhir.
+Studi ini berfokus khusus pada CRIME di seluruh 32 matriks bobot, sehingga setiap grafik, tabel, dan tampilan interaktif mengikuti satu variabel dari awal sampai akhir.
 :::
 </section>
 
@@ -410,11 +408,11 @@ bi_table(function(l) {
 ```
 
 ::: en
-For CRIME the search cannot reverse the verdict for Moran's I, which is significant under `r round(ssC$pct[ssC$index == "Moran's I"])`% of the matrices. That is the good news, and it is specific to a strong signal. In the same study, three of the other five variables (HOVAL, OPEN, PLUMB) have at least one index whose significance can be switched on or off by the choice of $W$ alone (`output/csv/05d_risiko_specification_searching.csv`).
+For CRIME the search cannot reverse the verdict for Moran's I, which is significant under `r round(ssC$pct[ssC$index == "Moran's I"])`% of the matrices. That is the good news, and it is specific to a strong spatial signal; what remains open to cherry-picking is the reported effect size and the local cluster map.
 :::
 
 ::: id
-Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang signifikan pada `r round(ssC$pct[ssC$index == "Moran's I"])`% matriks. Itu kabar baik, dan berlaku khusus untuk sinyal yang kuat. Dalam studi yang sama, tiga dari lima variabel lain (HOVAL, OPEN, PLUMB) punya setidaknya satu indeks yang signifikansinya bisa dinyalakan atau dimatikan hanya dengan memilih $W$ (`output/csv/05d_risiko_specification_searching.csv`).
+Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang signifikan pada `r round(ssC$pct[ssC$index == "Moran's I"])`% matriks. Itu kabar baik, dan berlaku khusus untuk sinyal spasial yang kuat; yang tetap rawan dipilih sesuka hati adalah besarnya efek yang dilaporkan dan peta klaster lokalnya.
 :::
 </section>
 
@@ -422,11 +420,11 @@ Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang 
 <h2><span class="en">Moran versus Geary</span><span class="id">Moran versus Geary</span></h2>
 
 ::: en
-`r if (n_agree == nrow(aC)) sprintf("The two indices reach the same verdict under all %d matrices: positive autocorrelation, every time.", nrow(aC)) else sprintf("The two indices reach the same verdict under %d of %d matrices. Only Moran is significant in %d of the rest and only Geary in %d; they never point in opposite directions.", n_agree, nrow(aC), only_M, only_G)` Agreement is expected here because CRIME has no outliers by the 1.5 · IQR rule. Moran weighs products of deviations from the mean, so a large value next to neighbours of the same sign pushes it up. Geary weighs squared jumps between neighbours, so sharp edges pull it. On a variable with a few extreme, clustered values the two can split, as they do for PLUMB in the full study.
+`r if (n_agree == nrow(aC)) sprintf("The two indices reach the same verdict under all %d matrices: positive autocorrelation, every time.", nrow(aC)) else sprintf("The two indices reach the same verdict under %d of %d matrices. Only Moran is significant in %d of the rest and only Geary in %d; they never point in opposite directions.", n_agree, nrow(aC), only_M, only_G)` Agreement is expected here because CRIME has no outliers by the 1.5 · IQR rule. Moran weighs products of deviations from the mean, so a large value next to neighbours of the same sign pushes it up. Geary weighs squared jumps between neighbours, so sharp edges pull it. On a variable with a few extreme, clustered values the two indices can diverge.
 :::
 
 ::: id
-`r if (n_agree == nrow(aC)) sprintf("Kedua indeks memberi putusan yang sama pada ke-%d matriks: autokorelasi positif, setiap kali.", nrow(aC)) else sprintf("Kedua indeks memberi putusan yang sama pada %d dari %d matriks. Di sisanya, hanya Moran yang signifikan pada %d kasus dan hanya Geary pada %d; keduanya tidak pernah menunjuk arah yang berlawanan.", n_agree, nrow(aC), only_M, only_G)` Kesepakatan ini wajar karena CRIME tidak memiliki pencilan menurut aturan 1,5 · IQR. Moran menimbang perkalian simpangan dari rata-rata, sehingga nilai besar yang bertetangga dengan nilai bertanda sama mendorongnya naik. Geary menimbang kuadrat lonjakan antartetangga, sehingga tertarik oleh tepi yang tajam. Pada variabel dengan beberapa nilai ekstrem yang mengelompok, keduanya bisa berbeda, seperti PLUMB dalam studi lengkap.
+`r if (n_agree == nrow(aC)) sprintf("Kedua indeks memberi putusan yang sama pada ke-%d matriks: autokorelasi positif, setiap kali.", nrow(aC)) else sprintf("Kedua indeks memberi putusan yang sama pada %d dari %d matriks. Di sisanya, hanya Moran yang signifikan pada %d kasus dan hanya Geary pada %d; keduanya tidak pernah menunjuk arah yang berlawanan.", n_agree, nrow(aC), only_M, only_G)` Kesepakatan ini wajar karena CRIME tidak memiliki pencilan menurut aturan 1,5 · IQR. Moran menimbang perkalian simpangan dari rata-rata, sehingga nilai besar yang bertetangga dengan nilai bertanda sama mendorongnya naik. Geary menimbang kuadrat lonjakan antartetangga, sehingga tertarik oleh tepi yang tajam. Pada variabel dengan beberapa nilai ekstrem yang mengelompok, kedua indeks ini dapat berbeda.
 :::
 
 ```{r ex-zz}
@@ -684,8 +682,8 @@ Peta simulasi dibuat dari **nilai CRIME yang asli**, yang disusun ulang mengikut
 ```{r t-gens}
 bi_table(function(l) {
   df <- data.frame(GEN,
-    if (l == "id") c("SAR dengan Queen · W", "SAR dengan k = 4 · W", "SAR dengan pita d ≤ 1,10 · W", "Geostatistik, kovarians e^(−d)", "Tren radial dari DISCBD")
-    else c("SAR on Queen · W", "SAR on k = 4 · W", "SAR on band d ≤ 1.10 · W", "Geostatistical, covariance e^(−d)", "Radial trend from DISCBD"),
+    if (l == "id") c("SAR dengan Queen · W", "SAR dengan k = 4 · W", "SAR dengan pita d ≤ 1,10 · W", "Geostatistik, kovarians e^(−d)", "Tren radial dari pusat kota")
+    else c("SAR on Queen · W", "SAR on k = 4 · W", "SAR on band d ≤ 1.10 · W", "Geostatistical, covariance e^(−d)", "Radial trend from city centre"),
     if (l == "id") c("Klaster antarwilayah yang bersentuhan", "Klaster antartetangga terdekat", "Klaster dalam radius tetap", "Kemiripan meluruh mulus dengan jarak", "Gradien dari pusat kota ke pinggiran")
     else c("Clusters among touching areas", "Clusters among nearest neighbours", "Clusters within a fixed radius", "Similarity decays smoothly with distance", "Gradient from downtown to the edge"))
   names(df) <- if (l == "id") c("Kode", "Proses pembangkit", "Bentuk pola") else c("Code", "Generating process", "Shape of the pattern")
@@ -909,7 +907,7 @@ The local answer is a range, and it is three different counts. A neighbourhood i
 
 Under `r lE(REF)`, `r local_txt(REF, "en")`. `r if (length(hh_ref)) sprintf("The High-High neighbourhoods (POLYID %s) average %s thefts per 1,000 households, against %s for all 49.", and_list(hh_ref, "en"), FE(hh_mean, 1), FE(city_mean, 1)) else ""` Under the recommended `r lE(rec_id)`, `r local_txt(rec_id, "en")`. Across all `r nrow(specs)` matrices the number of significant neighbourhoods runs from `r min(fdr)` to `r max(fdr)`; of these, High-High neighbourhoods run from `r min(cls_all$HH)` to `r max(cls_all$HH)`, Low-Low from `r min(cls_all$LL)` to `r max(cls_all$LL)`, and outliers from `r min(cls_all$OUT)` to `r max(cls_all$OUT)`. `r n_half` `r if (n_half == 1) "neighbourhood is" else "neighbourhoods are"` significant under at least half of the matrices`r if (n_half) paste0(" (POLYID ", and_list(half_ids, "en"), ")") else ""`.
 
-A defensible sentence for Columbus in 1980 is therefore: combined burglary and vehicle-theft rates were spatially clustered, with a High-High cluster in neighbourhoods near the central business district`r if (!is.na(hh_cbd_pct)) sprintf(" (under %s every High-High neighbourhood is among the %s%% of neighbourhoods closest to it, by DISCBD)", lE(REF), FE(hh_cbd_pct, 0)) else ""`. How many neighbourhoods are flagged High-High depends on the definition of neighbour (`r min(cls_all$HH)` to `r max(cls_all$HH)` across the `r nrow(specs)` matrices), so it is reported as a range; the wider range of `r min(fdr)` to `r max(fdr)` also counts outliers and is not the size of that cluster.
+A defensible sentence for Columbus in 1980 is therefore: combined burglary and vehicle-theft rates were spatially clustered, with a High-High cluster in central neighbourhoods. How many neighbourhoods are flagged High-High depends on the definition of neighbour (`r min(cls_all$HH)` to `r max(cls_all$HH)` across the `r nrow(specs)` matrices), so it is reported as a range; the wider range of `r min(fdr)` to `r max(fdr)` also counts outliers and is not the size of that cluster.
 :::
 
 ::: id
@@ -921,7 +919,7 @@ Jawaban lokal berupa rentang, dan terdiri atas tiga hitungan yang berbeda. Lingk
 
 Pada `r lI(REF)`, `r local_txt(REF, "id")`. `r if (length(hh_ref)) sprintf("Lingkungan Tinggi-Tinggi (POLYID %s) rata-rata mencatat %s pencurian per 1.000 rumah tangga, dibanding %s untuk ke-49 lingkungan.", and_list(hh_ref, "id"), FI(hh_mean, 1), FI(city_mean, 1)) else ""` Dengan matriks rekomendasi `r lI(rec_id)`, `r local_txt(rec_id, "id")`. Di antara ke-`r nrow(specs)` matriks, jumlah lingkungan signifikan berkisar dari `r min(fdr)` sampai `r max(fdr)`; di dalamnya, lingkungan Tinggi-Tinggi berkisar dari `r min(cls_all$HH)` sampai `r max(cls_all$HH)`, Rendah-Rendah dari `r min(cls_all$LL)` sampai `r max(cls_all$LL)`, dan pencilan dari `r min(cls_all$OUT)` sampai `r max(cls_all$OUT)`. Sebanyak `r n_half` lingkungan signifikan pada setidaknya separuh matriks`r if (n_half) paste0(" (POLYID ", and_list(half_ids, "id"), ")") else ""`.
 
-Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingkat gabungan pencurian rumah dan kendaraan mengelompok secara spasial, dengan klaster Tinggi-Tinggi di lingkungan dekat pusat bisnis kota`r if (!is.na(hh_cbd_pct)) sprintf(" (pada %s, setiap lingkungan Tinggi-Tinggi termasuk %s%% lingkungan yang paling dekat ke pusat bisnis, menurut DISCBD)", lI(REF), FI(hh_cbd_pct, 0)) else ""`. Berapa lingkungan yang ditandai Tinggi-Tinggi bergantung pada definisi tetangga (`r min(cls_all$HH)` sampai `r max(cls_all$HH)` di antara ke-`r nrow(specs)` matriks), sehingga dilaporkan sebagai rentang; rentang `r min(fdr)` sampai `r max(fdr)` yang lebih lebar ikut menghitung pencilan dan bukan ukuran klaster itu.
+Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingkat gabungan pencurian rumah dan kendaraan mengelompok secara spasial, dengan klaster Tinggi-Tinggi di lingkungan pusat kota. Berapa lingkungan yang ditandai Tinggi-Tinggi bergantung pada definisi tetangga (`r min(cls_all$HH)` sampai `r max(cls_all$HH)` di antara ke-`r nrow(specs)` matriks), sehingga dilaporkan sebagai rentang; rentang `r min(fdr)` sampai `r max(fdr)` yang lebih lebar ikut menghitung pencilan dan bukan ukuran klaster itu.
 :::
 </div>
 </section>
@@ -932,7 +930,7 @@ Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingk
 ::: en
 * With $n = 49$, local tests have little power, so an empty LISA map does not prove there are no clusters.
 * Robustness is measured against five chosen processes. Very different patterns, such as negative autocorrelation or distant clusters, are not covered.
-* The simulation is for CRIME only. Strongly skewed variables (PLUMB, OPEN) may rank the matrices differently.
+* The simulation uses the empirical CRIME distribution. Strongly skewed distributions from other datasets may rank the matrices differently.
 * The classification thresholds 0.15 and 0.30 are conventions, stated in advance; the rule-sensitivity table shows how much the top of the ranking depends on them.
 * Distances are in arbitrary map units. Results are invariant to rescaling distances, but not to the choice of reference point (polygon centroid versus Anselin's X/Y points), which changes some KNN neighbours.
 :::
@@ -940,7 +938,7 @@ Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingk
 ::: id
 * Dengan $n = 49$, daya uji lokal kecil, sehingga peta LISA yang kosong tidak membuktikan bahwa tidak ada klaster.
 * Robustness diukur terhadap lima proses yang dipilih. Pola yang sangat berbeda, seperti autokorelasi negatif atau klaster yang berjauhan, tidak tercakup.
-* Simulasi hanya untuk CRIME. Variabel yang sangat menceng (PLUMB, OPEN) bisa menghasilkan peringkat matriks yang berbeda.
+* Simulasi memakai sebaran empiris CRIME. Sebaran yang sangat menceng dari data lain bisa menghasilkan peringkat matriks yang berbeda.
 * Batas klasifikasi 0,15 dan 0,30 adalah konvensi yang ditetapkan di awal; tabel kepekaan aturan menunjukkan seberapa jauh peringkat teratas bergantung padanya.
 * Jarak memakai satuan peta yang arbitrer. Hasil invarian terhadap perubahan skala jarak, tetapi tidak terhadap pilihan titik acuan (centroid poligon atau titik X/Y Anselin), yang mengubah sebagian tetangga KNN.
 :::

@@ -1,5 +1,5 @@
 <!--
-Computation for the whole study (6 variables x 32 weights matrices).
+Computation for the whole study (CRIME x 32 weights matrices).
 Included by Columbus_Spatial_Analysis.Rmd with include = FALSE: it writes every CSV, PNG, RDS and JSON
 in output/ and builds dashboard_html/index.html, but prints nothing into the report.
 -->
@@ -12,7 +12,8 @@ suppressPackageStartupMessages({
 SEED  <- 20261112L   # fixed seed
 NSIM  <- 9999L       # number of permutations
 ALPHA <- 0.05
-VARS  <- c("HOVAL", "INC", "CRIME", "OPEN", "PLUMB", "DISCBD")
+VARS  <- "CRIME"
+SEED_VAR_OFFSET <- 3L   # preserves CRIME's original permutation seed stream
 REF   <- "queen_W"   # reference specification
 
 OUT <- "output"
@@ -40,22 +41,21 @@ data_source
 ```
 
 ```{r validate}
-geoda_vars <- c("AREA","PERIMETER","COLUMBUS_","COLUMBUS_I","POLYID","NEIG","HOVAL","INC","CRIME",
-                "OPEN","PLUMB","DISCBD","X","Y","NSA","NSB","EW","CP","THOUS","NEIGNO")
+raw_cols <- names(st_drop_geometry(col))
 o1 <- st_drop_geometry(col)[col$POLYID == 1, ]
 checks <- tibble(
   Pemeriksaan = c("Jumlah wilayah = 49", "20 atribut kodebuku GeoDa lengkap",
-                  "Tidak ada missing value pada 6 variabel", "Semua variabel analisis numerik",
+                  "Tidak ada missing value pada CRIME", "Variabel CRIME numerik",
                   "Semua geometri valid", "Tidak ada geometri kosong", "Tipe geometri poligon",
-                  "POLYID unik 1–49", "Obs. 1 cocok Tabel 12.1 Anselin (HOVAL 80,467; INC 19,531; CRIME 15,726)",
+                  "POLYID unik 1–49", "Obs. 1 cocok Tabel 12.1 Anselin (CRIME 15,726)",
                   "CRS terdefinisi"),
-  Hasil = c(nrow(col) == 49, all(geoda_vars %in% names(col)),
-            sum(is.na(st_drop_geometry(col)[, VARS])) == 0,
-            all(sapply(st_drop_geometry(col)[, VARS], is.numeric)),
+  Hasil = c(nrow(col) == 49, length(raw_cols) == 20L && all(c("POLYID", "NEIG", "CRIME", "X", "Y") %in% raw_cols),
+            sum(is.na(st_drop_geometry(col)[, VARS, drop = FALSE])) == 0,
+            all(sapply(st_drop_geometry(col)[, VARS, drop = FALSE], is.numeric)),
             all(st_is_valid(col)), !any(st_is_empty(col)),
             all(st_geometry_type(col) %in% c("POLYGON", "MULTIPOLYGON")),
             isTRUE(all.equal(sort(col$POLYID), 1:49)) && !anyDuplicated(col$POLYID),
-            isTRUE(all.equal(c(o1$HOVAL, o1$INC, o1$CRIME), c(80.467, 19.531, 15.72598), tolerance = 1e-4)),
+            isTRUE(all.equal(o1$CRIME, 15.72598, tolerance = 1e-4)),
             !is.na(st_crs(col))))
 kt(checks)
 stopifnot(all(checks$Hasil[1:9]))
@@ -67,12 +67,12 @@ data("columbus", package = "spData")   # Anselin re-typed table + col.gal.nb
 a <- st_drop_geometry(col); b <- st_drop_geometry(col_spdata)
 va <- st_coordinates(col); vb <- st_coordinates(col_spdata)
 eqv <- tibble(
-  Perbandingan = c(paste0("Atribut GeoDa vs spData shp: maks |selisih| (", length(geoda_vars), " kolom)"),
+  Perbandingan = c(paste0("Atribut GeoDa vs spData shp: maks |selisih| (", length(raw_cols), " kolom)"),
                    "Jumlah verteks geometri (GeoDa | spData)",
                    "Koordinat verteks: maks |selisih|",
-                   "6 variabel + X, Y: GeoDa vs tabel ketik-ulang Anselin (spData::columbus)",
+                   "CRIME + X, Y: GeoDa vs tabel ketik-ulang Anselin (spData::columbus)",
                    "Urutan baris: POLYID GeoDa = urutan tabel Anselin"),
-  Hasil = c(format(max(sapply(geoda_vars, function(v) max(abs(as.numeric(a[[v]]) - as.numeric(b[[v]])))))),
+  Hasil = c(format(max(sapply(raw_cols, function(v) max(abs(as.numeric(a[[v]]) - as.numeric(b[[v]])))))),
             paste(nrow(va), "|", nrow(vb)),
             format(if (nrow(va) == nrow(vb)) max(abs(va[, 1:2] - vb[, 1:2])) else NA),
             format(max(sapply(c(VARS, "X", "Y"), function(v) max(abs(a[[v]] - columbus[[v]]))))),
@@ -104,34 +104,26 @@ desc <- lapply(VARS, function(v) {
          `Shapiro–Wilk p` = shapiro.test(x)$p.value, `n outlier (1,5·IQR)` = length(o),
          `POLYID outlier` = if (length(o)) paste(col$POLYID[o], collapse = ", ") else "–")
 }) |> bind_rows()
-var_desc <- c(HOVAL = "Nilai rumah (US$1.000)", INC = "Pendapatan rumah tangga (US$1.000)",
-              CRIME = "Pencurian rumah & kendaraan per 1.000 RT", OPEN = "Luas ruang terbuka",
-              PLUMB = "% unit rumah tanpa plumbing", DISCBD = "Jarak ke CBD")
-# legend unit per variable; OPEN and DISCBD have no unit in the source documentation (spData::columbus)
-var_unit <- c(HOVAL = "US$1.000", INC = "US$1.000", CRIME = "per 1.000 RT", OPEN = "satuan tidak\ndicatat sumber",
-              PLUMB = "% unit", DISCBD = "satuan tidak\ndicatat sumber")
+var_desc <- c(CRIME = "Pencurian rumah & kendaraan per 1.000 RT")
+var_unit <- c(CRIME = "per 1.000 RT")
 kt(desc, 3)
 save_csv(desc, "03_statistik_deskriptif")
 ```
 
-```{r choropleth, fig.height = 7.5}
-long <- col |> select(POLYID, all_of(VARS)) |> pivot_longer(all_of(VARS), names_to = "var")
-maps <- lapply(VARS, function(v) {
-  ggplot(filter(long, var == v)) + geom_sf(aes(fill = value), colour = ARC$ns_line, linewidth = .25) +
-    scale_fill_gradientn(colours = RAMP_VAL, name = var_unit[[v]]) +
-    labs(title = v, subtitle = var_desc[[v]]) + theme_archive_map(10) +
-    theme(legend.position = "right", legend.key.width = unit(.35, "cm"), legend.title = element_text(size = 8))
-})
-p_choro <- wrap_plots(maps, ncol = 3) + plot_annotation(theme = theme(plot.background = element_rect(fill = ARC$field, colour = NA)))
-p_choro; save_png(p_choro, "01_choropleth_6_variabel", 11, 7.5)
+```{r choropleth, fig.height = 5.5}
+p_choro <- ggplot(col) + geom_sf(aes(fill = CRIME), colour = ARC$ns_line, linewidth = .25) +
+  scale_fill_gradientn(colours = RAMP_VAL, name = var_unit[["CRIME"]]) +
+  labs(title = "CRIME", subtitle = var_desc[["CRIME"]]) + theme_archive_map(10) +
+  theme(legend.position = "right", legend.key.width = unit(.35, "cm"), legend.title = element_text(size = 8))
+p_choro; save_png(p_choro, "01_choropleth_crime", 7.5, 5.5)
 ```
 
-```{r distributions, fig.height = 4.2}
-p_dist <- ggplot(st_drop_geometry(long), aes(value)) +
+```{r distributions, fig.height = 5}
+p_dist <- ggplot(st_drop_geometry(col), aes(CRIME)) +
   geom_histogram(bins = 15, fill = RAMP_VAL[4], colour = ARC$field) +
-  geom_rug(alpha = .5, colour = ARC$ink) + facet_wrap(~var, scales = "free", nrow = 1) +
-  labs(title = "Distribusi enam variabel", x = NULL, y = "Frekuensi")
-p_dist; save_png(p_dist, "02_histogram_6_variabel", 13, 3.6)
+  geom_rug(alpha = .5, colour = ARC$ink) +
+  labs(title = "Distribusi CRIME", x = var_desc[["CRIME"]], y = "Frekuensi")
+p_dist; save_png(p_dist, "02_histogram_crime", 9.5, 5)
 ```
 
 ```{r weights-build}
@@ -193,8 +185,9 @@ save_csv(nbval, "04b_validasi_kontiguitas")
 lw_anselin <- nb2listw(anselin, style = "W")
 ans_cmp <- bind_rows(lapply(seq_along(VARS), function(v) {
   x <- col[[VARS[v]]]
-  set.seed(SEED + 900L + v); mA <- moran.mc(x, lw_anselin, NSIM); set.seed(SEED + 950L + v); gA <- geary.mc(x, lw_anselin, NSIM)
-  set.seed(SEED + 1000L * 2L + 10L * v); mQ <- moran.mc(x, LW$queen_W, NSIM)
+  set.seed(SEED + 900L + SEED_VAR_OFFSET); mA <- moran.mc(x, lw_anselin, NSIM)
+  set.seed(SEED + 950L + SEED_VAR_OFFSET); gA <- geary.mc(x, lw_anselin, NSIM)
+  set.seed(SEED + 1000L * 2L + 10L * SEED_VAR_OFFSET); mQ <- moran.mc(x, LW$queen_W, NSIM)
   tibble(Variabel = VARS[v], `I Queen` = unname(mQ$statistic), `I Anselin` = unname(mA$statistic),
          `p I Anselin` = mA$p.value, `C Anselin` = unname(gA$statistic), `p C Anselin` = gA$p.value)
 }))
@@ -317,7 +310,7 @@ global_one <- function(x, lw, seed) {
 }
 t0 <- Sys.time()
 glob <- bind_rows(lapply(seq_len(nrow(specs)), function(s) bind_rows(lapply(seq_along(VARS), function(v)
-  global_one(col[[VARS[v]]], LW[[specs$id[s]]], SEED + 1000L * s + 10L * v) |>
+  global_one(col[[VARS[v]]], LW[[specs$id[s]]], SEED + 1000L * s + 10L * SEED_VAR_OFFSET) |>
     mutate(spec_id = specs$id[s], var = VARS[v]))))) |>
   mutate(z_rand = ifelse(index == "Moran's I", (stat - expected), (expected - stat)) / sqrt(var_rand),
          signif = p_two < ALPHA,
@@ -357,16 +350,16 @@ kt(gw)
 p_glob <- ggplot(glob, aes(z_perm, reorder(label, -order), colour = conclusion, shape = index)) +
   annotate("rect", xmin = -1.96, xmax = 1.96, ymin = -Inf, ymax = Inf, fill = ARC$band) + geom_vline(xintercept = 0, colour = ARC$faint) +
   geom_point(size = 2, position = position_dodge(width = .6)) +
-  facet_wrap(~var, nrow = 1) + scale_colour_manual(values = COL_CONC) + scale_shape_manual(values = SHP_IDX) +
-  labs(title = "Skor-z permutasi berorientasi untuk 32 matriks bobot",
+  scale_colour_manual(values = COL_CONC) + scale_shape_manual(values = SHP_IDX) +
+  labs(title = "CRIME: skor-z permutasi berorientasi untuk 32 matriks bobot",
        subtitle = "z > 0 = autokorelasi positif untuk kedua indeks; pita abu-abu = |z| < 1,96 · titik: Moran, segitiga: Geary",
        x = "z permutasi", y = NULL, colour = "Kesimpulan (α = 0,05)", shape = NULL) +
   theme(legend.position = "bottom")
-p_glob; save_png(p_glob, "06_global_z_semua_spesifikasi", 14, 8)
+p_glob; save_png(p_glob, "06_global_z_semua_spesifikasi", 8.5, 8)
 ```
 
 ```{r audit}
-# A1. Moran's I and Geary's C via direct matrix algebra, 32 W x 6 variables
+# A1. Moran's I and Geary's C via direct matrix algebra, 32 W x CRIME
 ind <- bind_rows(lapply(specs$id, function(id) { W <- listw2mat(LW[[id]]); S0 <- sum(W)
   bind_rows(lapply(VARS, function(v) { x <- col[[v]]; z <- x - mean(x); n <- length(x)
     tibble(spec_id = id, var = v, I_man = n / S0 * sum(W * outer(z, z)) / sum(z^2),
@@ -385,7 +378,7 @@ own_perm <- function(x, W, R, seed) {
     z_I = (obs[["I"]] - mean(sim[, "I"])) / sd(sim[, "I"]), z_C = (mean(sim[, "C"]) - obs[["C"]]) / sd(sim[, "C"]))
 }
 Wq <- listw2mat(LW[[REF]])
-a2 <- bind_rows(lapply(seq_along(VARS), function(v) { o <- own_perm(col[[VARS[v]]], Wq, NSIM, SEED + 5000L + v)
+a2 <- bind_rows(lapply(seq_along(VARS), function(v) { o <- own_perm(col[[VARS[v]]], Wq, NSIM, SEED + 5000L + SEED_VAR_OFFSET)
   r <- glob |> filter(spec_id == REF, var == VARS[v])
   tibble(var = VARS[v], index = c("Moran's I", "Geary's C"), p_spdep = r$p_two[match(c("Moran's I", "Geary's C"), r$index)],
          p_sendiri = o[c("p_I", "p_C")], z_spdep = r$z_perm[match(c("Moran's I", "Geary's C"), r$index)], z_sendiri = o[c("z_I", "z_C")],
@@ -403,7 +396,7 @@ NOISE_DZ <- qnorm(0.975) * sd(knn_pair$z_perm_W - knn_pair$z_perm_B)   # z diffe
 a4 <- glob |> group_by(index) |> summarise(r = cor(z_perm, z_rand), maks = max(abs(z_perm - z_rand)), .groups = "drop")
 
 audit <- tibble(
-  Pemeriksaan = c("Maks |I spdep − I rumus matriks| (192 kasus)", "Maks |C spdep − C rumus matriks| (192 kasus)",
+  Pemeriksaan = c("Maks |I spdep − I rumus matriks| (32 kasus)", "Maks |C spdep − C rumus matriks| (32 kasus)",
                   "Permutasi independen vs spdep: maks |Δp| / (√2 × SE Monte Carlo)", "Permutasi independen vs spdep: maks |Δz|",
                   "KNN: maks |I_B − I_W| dan |C_B − C_W| (harus 0)", "Batas noise Monte Carlo untuk selisih z (1,96 × SD)",
                   "Korelasi z permutasi vs z analitik: Moran | Geary", "Maks |z permutasi − z analitik|: Moran | Geary",
@@ -444,16 +437,16 @@ kt(sens_num, 3)
 save_csv(sens_num, "06_sensitivitas_numerik")
 ```
 
-```{r sens-num-curves, fig.height = 7}
+```{r sens-num-curves, fig.height = 5}
 curve_df <- glob |> filter(family %in% c("KNN", "Distance band"))
 p_curve_es <- ggplot(curve_df, aes(param, es, colour = index, linetype = style)) +
   geom_hline(yintercept = 0, colour = ARC$faint) + geom_line() + geom_point(aes(shape = index), size = 1.6) +
-  facet_grid(var ~ family, scales = "free") +
+  facet_wrap(~family, scales = "free_x") +
   scale_colour_manual(values = COL_IDX) + scale_shape_manual(values = SHP_IDX) +
-  labs(title = "Kurva sensitivitas numerik: ukuran efek terhadap k dan ambang jarak d*",
+  labs(title = "CRIME: kurva sensitivitas numerik ukuran efek terhadap k dan ambang jarak d*",
        subtitle = "ES = I − E(I) untuk Moran, 1 − C untuk Geary · linetype: B = biner, W = row-standardized",
        x = "k (KNN) / d* (satuan peta)", y = "Ukuran efek (berorientasi)", colour = NULL, shape = NULL, linetype = "Skema")
-p_curve_es; save_png(p_curve_es, "08_kurva_sensitivitas_ukuran_efek", 11, 12)
+p_curve_es; save_png(p_curve_es, "08_kurva_sensitivitas_ukuran_efek", 10, 5)
 ```
 
 ```{r sens-inf}
@@ -472,22 +465,23 @@ sens_fam <- glob |> group_by(var, index, family) |>
 save_csv(sens_fam, "07b_sensitivitas_per_keluarga")
 ```
 
-```{r sens-curves, fig.height = 7}
-p_curve <- ggplot(curve_df |> mutate(sh = paste(index, ifelse(signif, "sig", "ns"))),
+```{r sens-curves, fig.height = 5}
+sh_lv <- c("Moran's I sig", "Moran's I ns", "Geary's C sig", "Geary's C ns")
+p_curve <- ggplot(curve_df |> mutate(sh = factor(paste(index, ifelse(signif, "sig", "ns")), sh_lv)),
                   aes(param, z_perm, colour = index, linetype = style)) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = -1.96, ymax = 1.96, fill = ARC$band) +
-  geom_line() + geom_point(aes(shape = sh), size = 2, stroke = .9) +
-  facet_grid(var ~ family, scales = "free") +
+  geom_line() + geom_point(aes(shape = sh), size = 2, stroke = .9, show.legend = TRUE) +
+  facet_wrap(~family, scales = "free_x") +
   scale_colour_manual(values = COL_IDX) +
   scale_shape_manual(values = c("Moran's I sig" = 16, "Moran's I ns" = 1, "Geary's C sig" = 17, "Geary's C ns" = 2),
-                     breaks = c("Moran's I sig", "Moran's I ns", "Geary's C sig", "Geary's C ns"),
+                     breaks = sh_lv, drop = FALSE,
                      labels = c("Moran's I sig" = "Moran, sig.", "Moran's I ns" = "Moran, tidak sig.",
                                 "Geary's C sig" = "Geary, sig.", "Geary's C ns" = "Geary, tidak sig.")) +
-  labs(title = "Kurva sensitivitas inferensial: z permutasi terhadap k dan ambang jarak d*",
+  labs(title = "CRIME: kurva sensitivitas inferensial z permutasi terhadap k dan ambang jarak d*",
        subtitle = "Pita abu-abu = |z| < 1,96 · lingkaran: Moran, segitiga: Geary (kosong = tidak sig.) · B = biner, W = standardisasi baris",
        x = "k (KNN) / d* (satuan peta)", y = "z permutasi (berorientasi)", colour = NULL, shape = NULL, linetype = "Skema") +
   guides(shape = guide_legend(nrow = 2, override.aes = list(colour = unname(COL_IDX[c(1, 1, 2, 2)]))))
-p_curve; save_png(p_curve, "07_kurva_sensitivitas_z", 11, 12)
+p_curve; save_png(p_curve, "07_kurva_sensitivitas_z", 10, 5)
 ```
 
 ```{r sens-slopes}
@@ -508,7 +502,7 @@ std_summ <- std_eff |> group_by(var, index) |>
   summarise(`Rata-rata |ΔES|` = mean(abs(des)), `Maks |ΔES|` = max(abs(des)), `Rata-rata |Δz|` = mean(abs(dz)),
             `Pasangan |Δz| > noise` = sum(dz_nyata), `Pasangan berubah kesimpulan` = sum(flip), dari = n(), .groups = "drop")
 kt(std_summ, 3)
-std_mech <- std_eff |> group_by(base) |> summarise(`Rata-rata |ΔES| (6 var × 2 indeks)` = mean(abs(des)), .groups = "drop") |>
+std_mech <- std_eff |> group_by(base) |> summarise(`Rata-rata |ΔES| (CRIME, 2 indeks)` = mean(abs(des)), .groups = "drop") |>
   left_join(card_cv, by = "base")
 kt(std_mech |> arrange(`CV jumlah bobot baris (B)`), 3)
 save_csv(std_eff, "09_efek_standardisasi_pasangan"); save_csv(std_summ, "10_efek_standardisasi_ringkasan")
@@ -535,9 +529,9 @@ save_csv(agree, "11_kesepakatan_moran_geary"); save_csv(agree_rate, "12_kesepaka
 ```{r agreement-heatmap, fig.height = 8}
 p_agree <- ggplot(agree, aes(var, reorder(label, -order), fill = factor(kategori, names(COL_AGREE)))) + geom_tile(colour = ARC$field, show.legend = TRUE) +
   scale_fill_manual(values = COL_AGREE, drop = FALSE) +
-  labs(title = "Agreement heatmap: kesimpulan Moran's I vs Geary's C (α = 0,05)", x = NULL, y = NULL, fill = NULL) +
+  labs(title = "CRIME: kesimpulan Moran's I vs Geary's C (α = 0,05)", x = NULL, y = NULL, fill = NULL) +
   theme(panel.grid = element_blank()) + guides(fill = guide_legend(nrow = 2))
-p_agree; save_png(p_agree, "09_agreement_heatmap", 9, 9)
+p_agree; save_png(p_agree, "09_agreement_heatmap", 7, 8)
 ```
 
 ```{r disagreement-cases}
@@ -554,11 +548,11 @@ p_zz <- ggplot(agree |> mutate(kat = factor(kategori, names(COL_AGREE))),
                aes(`z_perm_Moran's I`, `z_perm_Geary's C`, colour = kat, shape = kat)) +
   annotate("rect", xmin = -1.96, xmax = 1.96, ymin = -Inf, ymax = Inf, fill = ARC$band) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = -1.96, ymax = 1.96, fill = ARC$band) +
-  geom_abline(colour = ARC$faint, linetype = 3) + geom_point(size = 2, alpha = .9, stroke = .9) + facet_wrap(~var, nrow = 2) +
+  geom_abline(colour = ARC$faint, linetype = 3) + geom_point(size = 2, alpha = .9, stroke = .9) +
   scale_colour_manual(values = col_agree_pt) + scale_shape_manual(values = c(16, 15, 1, 17, 2, 4) |> setNames(names(COL_AGREE))) +
-  labs(title = "z Moran vs z Geary pada 32 spesifikasi", subtitle = "Pita abu-abu = |z| < 1,96 · garis titik-titik = z sama",
+  labs(title = "CRIME: z Moran vs z Geary pada 32 spesifikasi", subtitle = "Pita abu-abu = |z| < 1,96 · garis titik-titik = z sama",
        x = "z Moran's I", y = "z Geary's C (berorientasi)", colour = NULL, shape = NULL)
-p_zz; save_png(p_zz, "10_scatter_z_moran_vs_geary", 11, 6)
+p_zz; save_png(p_zz, "10_scatter_z_moran_vs_geary", 7.5, 5.5)
 ```
 
 ```{r outlier-jackknife}
@@ -589,14 +583,14 @@ kt(jk_summ, 3)
 save_csv(jk, "13_jackknife_detail"); save_csv(jk_summ, "14_jackknife_ringkasan")
 ```
 
-```{r outlier-jackknife-plot, fig.height = 6}
+```{r outlier-jackknife-plot, fig.height = 5}
 p_jk <- ggplot(filter(jk, ref == REF), aes(drop_polyid, dz, colour = index)) +
   geom_hline(yintercept = 0, colour = ARC$faint) + geom_segment(aes(xend = drop_polyid, yend = 0), alpha = .5) +
-  geom_point(aes(shape = index), size = 1.4) + facet_wrap(~var, ncol = 2) +
+  geom_point(aes(shape = index), size = 1.4) +
   scale_colour_manual(values = COL_IDX) + scale_shape_manual(values = SHP_IDX) +
-  labs(title = "Pengaruh penghapusan satu wilayah terhadap z (Queen, row-standardized)",
+  labs(title = "CRIME: pengaruh penghapusan satu wilayah terhadap z (Queen, row-standardized)",
        x = "POLYID yang dihapus", y = "Δz = z(−i) − z(penuh)", colour = NULL, shape = NULL)
-p_jk; save_png(p_jk, "11_jackknife_influence", 10, 7)
+p_jk; save_png(p_jk, "11_jackknife_influence", 8.5, 5)
 ```
 
 ```{r outlier-rank}
@@ -611,20 +605,6 @@ rank_summ <- rank_cmp |> group_by(var, index) |>
             `W signifikan (nilai asli)` = sum(abs(z_raw) > zcrit), `W signifikan (peringkat)` = sum(abs(z_rank) > zcrit), .groups = "drop")
 kt(rank_summ, 3)
 save_csv(rank_cmp, "15_transformasi_peringkat_detail"); save_csv(rank_summ, "16_transformasi_peringkat_ringkasan")
-```
-
-```{r decomposition}
-decomp <- bind_rows(lapply(c("PLUMB", "HOVAL", "OPEN"), function(v) bind_rows(lapply(c("queen_B", "knn4_B", "band090_B", "band165_B", "idw1_B"), function(id) {
-  x <- col[[v]]; z <- x - mean(x); M <- listw2mat(LW[[id]]); out <- seq_along(x) %in% iqr_out(x)
-  inv <- outer(out, out, "|")
-  gnum <- M * outer(x, x, "-")^2; mnum <- M * outer(z, z)
-  tibble(var = v, spec_id = id, `n outlier` = sum(out),
-         `% pasangan berbobot yg melibatkan outlier` = 100 * sum(M[inv]) / sum(M),
-         `% pembilang Geary dari pasangan outlier` = 100 * sum(gnum[inv]) / sum(gnum),
-         `% |pembilang Moran| dari pasangan outlier` = 100 * sum(abs(mnum[inv])) / sum(abs(mnum)),
-         `Pembilang Moran dari pasangan outlier (tanda)` = sign(sum(mnum[inv])))
-}))))
-kt(decomp, 1); save_csv(decomp, "26_dekomposisi_kontribusi_outlier")
 ```
 
 ```{r compare-sensitivity}
@@ -658,14 +638,14 @@ save_csv(cmp_count, "18_perbandingan_sensitivitas_hitungan")
 
 ```{r compare-sensitivity-plot, fig.height = 5}
 p_cmp <- ggplot(cmp_tab, aes(var, dimensi, fill = `Lebih sensitif`)) + geom_tile(colour = ARC$field) +
-  geom_text(aes(label = sprintf("%.2f / %.2f", `Moran's I`, `Geary's C`)), size = 2.6, colour = ARC$ink) +
+  geom_text(aes(label = sprintf("%.2f / %.2f", `Moran's I`, `Geary's C`)), size = 3, colour = ARC$ink) +
   facet_wrap(~skala, labeller = as_labeller(c(ES = "Skala ES (numerik)", z = "Skala z (inferensial)"))) +
   scale_fill_manual(values = c("Moran's I" = "#BCC9DA", "Geary's C" = "#E9C3B6", "Setara" = ARC$ns)) +
   scale_y_discrete(limits = rev(dims)) +
-  labs(title = "Indeks yang lebih sensitif per variabel dan dimensi (deskriptif)",
+  labs(title = "CRIME: indeks yang lebih sensitif per dimensi (deskriptif)",
        subtitle = "Angka: ukuran sensitivitas absolut Moran / Geary", x = NULL, y = NULL, fill = NULL) +
   theme(panel.grid = element_blank(), legend.position = "top")
-p_cmp; save_png(p_cmp, "12_perbandingan_sensitivitas_moran_geary", 12, 5.5)
+p_cmp; save_png(p_cmp, "12_perbandingan_sensitivitas_moran_geary", 8, 5)
 ```
 
 ```{r lisa-compute}
@@ -678,7 +658,7 @@ lisa_one <- function(x, lw, seed) {
          quad = unname(q), class_raw = ifelse(p < ALPHA, quad, "NS"), class_fdr = ifelse(p_fdr < ALPHA, quad, "NS"))
 }
 lisa <- bind_rows(lapply(seq_len(nrow(specs)), function(s) bind_rows(lapply(seq_along(VARS), function(v)
-  lisa_one(col[[VARS[v]]], LW[[specs$id[s]]], SEED + 1000L * s + 10L * v + 5L) |>
+  lisa_one(col[[VARS[v]]], LW[[specs$id[s]]], SEED + 1000L * s + 10L * SEED_VAR_OFFSET + 5L) |>
     mutate(spec_id = specs$id[s], var = VARS[v], POLYID = col$POLYID))))) |>
   relocate(spec_id, var, POLYID)
 save_csv(lisa, "19_lisa_semua_spesifikasi")
@@ -713,28 +693,28 @@ sens_loc <- lisa_summ |> group_by(var) |>
 kt(sens_loc, 2); save_csv(sens_loc, "20b_sensitivitas_lokal")
 ```
 
-```{r lisa-maps, fig.height = 7.5}
+```{r lisa-maps, fig.height = 5.5}
 lisa_map <- function(spec, cls = "class_fdr", title_suffix = "") {
   d <- col |> select(POLYID) |> left_join(filter(lisa, spec_id == spec), by = "POLYID") |>
     mutate(cl = factor(.data[[cls]], names(COL_LISA)))
   ggplot(d) + geom_sf(aes(fill = cl), colour = ARC$ns_line, linewidth = .25, show.legend = TRUE) +
     scale_fill_manual(values = COL_LISA, labels = LISA_LAB$id, drop = FALSE, name = NULL) +
-    facet_wrap(~var, ncol = 3) + theme_archive_map(10) +
-    labs(title = paste0("Peta LISA (klaster HH/LL, pencilan HL/LH): ", specs$label[specs$id == spec], title_suffix))
+    theme_archive_map(10) +
+    labs(title = paste0("CRIME: peta LISA (klaster HH/LL, pencilan HL/LH): ", specs$label[specs$id == spec], title_suffix))
 }
 p_lisa <- lisa_map(REF, "class_fdr", " (FDR 5%)")
-p_lisa; save_png(p_lisa, "13_lisa_cluster_map_acuan_fdr", 11, 7.5)
-save_png(lisa_map(REF, "class_raw", " (p mentah < 0,05)"), "14_lisa_cluster_map_acuan_pmentah", 11, 7.5)
+p_lisa; save_png(p_lisa, "13_lisa_cluster_map_acuan_fdr", 7.5, 5.5)
+save_png(lisa_map(REF, "class_raw", " (p mentah < 0,05)"), "14_lisa_cluster_map_acuan_pmentah", 7.5, 5.5)
 ```
 
-```{r lisa-significance, fig.height = 7.5}
+```{r lisa-significance, fig.height = 5.5}
 sig_lv <- SIG_LV
 lisa <- lisa |> mutate(sig_band = cut(p_fdr, c(-Inf, .001, .01, .05, Inf), labels = sig_lv))
 p_sig <- ggplot(col |> select(POLYID) |> left_join(filter(lisa, spec_id == REF), by = "POLYID")) +
-  geom_sf(aes(fill = sig_band), colour = ARC$ns_line, linewidth = .25, show.legend = TRUE) + facet_wrap(~var, ncol = 3) +
+  geom_sf(aes(fill = sig_band), colour = ARC$ns_line, linewidth = .25, show.legend = TRUE) +
   scale_fill_manual(values = COL_SIG, drop = FALSE, name = "p (FDR)") +
-  theme_archive_map(10) + labs(title = "Peta signifikansi LISA (p terkoreksi FDR): Queen · W", subtitle = "Makin gelap, makin kecil p")
-p_sig; save_png(p_sig, "15_lisa_significance_map_acuan", 11, 7.5)
+  theme_archive_map(10) + labs(title = "CRIME: peta signifikansi LISA (p terkoreksi FDR): Queen · W", subtitle = "Makin gelap, makin kecil p")
+p_sig; save_png(p_sig, "15_lisa_significance_map_acuan", 7.5, 5.5)
 ```
 
 ```{r lisa-audit}
@@ -750,14 +730,14 @@ own_lisa <- function(x, W, R, seed) {
     min(1, 2 * min((sum(sim >= obs) + 1) / (R + 1), (sum(sim <= obs) + 1) / (R + 1)))
   })
 }
-lisa_chk <- bind_rows(lapply(c("CRIME", "PLUMB"), function(v) {
-  ps <- own_lisa(col[[v]], Wq, NSIM, SEED + 6000L + match(v, VARS))
+lisa_chk <- bind_rows(lapply(VARS, function(v) {
+  ps <- own_lisa(col[[v]], Wq, NSIM, SEED + 6000L + SEED_VAR_OFFSET)
   r <- lisa |> filter(spec_id == REF, var == v) |> arrange(POLYID)
   se <- 2 * sqrt(pmax(r$p / 2, 1 / NSIM) * (1 - r$p / 2) / NSIM)
   tibble(var = v, POLYID = r$POLYID, p_spdep = r$p, p_sendiri = ps, rasio = abs(r$p - ps) / (sqrt(2) * se))
 }))
-lisa_audit <- tibble(Pemeriksaan = c("Maks |rata-rata Iᵢ − I global| (16 W row-standardized × 6 variabel)",
-                                     "Permutasi bersyarat sendiri vs spdep: maks |Δp| / (√2 × SE Monte Carlo) (98 wilayah)",
+lisa_audit <- tibble(Pemeriksaan = c("Maks |rata-rata Iᵢ − I global| (16 W row-standardized, CRIME)",
+                                     "Permutasi bersyarat sendiri vs spdep: maks |Δp| / (√2 × SE Monte Carlo) (49 wilayah)",
                                      "Persentase wilayah dengan rasio < 2",
                                      "Klasifikasi signifikan p mentah sama (sendiri vs spdep)"),
                      Nilai = c(format(d_meanI, digits = 3), format(max(lisa_chk$rasio), digits = 3),
@@ -770,9 +750,9 @@ stopifnot(d_meanI < 1e-10)
 ```{r lisa-v1-vs-v2}
 lisa_mode <- function(x, lw, seed, nr) { r <- localmoran_perm(x, lw, nsim = NSIM, iseed = seed, alternative = "two.sided", zero.policy = TRUE, no_repeat_in_row = nr)
   p <- r[, "Pr(z != E(Ii)) Sim"]; c(raw = sum(p < ALPHA), fdr = sum(p.adjust(p, "BH") < ALPHA)) }
-cases <- bind_rows(tibble(spec = REF, var = VARS), tibble(spec = setdiff(specs$id, REF), var = "CRIME"))
+cases <- tibble(spec = specs$id, var = "CRIME")
 v1v2 <- bind_rows(lapply(seq_len(nrow(cases)), function(i) {
-  s <- match(cases$spec[i], specs$id); v <- match(cases$var[i], VARS); seed <- SEED + 1000L * s + 10L * v + 5L
+  s <- match(cases$spec[i], specs$id); v <- match(cases$var[i], VARS); seed <- SEED + 1000L * s + 10L * SEED_VAR_OFFSET + 5L
   a <- lisa_mode(col[[VARS[v]]], LW[[cases$spec[i]]], seed, FALSE); b <- lisa_mode(col[[VARS[v]]], LW[[cases$spec[i]]], seed, TRUE)
   tibble(Spesifikasi = specs$label[s], Variabel = VARS[v], `Sig. p mentah, v1 (dgn pengembalian)` = a[["raw"]], `Sig. p mentah, v2` = b[["raw"]],
          `Sig. FDR, v1` = a[["fdr"]], `Sig. FDR, v2` = b[["fdr"]]) }))
@@ -807,9 +787,9 @@ p_lchg <- ggplot(lisa_summ, aes(var, reorder(label, -order), fill = `Sama dgn ac
   geom_text(aes(label = `Sig. (FDR)`), size = 3, colour = with(lisa_summ, { lo <- min(`Sama dgn acuan, FDR (%)`)
     ink_on(seq_col(1 - (`Sama dgn acuan, FDR (%)` - lo) / (100 - lo))) })) +
   scale_fill_gradientn(colours = rev(SEQ_RAMP), limits = c(min(lisa_summ$`Sama dgn acuan, FDR (%)`), 100), name = "% kelas sama\ndgn Queen·W") +
-  labs(title = "Stabilitas klasifikasi LISA terhadap pilihan W", subtitle = "Warna: % dari 49 wilayah yang kelasnya sama dengan acuan · angka: jumlah wilayah signifikan (FDR)",
+  labs(title = "CRIME: stabilitas klasifikasi LISA terhadap pilihan W", subtitle = "Warna: % dari 49 wilayah yang kelasnya sama dengan acuan · angka: jumlah wilayah signifikan (FDR)",
        x = NULL, y = NULL) + theme(panel.grid = element_blank(), legend.key.width = unit(1.4, "cm"))
-p_lchg; save_png(p_lchg, "16_lisa_stabilitas_vs_acuan", 9, 9)
+p_lchg; save_png(p_lchg, "16_lisa_stabilitas_vs_acuan", 7, 8)
 ```
 
 ```{r lisa-region-grid, fig.height = 7}
@@ -825,13 +805,13 @@ region_stab <- lisa |> group_by(var, POLYID) |>
 save_csv(region_stab, "21_lisa_stabilitas_per_wilayah")
 ```
 
-```{r local-support, fig.height = 7.5}
+```{r local-support, fig.height = 5.5}
 lw_star <- nb2listw(include.self(LW$queen_B$neighbours), style = "B")
 loc_sup <- bind_rows(lapply(seq_along(VARS), function(v) {
   x <- col[[VARS[v]]]
-  lc <- localC_perm(x, LW$queen_W, nsim = NSIM, iseed = SEED + 700L + v, zero.policy = TRUE, no_repeat_in_row = TRUE)
+  lc <- localC_perm(x, LW$queen_W, nsim = NSIM, iseed = SEED + 700L + SEED_VAR_OFFSET, zero.policy = TRUE, no_repeat_in_row = TRUE)
   pc <- attr(lc, "pseudo-p")[, "Pr(z != E(Ci)) Sim"]
-  lg <- localG_perm(x, lw_star, nsim = NSIM, iseed = SEED + 800L + v, zero.policy = TRUE, no_repeat_in_row = TRUE)
+  lg <- localG_perm(x, lw_star, nsim = NSIM, iseed = SEED + 800L + SEED_VAR_OFFSET, zero.policy = TRUE, no_repeat_in_row = TRUE)
   pg <- attr(lg, "internals")[, "Pr(z != E(Gi)) Sim"]
   tibble(var = VARS[v], POLYID = col$POLYID, localC = as.numeric(lc), localC_cluster = as.character(attr(lc, "cluster")),
          localC_p = pc, localC_p_fdr = p.adjust(pc, "BH"), Gi_star_z = as.numeric(lg), Gi_p = pg, Gi_p_fdr = p.adjust(pg, "BH"))
@@ -839,11 +819,11 @@ loc_sup <- bind_rows(lapply(seq_along(VARS), function(v) {
               Gi_class = case_when(Gi_p_fdr < ALPHA & Gi_star_z > 0 ~ "Hot spot", Gi_p_fdr < ALPHA ~ "Cold spot", TRUE ~ "Tidak signifikan"))
 save_csv(loc_sup, "22_local_geary_dan_gistar_queen")
 mk <- function(fill, pal, ttl) ggplot(col |> select(POLYID) |> left_join(loc_sup, by = "POLYID")) +
-  geom_sf(aes(fill = factor(.data[[fill]], names(pal))), colour = ARC$ns_line, linewidth = .25, show.legend = TRUE) + facet_wrap(~var, ncol = 3) +
+  geom_sf(aes(fill = factor(.data[[fill]], names(pal))), colour = ARC$ns_line, linewidth = .25, show.legend = TRUE) +
   scale_fill_manual(values = pal, drop = FALSE, name = NULL) + theme_archive_map(10) + labs(title = ttl)
-p_gi <- mk("Gi_class", COL_GI, "Getis–Ord Gi* (Queen + diri sendiri, FDR 5%)")
-p_lc <- mk("localC_class", COL_LC, "Local Geary (Queen · W, FDR 5%)")
-p_gi; save_png(p_gi, "18_getis_ord_gistar_queen", 11, 7.5); save_png(p_lc, "19_local_geary_queen", 11, 7.5)
+p_gi <- mk("Gi_class", COL_GI, "CRIME: Getis–Ord Gi* (Queen + diri sendiri, FDR 5%)")
+p_lc <- mk("localC_class", COL_LC, "CRIME: Local Geary (Queen · W, FDR 5%)")
+p_gi; save_png(p_gi, "18_getis_ord_gistar_queen", 7.5, 5.5); save_png(p_lc, "19_local_geary_queen", 7.5, 5.5)
 p_lc
 sup_cmp <- loc_sup |> left_join(filter(lisa, spec_id == REF) |> select(var, POLYID, class_fdr), by = c("var", "POLYID")) |>
   group_by(var) |> summarise(`LISA HH` = sum(class_fdr == "HH"), `Gi* hot` = sum(Gi_class == "Hot spot"),
@@ -865,15 +845,15 @@ gl_summ <- gl |> group_by(var) |> summarise(`% spesifikasi sejalan` = 100 * mean
 kt(gl_summ, 1); save_csv(gl, "24_konsistensi_global_lokal"); save_csv(gl_summ, "25_konsistensi_global_lokal_ringkasan")
 ```
 
-```{r moran-scatter, fig.height = 6}
+```{r moran-scatter, fig.height = 5.5}
 ms <- bind_rows(lapply(VARS, function(v) { z <- as.numeric(scale(col[[v]])); tibble(var = v, POLYID = col$POLYID, z = z, lag = lag.listw(LW[[REF]], z)) })) |>
   left_join(filter(lisa, spec_id == REF) |> select(var, POLYID, class_fdr), by = c("var", "POLYID"))
 p_ms <- ggplot(ms, aes(z, lag)) + geom_hline(yintercept = 0, colour = ARC$rule) + geom_vline(xintercept = 0, colour = ARC$rule) +
   geom_smooth(method = "lm", se = FALSE, colour = ARC$faint, linewidth = .5) +
   geom_point(aes(fill = factor(class_fdr, names(COL_LISA))), shape = 21, colour = ARC$ink, stroke = .25, size = 2, show.legend = TRUE) +
   scale_fill_manual(values = COL_LISA, labels = LISA_LAB$id, drop = FALSE, name = "LISA (FDR)") +
-  facet_wrap(~var, ncol = 3) + labs(title = "Moran scatterplot (Queen · W)", x = "z (nilai terstandardisasi)", y = "Lag spasial Wz")
-p_ms; save_png(p_ms, "20_moran_scatterplot_acuan", 11, 7)
+  labs(title = "CRIME: Moran scatterplot (Queen · W)", x = "z (nilai terstandardisasi)", y = "Lag spasial Wz")
+p_ms; save_png(p_ms, "20_moran_scatterplot_acuan", 7.5, 5.5)
 ```
 
 ```{r export}
@@ -892,7 +872,7 @@ results <- list(
               generated = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"),
               r = R.version.string, spdep = as.character(packageVersion("spdep")), sf = as.character(packageVersion("sf")),
               distance_unit = "satuan peta (koordinat digitasi arbitrer; CRS tidak terdefinisi)",
-              d1max = d1max, vars = VARS, var_desc = as.list(var_desc)),
+              d1max = d1max, vars = I(VARS), var_desc = as.list(var_desc)),
   regions = list(POLYID = col$POLYID, rings = rings, centroid = round(unname(cc), 5)),
   values = st_drop_geometry(col)[, c("POLYID", VARS)],
   descriptives = desc, specs = select(specs, -key), global = glob,

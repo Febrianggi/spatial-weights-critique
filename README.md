@@ -18,7 +18,6 @@ This project measures how far the results move when only the definition of neigh
 | Effect size depends heavily on *W* | Moran's I ranges from **0.153 to 0.607** for the same data (Geary's C: 0.325 to 0.846) |
 | The direction is stable | CRIME is significantly clustered under all 32 matrices; no matrix flips the sign |
 | Some matrices are far more robust | In a simulation with 5 known spatial patterns, **1/d · W** loses at most 12 percentage points of power against the best matrix for each pattern; **k = 2** and wide distance bands lose up to 39 |
-| For weaker signals, even significance can be picked | In the same pipeline, the significant/not-significant conclusion for HOVAL, OPEN and Geary's C on PLUMB depends on which *W* is used (`output/csv/05d_risiko_specification_searching.csv`) |
 
 **Recommendation.** With no prior information about the spatial process, use **1/d · W** (row-standardized inverse distance) for Moran's I and report other reasonable matrices as a sensitivity check. Queen · W remains reasonable when interaction is expected across shared borders.
 
@@ -57,7 +56,7 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 | Path | Contents |
 |---|---|
 | `Columbus_Spatial_Analysis.Rmd` | The file to knit. Runs everything below and writes the bilingual CRIME report |
-| `analysis/core.Rmd` | All computations for 6 variables × 32 matrices; writes `output/` and the dashboard |
+| `analysis/core.Rmd` | All computations for CRIME × 32 matrices; writes `output/` and the dashboard |
 | `analysis/simulation.Rmd` | Robustness simulation for CRIME; writes `output/simulasi/` |
 | `analysis/report_helpers.R` | Formatting, bilingual tables, figures and maps for the report (no statistics) |
 | `report_assets/` | Page template, CSS and script of the report |
@@ -65,7 +64,7 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 | `dashboard_html/index.html` | Bilingual dashboard with all results embedded |
 | `dashboard_html/template.html` | Dashboard template; the Rmd fills it to produce `index.html` |
 | `data/geoda_sal/` | Columbus data (GeoDa/SAL distribution): shapefile, `columbus.gal`, metadata |
-| `output/csv/` | 42 result tables (data checks, global tests, sensitivity, LISA, jackknife, …) |
+| `output/csv/` | 41 CRIME result tables (data checks, global tests, sensitivity, LISA, jackknife, …) |
 | `output/simulasi/` | Simulation results: criteria per matrix, power, calibration, computational tests, figures |
 | `output/png/`, `output/json/`, `output/rds/` | Figures, JSON for the dashboard, R objects (results and 32 `listw` objects) |
 | `analysis/style.R` | Shared archive palette and ggplot theme: one colour per class in every figure, map and the dashboard |
@@ -76,7 +75,7 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 
 ## Methods in brief
 
-- **Data:** 49 Columbus neighbourhoods, 1980 (Anselin, 1988). The report, dashboard and simulation focus on **CRIME** (residential burglaries and vehicle thefts per 1,000 households). The computation also covers HOVAL, INC, OPEN, PLUMB and DISCBD; those results are in `output/csv/`.
+- **Data:** 49 Columbus neighbourhoods, 1980 (Anselin, 1988). The entire pipeline (tables, figures, dashboard, report, and simulation) analyzes **CRIME** only (residential burglaries and vehicle thefts per 1,000 households), while preserving the unmodified GeoDa/SAL source dataset in `data/geoda_sal/`.
 - **32 weights matrices:** Queen and Rook contiguity; k-nearest neighbours (k = 2, 3, 4, 5, 6, 8); six distance bands; inverse distance 1/d and 1/d². Each in binary or raw form and row-standardized.
 - **Global tests:** Moran's I and Geary's C with 9,999 permutations, two-sided p-values with Monte Carlo confidence intervals, oriented z-scores and effect sizes.
 - **Local tests:** LISA with conditional permutation without replacement (Anselin, 1995) and Benjamini–Hochberg FDR correction; Local Geary and Getis–Ord Gi* as support.
@@ -115,7 +114,7 @@ Run this from the repository root, or press **Knit** in RStudio (the Rmd sends t
 ## Tests
 
 ```bash
-Rscript tests/validate_outputs.R                       # 106 checks on tables, JSON, RDS, figures and report
+Rscript tests/validate_outputs.R                       # 107 checks on tables, JSON, RDS, figures and report
 Rscript tests/check_reproducibility.R <run_a> <run_b>  # two independent knits must match byte for byte
 python tests/test_html_dashboard.py . <screenshot_dir> # dashboard vs CSV, both languages, keyboard, mobile (Playwright)
 python tests/check_site.py                             # verifies landing page, dashboard and report links

@@ -1,11 +1,6 @@
 "Spesifikasi","Variabel","Sig. p mentah, v1 (dgn pengembalian)","Sig. p mentah, v2","Sig. FDR, v1","Sig. FDR, v2"
-"Queen · W","HOVAL",5,5,0,0
-"Queen · W","INC",12,14,2,3
-"Queen · W","CRIME",13,15,0,4
-"Queen · W","OPEN",2,2,0,0
-"Queen · W","PLUMB",13,13,1,8
-"Queen · W","DISCBD",19,19,4,9
 "Queen · B","CRIME",14,15,2,5
+"Queen · W","CRIME",13,15,0,4
 "Rook · B","CRIME",8,12,0,3
 "Rook · W","CRIME",8,11,0,4
 "k = 2 · B","CRIME",2,2,0,0
