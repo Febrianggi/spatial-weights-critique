@@ -236,3 +236,7 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - Alamat dashboard menyimpan matriks terpilih (`&w=`), termasuk pada tautan EN / ID, sehingga tautan yang disalin membuka tampilan yang sama. Matriks bawaan tidak menambah parameter.
 - Slide ID dan EN mendapat dua slide baru setelah slide Simulasi: "Lima cara membangkitkan pola" (rumus G1–G5 dan parameter kekuatan hasil kalibrasi dari `output/simulasi/S02a_kalibrasi_kekuatan.csv`, serta penempatan nilai CRIME menurut peringkat) dan "Dari kalibrasi sampai maximum regret" (kalibrasi, replikasi, pengujian, dan ukuran). Total 16 slide.
 - Slide: semua tautan berwarna hitam dengan garis bawah (warna tautan di tema juga hitam, sehingga PowerPoint menampilkannya sama). Slide Sumber kini mencantumkan alamat dashboard dan repositori secara langsung, tanpa kalimat penjelasan.
+
+## 4 Desember 2026 · Kamus data CSV
+
+- Berkas baru `data/geoda_sal/data_dictionary.csv`: kamus data dua bahasa untuk ke-20 variabel Columbus, shapefile, dan berkas GAL (tipe, rentang nilai, satuan, deskripsi dari metadata SAL, dan tempat setiap variabel dipakai dalam analisis). Ditautkan dari kedua README, kedua README data, dan tombol "Kamus data lengkap (CSV, 22 baris)" di panel Kamus data dashboard. Panel dashboard tetap hanya menampilkan variabel yang dipakai.

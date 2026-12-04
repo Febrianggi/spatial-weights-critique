@@ -236,3 +236,7 @@ Febri's choice: **A** (house and sedan illustration) for the landing page and re
 - The dashboard address keeps the selected matrix (`&w=`), including in the EN / ID links, so a copied link reopens the same view. The default matrix adds no parameter.
 - The ID and EN slides gain two slides after the Simulation slide: "Five ways to generate a pattern" (G1–G5 formulas and the calibrated strength parameters from `output/simulasi/S02a_kalibrasi_kekuatan.csv`, plus the rank placement of the CRIME values) and "From calibration to maximum regret" (calibration, replication, testing, and measures). 16 slides in total.
 - Slides: every link is black and underlined (the theme link colour is black too, so PowerPoint shows them the same way). The Sources slide now lists the dashboard and repository addresses directly, without an explanatory sentence.
+
+## 4 December 2026 · Data dictionary CSV
+
+- New file `data/geoda_sal/data_dictionary.csv`: a bilingual data dictionary for the 20 Columbus variables, the shapefile, and the GAL file (type, observed range, unit, description from the SAL metadata, and where each one is used in the analysis). Linked from both READMEs, both data READMEs, and the "Full data dictionary (CSV, 22 rows)" button in the dashboard's Data dictionary panel. The dashboard panel still shows only the variables in use.

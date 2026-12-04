@@ -13,6 +13,7 @@ Berkas di folder ini:
 * columbus.dbf: tabel atribut (k = 20 variabel).
 * columbus.gal: Queen contiguity dalam format GAL (49 wilayah, 236 link berarah).
 * columbus.html: halaman metadata SAL asli (definisi variabel dan sumber).
+* data_dictionary.csv: kamus data untuk ke-20 variabel, shapefile, dan berkas GAL, dalam bahasa Inggris dan Indonesia (tipe, rentang nilai, satuan, deskripsi, dan tempat setiap variabel dipakai dalam analisis).
 
 Tidak ada berkas `.prj`: koordinatnya terproyeksi tetapi dalam satuan peta arbitrer, tanpa sistem
 referensi koordinat.

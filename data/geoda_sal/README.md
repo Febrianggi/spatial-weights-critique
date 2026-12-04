@@ -13,6 +13,7 @@ Files in this folder:
 * columbus.dbf: attribute table (k = 20 variables).
 * columbus.gal: Queen contiguity in GAL format (49 regions, 236 directed links).
 * columbus.html: original SAL metadata page (variable definitions and source).
+* data_dictionary.csv: data dictionary for the 20 variables, the shapefile, and the GAL file, in English and Indonesian (type, observed range, unit, description, and where each one is used in the analysis).
 
 There is no `.prj` file: the coordinates are projected but in arbitrary map units, with no coordinate
 reference system defined.

@@ -1101,7 +1101,8 @@ function refSection() {
     acc("acc-dict", L("Kamus data (GeoDa Columbus 1980)", "Data dictionary (GeoDa Columbus 1980)"),
       rtable(L("Variabel dan berkas yang dipakai", "Variables and files used"), [L("Nama", "Name"), L("Deskripsi", "Description"), L("Nilai atau satuan", "Values or units"), L("Dipakai untuk", "Used for")],
         DATA_DICT.map(r => [r[0], r[1 + i], r[3 + i], r[5 + i]]), [1, 2, 3]),
-      el("p", { class: "muted", style: "margin-top:12px" }, L("Sumber: Anselin (1988), Tabel 12.1, melalui GeoDa Center (2003). GeoDa menyediakan data “as is” tanpa jaminan; salinan spData 2.3.0 yang dipakai untuk pencocokan berlisensi CC0.", "Source: Anselin (1988), Table 12.1, via GeoDa Center (2003). GeoDa provides the data “as is”, with no warranties; the spData 2.3.0 copy used for the cross-check is CC0."))),
+      el("p", { class: "muted", style: "margin-top:12px" }, L("Sumber: Anselin (1988), Tabel 12.1, melalui GeoDa Center (2003). GeoDa menyediakan data “as is” tanpa jaminan; salinan spData 2.3.0 yang dipakai untuk pencocokan berlisensi CC0.", "Source: Anselin (1988), Table 12.1, via GeoDa Center (2003). GeoDa provides the data “as is”, with no warranties; the spData 2.3.0 copy used for the cross-check is CC0.")),
+      el("p", {}, el("a", { class: "btn", href: "https://github.com/Febrianggi/spatial-weights-critique/blob/main/data/geoda_sal/data_dictionary.csv", target: "_blank", rel: "noopener" }, L("Kamus data lengkap (CSV, 22 baris)", "Full data dictionary (CSV, 22 rows)")))),
     acc("acc-refs", L("Referensi", "References"),
       el("ol", { class: "refs" }, REFS.map(([t, u]) => el("li", {}, t + " ", el("a", { href: u, target: "_blank", rel: "noopener" }, u))))));
 }
