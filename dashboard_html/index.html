@@ -289,8 +289,10 @@ footer{border-top:1.5px solid var(--text);padding:var(--s5) 0;color:var(--muted)
 .pheat .rl{white-space:nowrap;padding-right:var(--s2);display:flex;align-items:center;font-size:12.5px}
 .pheat .rl.sel{color:var(--accent);font-weight:650}
 .pheat .c{display:flex;align-items:center;justify-content:center;min-height:24px;border-radius:4px;font-variant-numeric:tabular-nums;font-size:12px;min-width:64px}
-.pheat .c.best{box-shadow:inset 0 0 0 2px var(--geary)}
+.pheat .c.best{box-shadow:inset 0 0 0 4px var(--geary)}
 .pheat .c.sel{outline:2.5px solid var(--accent);outline-offset:1px}
+.pheat .h.maxcol{border-left:1.5px solid var(--line-strong)}
+.pheat .c.maxcol{font-weight:650;margin-left:4px}
 .mult{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s3)}
 .mult h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin-top:var(--s3);max-width:760px}
@@ -696,7 +698,7 @@ function syncUrl() {
   for (const lang of ["en", "id"]) document.querySelector('.lang [hreflang="' + lang + '"]').href = langHref(lang);
 }
 const activeIndicators = [
-  "#segFam [aria-pressed=true]", "#segStyle [aria-pressed=true]", "#segIx [aria-pressed=true]",
+  "#segFam [aria-pressed=true]", "#segStyle [aria-pressed=true]", "#segIx [aria-pressed=true]", "#segIx2 [aria-pressed=true]", "#segMeas [aria-pressed=true]", "#segTblIx [aria-pressed=true]",
   "#segLv [aria-pressed=true]", "#dotplot .row.sel", "#bars .brow.sel", "#pheat .rl.sel", "#pheat .c.sel"
 ];
 function indicatorPositions(selector) {
@@ -1092,7 +1094,7 @@ function drawDashboard() {
 /* ================= ROBUSTNESS SIMULATION (CRIME) ================= */
 const CLS_COL = { Robust: "#2D6A4A", Menengah: "#8A919C", Sensitif: "#A3263A" };
 const badge = (cls, text) => el("span", { class: "badge b-" + cls }, text ?? TT(cls));
-const rstate = { ix: "I", level: 0.5 };
+const rstate = { ix: "I", level: 0.5, measure: "power" };
 const curW = () => curSpec().id;
 let RC, RP, RG, RM;
 
@@ -1181,6 +1183,8 @@ function revSections() {
       el("div", { class: "sec-head" }, el("h2", { id: "h-pow" }, L("Power menurut pola spasial", "Power by spatial pattern")),
         el("p", { class: "muted" }, L("Power = proporsi pola positif yang terdeteksi pada α = 0,05. Kekuatan pola disetarakan: pada tiap tingkat, matriks terbaik untuk pola itu mencapai power yang sama.", "Power = share of positive patterns detected at α = 0.05. Pattern strength is equalized: at each level, the best matrix for that pattern reaches the same power."))),
       el("div", { class: "controls" },
+        el("div", { class: "field" }, el("span", { class: "lbl", id: "ix2Lbl" }, L("Indeks", "Index")), el("div", { class: "seg", id: "segIx2", role: "group", "aria-labelledby": "ix2Lbl" })),
+        el("div", { class: "field" }, el("span", { class: "lbl", id: "measLbl" }, L("Tampilkan", "Show")), el("div", { class: "seg", id: "segMeas", role: "group", "aria-labelledby": "measLbl" })),
         el("div", { class: "field" }, el("span", { class: "lbl", id: "lvLbl" }, L("Tingkat kekuatan (power matriks terbaik)", "Strength level (power of the best matrix)")), el("div", { class: "seg", id: "segLv", role: "group", "aria-labelledby": "lvLbl" }))),
       el("div", { class: "panel" }, el("div", { class: "legend", id: "pheatKey", style: "margin:0 0 12px" }), el("div", { class: "pheat", id: "pheat" })),
       el("div", { class: "panel", style: "margin-top:16px" }, el("h3", { id: "multTitle" }), el("div", { class: "keyline", id: "multKey" }), el("div", { class: "mult", id: "mult" }))),
@@ -1243,8 +1247,10 @@ function purposeSection() {
 }
 
 function revControls() {
-  $("#segIx").replaceChildren(...["I", "C"].map(k => el("button", { type: "button", "aria-pressed": String(rstate.ix === k),
+  for (const id of ["#segIx", "#segIx2"]) $(id).replaceChildren(...["I", "C"].map(k => el("button", { type: "button", "aria-pressed": String(rstate.ix === k),
     onclick: () => { rstate.ix = k; updateHighlights(() => { revControls(); drawRev(); }); } }, IXN[k])));
+  $("#segMeas").replaceChildren(...[["power", "Power"], ["regret", "Regret"]].map(([k, t]) => el("button", { type: "button", "aria-pressed": String(rstate.measure === k),
+    onclick: () => { rstate.measure = k; updateHighlights(() => { revControls(); drawPHeat(); }); } }, t)));
   $("#segLv").replaceChildren(...RM.levels.map(lv => el("button", { type: "button", "aria-pressed": String(Math.abs(rstate.level - lv) < 1e-9),
     onclick: () => { rstate.level = lv; updateHighlights(() => { revControls(); drawPHeat(); }); } }, fmt(lv, 2))));
 }
@@ -1320,26 +1326,35 @@ const pcol = t => `rgb(${pmix(t).join(",")})`;
 // text on a tile: black on light tiles, white on dark tiles (>= 4.58:1 WCAG AA contrast across any luminance)
 const pink = t => { const [r, g, b] = pmix(t).map(c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); const Lt = .2126 * r + .7152 * g + .0722 * b; return (Lt + .05) / .05 >= 1.05 / (Lt + .05) ? "#000000" : "#FFFFFF"; };
 function drawPHeat() {
-  const ix = rstate.ix, lv = rstate.level, gens = RG.map(r => r.id);
+  const ix = rstate.ix, lv = rstate.level, gens = RG.map(r => r.id), REG = rstate.measure === "regret";
   const order = [...RC].sort((a, b) => a["reg_" + ix] - b["reg_" + ix]);
-  const grid = $("#pheat"); grid.style.gridTemplateColumns = `max-content repeat(${gens.length}, minmax(64px, 1fr))`;
+  $("#h-pow").textContent = REG ? L(`Regret ${IXN[ix]} menurut pola spasial`, `Regret of ${IXN[ix]} by spatial pattern`) : L(`Power ${IXN[ix]} menurut pola spasial`, `Power of ${IXN[ix]} by spatial pattern`);
+  const grid = $("#pheat"); grid.style.gridTemplateColumns = `max-content repeat(${gens.length}, minmax(64px, 1fr))` + (REG ? " minmax(72px, 1fr)" : "");
   const oldColors = new Map();
   if (grid.offsetWidth && !reducedMotion.matches) {
     for (const cell of grid.querySelectorAll(".c")) oldColors.set(cell.dataset.key, {
       backgroundColor: getComputedStyle(cell).backgroundColor, best: cell.classList.contains("best")
     });
   }
-  const cells = [el("div", {}), ...RG.map(r => el("div", { class: "h" }, T(r.label)))];
+  const cells = [el("div", {}), ...RG.map(r => el("div", { class: "h" }, T(r.label))),
+    ...(REG ? [el("div", { class: "h maxcol" }, L("Maks (20 skenario)", "Max (20 scenarios)"))] : [])];
   const best = Object.fromEntries(gens.map(gn => [gn, bestOf(gn, lv, ix)]));
-  const vals = RP.filter(r => Math.abs(r.level - lv) < 1e-9).map(r => r["pow_" + ix]), lo = Math.min(...vals), hi = Math.max(...vals), tt = p => (p - lo) / (hi - lo || 1);
+  const lvRows = RP.filter(r => Math.abs(r.level - lv) < 1e-9);
+  const vals = REG ? [...lvRows.map(r => best[r.gen] - r["pow_" + ix]), ...RC.map(r => r["reg_" + ix])] : lvRows.map(r => r["pow_" + ix]);
+  const lo = REG ? 0 : Math.min(...vals), hi = Math.max(...vals), tt = p => (p - lo) / (hi - lo || 1);
   order.forEach(r => {
     cells.push(el("div", { class: "rl" + (r.W === curW() ? " sel" : "") }, LB(r.label)));
     gens.forEach(gn => {
-      const p = powOf(r.W, gn, lv)["pow_" + ix], isBest = Math.abs(p - best[gn]) < 1e-12;
-      const c = el("div", { "data-key": r.W + "/" + gn, class: "c" + (isBest ? " best" : "") + (r.W === curW() ? " sel" : ""), style: `background:${pcol(tt(p))};color:${pink(tt(p))}` }, fmt(p, 2));
+      const p = powOf(r.W, gn, lv)["pow_" + ix], isBest = Math.abs(p - best[gn]) < 1e-12, val = REG ? best[gn] - p : p;
+      const c = el("div", { "data-key": r.W + "/" + gn, class: "c" + (isBest ? " best" : "") + (r.W === curW() ? " sel" : ""), style: `background:${pcol(tt(val))};color:${pink(tt(val))}` }, fmt(val, REG ? 3 : 2));
       bindTip(c, () => [`${LB(r.label)} · ${T(RG.find(x => x.id === gn).label)}`, `${L("Power", "Power of")} ${IXN[ix]}: ${fmt(p, 3)}`, `${L("Power terbaik untuk pola ini", "Best power for this pattern")}: ${fmt(best[gn], 3)}`, `${L("Regret", "Regret")}: ${fmt(best[gn] - p, 3)}`]);
       cells.push(c);
     });
+    if (REG) {
+      const m = r["reg_" + ix], c = el("div", { "data-key": r.W + "/max", class: "c maxcol" + (r.W === curW() ? " sel" : ""), style: `background:${pcol(tt(m))};color:${pink(tt(m))}` }, fmt(m, 3));
+      bindTip(c, () => [LB(r.label), `${L("Maximum regret", "Maximum regret")} ${IXN[ix]}: ${fmt(m, 3)}`, `${L("Kelas", "Class")}: ${TT(r["cls_" + ix])}`]);
+      cells.push(c);
+    }
   });
   grid.replaceChildren(...cells);
   if (oldColors.size) for (const cell of grid.querySelectorAll(".c")) {
@@ -1348,12 +1363,15 @@ function drawPHeat() {
       motion(cell, [{ backgroundColor: old.backgroundColor }, { backgroundColor: cell.style.backgroundColor }]);
     }
     if (old && !old.best && cell.classList.contains("best")) {
-      motion(cell, [{ boxShadow: "inset 0 0 0 4px var(--geary)" }, { boxShadow: "inset 0 0 0 2px var(--geary)" }]);
+      motion(cell, [{ boxShadow: "inset 0 0 0 6px var(--geary)" }, { boxShadow: "inset 0 0 0 4px var(--geary)" }]);
     }
   }
-  $("#pheatKey").replaceChildren(el("span", {}, el("span", { class: "sw", style: `background:${pcol(0)}` }), `${L("Power terendah", "Lowest power")} (${fmt(lo, 2)})`),
-    el("span", {}, el("span", { class: "sw", style: `background:${pcol(1)}` }), `${L("Power tertinggi", "Highest power")} (${fmt(hi, 2)})`),
-    el("span", {}, el("span", { class: "sw", style: "box-shadow:inset 0 0 0 2px var(--geary);background:var(--surface-2)" }), L("Matriks terbaik untuk pola itu", "Best matrix for that pattern")),
+  $("#pheatKey").replaceChildren(...(REG ? [el("span", {}, el("span", { class: "sw", style: `background:${pcol(0)}` }), L("Regret 0 (matriks terbaik)", "Regret 0 (best matrix)")),
+      el("span", {}, el("span", { class: "sw", style: `background:${pcol(1)}` }), `${L("Regret tertinggi", "Highest regret")} (${fmt(hi, 3)})`),
+      el("span", {}, L(`Regret = power terbaik untuk pola itu − power matriks ini, pada tingkat ${fmt(lv, 2)}. Kolom Maks: regret terbesar dari 20 skenario.`, `Regret = best power for that pattern − power of this matrix, at level ${fmt(lv, 2)}. Max column: largest regret over the 20 scenarios.`))]
+    : [el("span", {}, el("span", { class: "sw", style: `background:${pcol(0)}` }), `${L("Power terendah", "Lowest power")} (${fmt(lo, 2)})`),
+      el("span", {}, el("span", { class: "sw", style: `background:${pcol(1)}` }), `${L("Power tertinggi", "Highest power")} (${fmt(hi, 2)})`)]),
+    el("span", {}, el("span", { class: "sw", style: "box-shadow:inset 0 0 0 3px var(--geary);background:var(--surface-2)" }), L("Matriks terbaik untuk pola itu", "Best matrix for that pattern")),
     el("span", {}, L(`Baris diurutkan dari maximum regret ${IXN[ix]} terkecil.`, `Rows sorted by smallest maximum regret of ${IXN[ix]}.`)));
 }
 

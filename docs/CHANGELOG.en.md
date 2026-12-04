@@ -244,3 +244,9 @@ Febri's choice: **A** (house and sedan illustration) for the landing page and re
 ## 4 December 2026 · Moran or Geary simulation columns in the table
 
 - The 32-matrix table in the Tables & downloads tab gains a "Simulation columns" switch (Moran's I / Geary's C). The two rightmost columns, simulation class and max regret, can now show either Moran's I or Geary's C; the current sort carries over when the index changes. The CSV download still holds both. The dashboard test adds 32 checks of the Geary max regret against `output/simulasi/S06_kriteria_per_matriks.csv` (458 in total).
+
+## 4 December 2026 · Regret view in the simulation heatmap
+
+- The "Power by spatial pattern" section in the Simulation tab gains two switches: Index (Moran's I / Geary's C, kept in step with the index switch above it) and Show (Power / Regret). Regret mode shows the best power for that pattern minus the power of each matrix at the chosen level, plus a Max (20 scenarios) column that equals the maximum regret in `output/simulasi/S06_kriteria_per_matriks.csv`. The section title follows the chosen index and measure.
+- The outline marking the best matrix for each pattern is thicker (4 px) so it stands out.
+- The dashboard test adds 192 checks of the Geary regret at level 0.70 and of the Max column against the CSV (650 in total).

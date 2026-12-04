@@ -225,6 +225,25 @@ with sync_playwright() as p:
                 row = next(r for r in powr if labs.get(r["W"]) == lab and r["gen"] == gn and abs(float(r["level"]) - float(lv.replace(",", "."))) < 1e-9)
                 assert cells[i * 5 + j] == f2(row["pow_I"]), (lab, gn, lv); n += 1
     assert page.locator("#mult svg").count() == 5
+    # regret view of the heatmap, switched to Geary's C from the index switch beside it
+    page.locator("#segIx2 button", has_text="Geary's C").click()
+    page.locator("#segMeas button", has_text="Regret").click()
+    page.locator("#segLv button", has_text="0,70").click()
+    assert page.locator("#segIx button[aria-pressed=true]").inner_text() == "Geary's C"
+    cells = page.locator("#pheat .c").all_inner_texts(); rlab = page.locator("#pheat .rl").all_inner_texts()
+    assert len(cells) == 32 * 6
+    lvl = [r for r in powr if abs(float(r["level"]) - 0.7) < 1e-9]
+    bestc = {gn: max(float(r["pow_C"]) for r in lvl if r["gen"] == gn) for gn in ["G1", "G2", "G3", "G4", "G5"]}
+    maxc = {r["Spesifikasi"]: r["K3 penyesalan maks Geary"] for r in crit}
+    for i, lab in enumerate(rlab):
+        for j, gn in enumerate(["G1", "G2", "G3", "G4", "G5"]):
+            row = next(r for r in lvl if labs.get(r["W"]) == lab and r["gen"] == gn)
+            assert cells[i * 6 + j] == f3(bestc[gn] - float(row["pow_C"])), (lab, gn); n += 1
+        assert cells[i * 6 + 5] == f3(maxc[lab]), lab; n += 1
+    page.locator("#segMeas button", has_text="Power").click()
+    page.locator("#segIx2 button", has_text="Moran's I").click()
+    page.locator("#segLv button", has_text="0,50").click()
+    assert page.locator("#pheat .c").count() == 160
     # Keyboard navigation, direct links, history and language continuity.
     page.goto(url)
     page.focus("#home-link")

@@ -244,3 +244,9 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 ## 4 Desember 2026 · Kolom simulasi Moran atau Geary di tabel
 
 - Tabel 32 matriks di tab Tabel & unduhan mendapat pilihan "Kolom simulasi" (Moran's I / Geary's C). Dua kolom paling kanan, kelas simulasi dan max regret, kini bisa menampilkan hasil Moran's I atau Geary's C; urutan tabel tetap berlaku saat indeks diganti. Unduhan CSV tetap memuat keduanya. Uji dashboard menambah 32 pemeriksaan max regret Geary terhadap `output/simulasi/S06_kriteria_per_matriks.csv` (total 458).
+
+## 4 Desember 2026 · Tampilan regret di heatmap simulasi
+
+- Bagian "Power menurut pola spasial" di tab Simulasi mendapat dua pilihan baru: Indeks (Moran's I / Geary's C, tersinkron dengan pilihan indeks di atasnya) dan Tampilkan (Power / Regret). Mode Regret menampilkan power terbaik untuk pola itu dikurangi power tiap matriks pada tingkat yang dipilih, ditambah kolom Maks (20 skenario) yang sama dengan maximum regret di `output/simulasi/S06_kriteria_per_matriks.csv`. Judul bagian mengikuti indeks dan ukuran yang dipilih.
+- Kotak penanda matriks terbaik untuk tiap pola dipertebal (garis 4 px) agar mudah terlihat.
+- Uji dashboard menambah 192 pemeriksaan regret Geary pada tingkat 0,70 dan kolom Maks terhadap CSV (total 650).
