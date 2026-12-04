@@ -17,9 +17,10 @@ This project measures how far the results move when only the definition of neigh
 | Local cluster maps can be cherry-picked | Neighbourhoods with significant local Moran statistics after 5% FDR correction range from **0 to 30** across the 32 matrices (High-High and Low-Low clusters plus High-Low and Low-High outliers; High-High alone **0 to 22**); the Queen · W reference gives **4**, all High-High |
 | Effect size depends heavily on *W* | Moran's I ranges from **0.153 to 0.607** for the same data (Geary's C: 0.325 to 0.846) |
 | The direction is stable | CRIME is significantly clustered under all 32 matrices; no matrix flips the sign |
+| The stable clusters sit in the urban core | The four Queen · W High-High neighbourhoods (POLYID 16, 24, 25, 29) are all in the core (CP = 1), 0.42 to 1.10 map units from the CBD against a median of 2.67; 16, 24 and 29 stay High-High under **26 of 32** matrices |
 | Some matrices are far more robust | In a simulation with 5 known spatial patterns, **1/d · W** loses at most 12 percentage points of power against the best matrix for each pattern; **k = 2** and wide distance bands lose up to 39 |
 
-**Recommendation.** With no prior information about the spatial process, use **1/d · W** (row-standardized inverse distance) for Moran's I and report other reasonable matrices as a sensitivity check. Queen · W remains reasonable when interaction is expected across shared borders.
+**Recommendation.** With no prior information about the spatial process, use **1/d · W** (row-standardized inverse distance) for Moran's I and report other reasonable matrices as a sensitivity check. Queen · W remains reasonable when interaction is expected across shared borders. For Geary's C, k = 6 has the smallest maximum regret (0.097). Treat neighbourhoods that are High-High under most matrices as priorities and those that appear only under wide distance bands as areas to monitor. This describes where crime rates cluster, not why.
 
 ## Report
 
@@ -64,7 +65,8 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 | `dashboard_html/index.html` | Bilingual dashboard with all results embedded |
 | `dashboard_html/template.html` | Dashboard template; the Rmd fills it to produce `index.html` |
 | `data/geoda_sal/` | Columbus data (GeoDa/SAL distribution): shapefile, `columbus.gal`, metadata |
-| `output/csv/` | 41 CRIME result tables (data checks, global tests, sensitivity, LISA, jackknife, …) |
+| `analysis/lisa_context.R` | Location context of the High-High clusters (core/periphery, distance to the CBD, matrices per neighbourhood); writes `output/csv/27_konteks_wilayah_hh.csv` |
+| `output/csv/` | 42 CRIME result tables (data checks, global tests, sensitivity, LISA, jackknife, …) |
 | `output/simulasi/` | Simulation results: criteria per matrix, power, calibration, computational tests, figures |
 | `output/png/`, `output/json/`, `output/rds/` | Figures, JSON for the dashboard, R objects (results and 32 `listw` objects) |
 | `analysis/style.R` | Shared archive palette and ggplot theme: one colour per class in every figure, map and the dashboard |
@@ -107,6 +109,7 @@ Requirements: R ≥ 4.3 with `sf`, `spdep` (≥ 1.3), `spData`, `dplyr`, `tidyr`
 install.packages(c("sf", "spdep", "spData", "dplyr", "tidyr", "ggplot2", "patchwork",
                    "jsonlite", "knitr", "rmarkdown", "scales"))
 rmarkdown::render("Columbus_Spatial_Analysis.Rmd", output_dir = "reports")
+system("Rscript analysis/lisa_context.R")   # cluster location table, reads the rendered LISA output
 ```
 
 Run this from the repository root, or press **Knit** in RStudio (the Rmd sends the HTML to `reports/`). It takes about 10 to 15 minutes and rewrites `output/`, `reports/` and `dashboard_html/index.html`. The seed is fixed (`20261112` for the main analysis, `20261117` for the simulation), so results are identical on every run.
@@ -114,7 +117,7 @@ Run this from the repository root, or press **Knit** in RStudio (the Rmd sends t
 ## Tests
 
 ```bash
-Rscript tests/validate_outputs.R                       # 107 checks on tables, JSON, RDS, figures and report
+Rscript tests/validate_outputs.R                       # 108 checks on tables, JSON, RDS, figures and report
 Rscript tests/check_reproducibility.R <run_a> <run_b>  # two independent knits must match byte for byte
 python tests/test_html_dashboard.py . <screenshot_dir> # dashboard vs CSV, both languages, keyboard, mobile (Playwright)
 python tests/check_site.py                             # verifies landing page, dashboard and report links
@@ -125,6 +128,12 @@ Set `CHROME_PATH` to use a specific Chrome binary for the browser test.
 ## Data source
 
 The Columbus files come from the GeoDa/SAL distribution (metadata identical to <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Table 12.1). The report proves they match `spData::columbus.shp` and Anselin's typed table (`spData::columbus`): all 20 attributes and all 1,196 vertices are identical, and Queen contiguity from the geometry equals GeoDa's `columbus.gal` (236 links). Coordinates have no defined CRS, so distances are in map units; Moran's I and Geary's C are shown numerically to be invariant to distance scaling.
+
+Licence and terms: GeoDa Center provides the data "as is", with no warranties and no formal licence; the `spData` copy used for the cross-check (version 2.3.0) is released under CC0. Cite the data as Anselin (1988), Table 12.1, and GeoDa Center (2003), *Columbus crime 1980* [Data set], <https://geodacenter.github.io/data-and-lab/columbus/>.
+
+## AI use
+
+The AI tools used in this project, their roles, and how their output was verified are listed in [docs/AI_USE.md](docs/AI_USE.md).
 
 ## References
 
@@ -140,7 +149,9 @@ The Columbus files come from the GeoDa/SAL distribution (metadata identical to <
 
 ## Authors
 
-- Febrianggi Caesar Immanuel, Statistics, Universitas Padjadjaran.
+Department of Statistics, Universitas Padjadjaran:
+
+- Febrianggi Caesar Immanuel
 - Rayyan Ilyas Fadani
-- Gregorius Adiyatma Pradana
 - Bijan Ramadhan Aditri
+- Gregorius Adiyatma Pradana

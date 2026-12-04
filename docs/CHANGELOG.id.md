@@ -212,3 +212,9 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - Seluruh pipeline (`analysis/core.Rmd`), keluaran (`output/csv/`, `output/png/`, `output/json/`, `output/rds/`), laporan (`Columbus_Spatial_Analysis.Rmd` dan HTML terbitan), dashboard (`dashboard_html/template.html` dan `index.html`), dokumentasi (`README.md`, `README.id.md`, `docs/CHANGELOG.id.md`), dan uji validasi (`tests/validate_outputs.R`) kini khusus membahas variabel `CRIME` tanpa variabel lain, sambil mempertahankan berkas data asli `data/geoda_sal/` secara utuh.
 - Offset seed permutasi `CRIME` dipertahankan sehingga seluruh angka utama `CRIME` (Moran's I, Geary's C, p-value permutasi, LISA FDR 0–30, acuan Queen · W = 4) dan hasil simulasi 1,6 juta uji tetap konsisten.
 - Berkas `output/csv/26_dekomposisi_kontribusi_outlier.csv` dihapus (karena `CRIME` tidak memiliki outlier 1,5·IQR), sehingga total tabel menjadi 41 CSV; `01_choropleth_6_variabel.png` dan `02_histogram_6_variabel.png` diganti menjadi `01_choropleth_crime.png` dan `02_histogram_crime.png`.
+
+## 4 Desember 2026 · Konteks lokasi klaster, lisensi data, dan pernyataan AI
+
+- Skrip baru `analysis/lisa_context.R` menulis `output/csv/27_konteks_wilayah_hh.csv`: status inti/pinggiran (CP), jarak ke pusat bisnis (DISCBD), dan jumlah matriks (dari 32) yang menandai setiap wilayah sebagai Tinggi-Tinggi setelah FDR 5%. Keempat wilayah Tinggi-Tinggi pada Queen · W berada di kawasan inti; POLYID 16, 24, dan 29 tetap Tinggi-Tinggi pada 26 dari 32 matriks. Total tabel menjadi 42 CSV dan `tests/validate_outputs.R` menjadi 108 pemeriksaan.
+- README (EN dan ID) kini memuat temuan lokasi klaster, rekomendasi untuk Geary's C (k = 6), ketentuan data (GeoDa "as is", spData CC0) beserta sitasinya, tautan ke `docs/AI_USE.md`, dan afiliasi seluruh penulis.
+- `docs/AI_USE.md` mencatat peran alat bantu AI dan cara keluarannya diverifikasi.

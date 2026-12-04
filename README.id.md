@@ -17,9 +17,10 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 | Peta klaster lokal bisa dipilih sesuka hati | Jumlah wilayah dengan LISA signifikan setelah FDR 5% berkisar **0 sampai 30** di antara 32 matriks (klaster Tinggi-Tinggi dan Rendah-Rendah ditambah pencilan Tinggi-Rendah dan Rendah-Tinggi; Tinggi-Tinggi saja **0 sampai 22**); acuan Queen · W memberi **4**, semuanya Tinggi-Tinggi |
 | Besar efek sangat bergantung pada *W* | Moran's I berkisar **0,153 sampai 0,607** untuk data yang sama (Geary's C: 0,325 sampai 0,846) |
 | Arahnya stabil | CRIME mengelompok secara signifikan pada ke-32 matriks; tidak ada matriks yang membalik tandanya |
+| Klaster yang stabil berada di kawasan inti kota | Keempat wilayah Tinggi-Tinggi pada Queen · W (POLYID 16, 24, 25, 29) berada di kawasan inti (CP = 1), 0,42 sampai 1,10 satuan peta dari pusat bisnis, sedangkan mediannya 2,67; wilayah 16, 24, dan 29 tetap Tinggi-Tinggi pada **26 dari 32** matriks |
 | Sebagian matriks jauh lebih robust | Dalam simulasi dengan 5 pola spasial yang diketahui, **1/d · W** paling banyak kehilangan 12 poin persen daya dibanding matriks terbaik untuk setiap pola; **k = 2** dan pita jarak lebar kehilangan sampai 39 |
 
-**Rekomendasi.** Bila tidak ada informasi awal tentang proses spasialnya, gunakan **1/d · W** (invers jarak yang distandardisasi baris) untuk Moran's I, dan laporkan matriks lain yang masuk akal sebagai uji sensitivitas. Queen · W tetap wajar bila interaksi diperkirakan terjadi lewat batas wilayah.
+**Rekomendasi.** Bila tidak ada informasi awal tentang proses spasialnya, gunakan **1/d · W** (invers jarak yang distandardisasi baris) untuk Moran's I, dan laporkan matriks lain yang masuk akal sebagai uji sensitivitas. Queen · W tetap wajar bila interaksi diperkirakan terjadi lewat batas wilayah. Untuk Geary's C, k = 6 memberi maximum regret terkecil (0,097). Wilayah yang Tinggi-Tinggi pada sebagian besar matriks layak diprioritaskan, sedangkan wilayah yang hanya muncul pada pita jarak lebar cukup dipantau. Hasil ini menggambarkan di mana tingkat kejahatan mengelompok, bukan penyebabnya.
 
 ## Laporan
 
@@ -64,7 +65,8 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `dashboard_html/index.html` | Dashboard dua bahasa dengan semua hasil tersemat |
 | `dashboard_html/template.html` | Template dashboard; Rmd mengisinya menjadi `index.html` |
 | `data/geoda_sal/` | Data Columbus (distribusi GeoDa/SAL): shapefile, `columbus.gal`, metadata |
-| `output/csv/` | 41 tabel hasil khusus CRIME (validasi data, uji global, sensitivitas, LISA, jackknife, …) |
+| `analysis/lisa_context.R` | Konteks lokasi klaster Tinggi-Tinggi (inti/pinggiran, jarak ke pusat bisnis, jumlah matriks per wilayah); menulis `output/csv/27_konteks_wilayah_hh.csv` |
+| `output/csv/` | 42 tabel hasil khusus CRIME (validasi data, uji global, sensitivitas, LISA, jackknife, …) |
 | `output/simulasi/` | Hasil simulasi: kriteria per matriks, daya, kalibrasi, uji komputasi, grafik |
 | `output/png/`, `output/json/`, `output/rds/` | Grafik, JSON untuk dashboard, objek R (hasil dan 32 objek `listw`) |
 | `analysis/style.R` | Palet arsip dan tema ggplot bersama: satu warna per kelas di semua grafik, peta, dan dashboard |
@@ -107,6 +109,7 @@ Kebutuhan: R ≥ 4.3 dengan `sf`, `spdep` (≥ 1.3), `spData`, `dplyr`, `tidyr`,
 install.packages(c("sf", "spdep", "spData", "dplyr", "tidyr", "ggplot2", "patchwork",
                    "jsonlite", "knitr", "rmarkdown", "scales"))
 rmarkdown::render("Columbus_Spatial_Analysis.Rmd", output_dir = "reports")
+system("Rscript analysis/lisa_context.R")   # tabel lokasi klaster, membaca keluaran LISA hasil render
 ```
 
 Jalankan dari folder utama repositori, atau tekan **Knit** di RStudio (Rmd mengirim HTML-nya ke `reports/`). Prosesnya sekitar 10 sampai 15 menit dan menulis ulang `output/`, `reports/`, dan `dashboard_html/index.html`. Seed ditetapkan (`20261112` untuk analisis utama, `20261117` untuk simulasi), sehingga hasilnya identik setiap kali dijalankan.
@@ -126,6 +129,12 @@ Atur `CHROME_PATH` untuk memakai Chrome tertentu pada uji browser.
 
 Berkas Columbus berasal dari distribusi GeoDa/SAL (metadata identik dengan <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Tabel 12.1). Analisis membuktikan berkas ini sama dengan `spData::columbus.shp` dan tabel ketik-ulang Anselin (`spData::columbus`): ke-20 atribut dan ke-1.196 verteks identik, dan kontiguitas Queen dari geometri sama dengan `columbus.gal` milik GeoDa (236 link). Koordinat tidak memiliki CRS, sehingga jarak memakai satuan peta; Moran's I dan Geary's C terbukti secara numerik invarian terhadap skala jarak.
 
+Lisensi dan ketentuan: GeoDa Center menyediakan data ini "as is" tanpa jaminan dan tanpa lisensi formal; salinan `spData` yang dipakai untuk pencocokan (versi 2.3.0) dirilis dengan CC0. Sitasi data: Anselin (1988), Tabel 12.1, dan GeoDa Center (2003), *Columbus crime 1980* [Data set], <https://geodacenter.github.io/data-and-lab/columbus/>.
+
+## Penggunaan AI
+
+Alat bantu AI yang dipakai dalam proyek ini, perannya, dan cara memverifikasi keluarannya tercantum di [docs/AI_USE.md](docs/AI_USE.md).
+
 ## Referensi
 
 - Anselin, L. (1988). *Spatial Econometrics: Methods and Models*. Kluwer Academic.
@@ -140,7 +149,9 @@ Berkas Columbus berasal dari distribusi GeoDa/SAL (metadata identik dengan <http
 
 ## Penulis
 
-- Febrianggi Caesar Immanuel, Statistika, Universitas Padjadjaran.
+Departemen Statistika, Universitas Padjadjaran:
+
+- Febrianggi Caesar Immanuel
 - Rayyan Ilyas Fadani
-- Gregorius Adiyatma Pradana
 - Bijan Ramadhan Aditri
+- Gregorius Adiyatma Pradana
