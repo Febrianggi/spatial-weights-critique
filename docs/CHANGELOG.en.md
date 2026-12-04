@@ -240,3 +240,7 @@ Febri's choice: **A** (house and sedan illustration) for the landing page and re
 ## 4 December 2026 · Data dictionary CSV
 
 - New file `data/geoda_sal/data_dictionary.csv`: a bilingual data dictionary for the 20 Columbus variables, the shapefile, and the GAL file (type, observed range, unit, description from the SAL metadata, and where each one is used in the analysis). Linked from both READMEs, both data READMEs, and the "Full data dictionary (CSV, 22 rows)" button in the dashboard's Data dictionary panel. The dashboard panel still shows only the variables in use.
+
+## 4 December 2026 · Moran or Geary simulation columns in the table
+
+- The 32-matrix table in the Tables & downloads tab gains a "Simulation columns" switch (Moran's I / Geary's C). The two rightmost columns, simulation class and max regret, can now show either Moran's I or Geary's C; the current sort carries over when the index changes. The CSV download still holds both. The dashboard test adds 32 checks of the Geary max regret against `output/simulasi/S06_kriteria_per_matriks.csv` (458 in total).

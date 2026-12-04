@@ -595,7 +595,8 @@ function skeleton() {
         el("div", { class: "panel chart" }, el("h3", {}, L("Kurva sensitivitas: jumlah tetangga dan ambang jarak", "Sensitivity curves: number of neighbours and distance threshold")), el("div", { class: "keyline", id: "curveKey" }), el("div", { id: "curveK" }), el("div", { id: "curveD", style: "margin-top:16px" })),
         el("div", { class: "panel chart" }, el("h3", {}, L("z pada 32 spesifikasi", "z across 32 specifications")), el("div", { class: "keyline", id: "dotKey" }), el("div", { class: "dotplot", id: "dotplot" })))),
     el("section", { id: "tabel", "aria-labelledby": "h-tabel" },
-      el("div", { class: "sec-head" }, el("h2", { id: "h-tabel" }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      el("div", { class: "sec-head" }, el("h2", { id: "h-tabel" }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+        ...(SIM ? [el("div", { class: "field" }, el("span", { class: "lbl", id: "tblIxLbl" }, L("Kolom simulasi", "Simulation columns")), el("div", { class: "seg", id: "segTblIx", role: "group", "aria-labelledby": "tblIxLbl" }))] : []),
         el("button", { class: "btn", type: "button", onclick: exportTable }, L("Unduh tabel perbandingan (CSV)", "Download comparison table (CSV)")),
         el("button", { class: "btn primary", type: "button", onclick: exportConfig }, L("Unduh hasil konfigurasi ini (JSON)", "Download this configuration (JSON)")))),
       el("div", { class: "tbl-wrap" }, el("table", { id: "cmp" }))),
@@ -907,6 +908,14 @@ function drawDots() {
 /* ---------- comparison table ---------- */
 let cmpRows = [];
 const tableSort = { column: null, direction: 1 };
+let tableIx = "I"; // which index fills the two simulation columns
+const SIM_COLS = { I: ["Kelas simulasi (Moran)", "Max regret (Moran)"], C: ["Kelas simulasi (Geary)", "Max regret (Geary)"] };
+function setTableIx(ix) {
+  if (ix === tableIx) return;
+  const i = SIM_COLS[tableIx].indexOf(tableSort.column);
+  if (i >= 0) tableSort.column = SIM_COLS[ix][i];
+  tableIx = ix; $("#cmp").deleteTHead(); drawTable();
+}
 const matrixNames = new Intl.Collator(LANG, { numeric: true, sensitivity: "base" });
 function drawTable() {
   const v = state.v, s = curSpec();
@@ -917,7 +926,9 @@ function drawTable() {
       "Geary C": c.stat, "z Geary": c.z_perm, "p Geary": c.p_two, "Kesimpulan Geary": c.conclusion,
       Kesepakatan: a.kategori, "LISA sig. (FDR)": l["Sig. (FDR)"], "LISA sig. (p mentah)": l["Sig. (p mentah)"], "% kelas LISA = acuan": l["Sama dgn acuan, FDR (%)"],
       ...(SIM ? (c => ({ "Kelas simulasi (Moran)": c.cls_I, "Max regret (Moran)": c.reg_I, "Kelas simulasi (Geary)": c.cls_C, "Max regret (Geary)": c.reg_C }))(RC.find(r => r.W === sp.id)) : {}) }; });
-  const cols = [["Spesifikasi", "l"], ["Skema", "l"], ["Link", 0], ["Moran I", 4], ["z Moran", 2], ["p Moran", "p"], ["Geary C", 4], ["z Geary", 2], ["p Geary", "p"], ["Kesepakatan", "agree"], ["LISA sig. (FDR)", 0], ["% kelas LISA = acuan", 1], ...(SIM ? [["Kelas simulasi (Moran)", "cls"], ["Max regret (Moran)", 3]] : [])];
+  const cols = [["Spesifikasi", "l"], ["Skema", "l"], ["Link", 0], ["Moran I", 4], ["z Moran", 2], ["p Moran", "p"], ["Geary C", 4], ["z Geary", 2], ["p Geary", "p"], ["Kesepakatan", "agree"], ["LISA sig. (FDR)", 0], ["% kelas LISA = acuan", 1], ...(SIM ? [[SIM_COLS[tableIx][0], "cls"], [SIM_COLS[tableIx][1], 3]] : [])];
+  if (SIM) $("#segTblIx").replaceChildren(...["I", "C"].map(k => el("button", { type: "button", "aria-pressed": String(tableIx === k),
+    onclick: () => setTableIx(k) }, k === "I" ? "Moran's I" : "Geary's C")));
   const conc = x => el("span", { class: "pill" }, el("span", { class: "dot", style: `background:${COL_CONC[x]}` }), "");
   // Sort the underlying numbers at full precision; formatted cells may appear tied.
   const visibleRows = [...cmpRows]; // CSV keeps the original specification order.

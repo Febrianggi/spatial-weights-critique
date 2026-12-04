@@ -240,3 +240,7 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 ## 4 Desember 2026 · Kamus data CSV
 
 - Berkas baru `data/geoda_sal/data_dictionary.csv`: kamus data dua bahasa untuk ke-20 variabel Columbus, shapefile, dan berkas GAL (tipe, rentang nilai, satuan, deskripsi dari metadata SAL, dan tempat setiap variabel dipakai dalam analisis). Ditautkan dari kedua README, kedua README data, dan tombol "Kamus data lengkap (CSV, 22 baris)" di panel Kamus data dashboard. Panel dashboard tetap hanya menampilkan variabel yang dipakai.
+
+## 4 Desember 2026 · Kolom simulasi Moran atau Geary di tabel
+
+- Tabel 32 matriks di tab Tabel & unduhan mendapat pilihan "Kolom simulasi" (Moran's I / Geary's C). Dua kolom paling kanan, kelas simulasi dan max regret, kini bisa menampilkan hasil Moran's I atau Geary's C; urutan tabel tetap berlaku saat indeks diganti. Unduhan CSV tetap memuat keduanya. Uji dashboard menambah 32 pemeriksaan max regret Geary terhadap `output/simulasi/S06_kriteria_per_matriks.csv` (total 458).

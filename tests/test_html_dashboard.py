@@ -194,6 +194,16 @@ with sync_playwright() as p:
     with open(d1.value.path(), encoding="utf-8-sig", newline="") as downloaded:
         assert [r["spec_id"] for r in csv.DictReader(downloaded)] == default_order
     assert d1.value.suggested_filename.endswith(".csv") and d2.value.suggested_filename.endswith(".json")
+    # the two simulation columns switch between Moran's I and Geary's C, keeping the sort
+    page.locator("#segTblIx button", has_text="Geary's C").click()
+    last = headers.nth(-1)
+    assert "Max regret (Geary)" in last.inner_text() and last.get_attribute("aria-sort") is not None
+    reg_c = {r["W"]: fmt(float(r["K3 penyesalan maks Geary"]), 3) for r in crit}
+    for tr in rows.all():
+        spec = tr.get_attribute("data-spec")
+        assert tr.locator("td").last.inner_text().strip() == reg_c[spec], spec; n += 1
+    page.locator("#segTblIx button", has_text="Moran's I").click()
+    assert "Max regret (Moran)" in headers.nth(-1).inner_text()
     # simulation: regret and power match CSV
     f3 = lambda x: fmt(float(x), 3); f2 = lambda x: fmt(float(x), 2)
     assert page.locator("#board button, #bars [role=button]").count() == 0 and page.locator("#bars .brow").count() == 32
