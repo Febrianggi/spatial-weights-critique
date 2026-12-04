@@ -102,7 +102,7 @@ local_txt <- function(spec, l) {
     ko <- n[c("HL", "LH")]; ko <- ko[ko > 0]
     kinds <- and_list(sprintf("%d %s", ko, LISA_LAB[[l]][names(ko)]), l)
     if (en) sprintf("%d spatial %s (%s: POLYID %s)", nout, if (nout == 1) "outlier" else "outliers", kinds, and_list(out_ids, l))
-    else sprintf("%d pencilan spasial (%s: POLYID %s)", nout, kinds, and_list(out_ids, l))
+    else sprintf("%d spatial outlier (%s: POLYID %s)", nout, kinds, and_list(out_ids, l))
   }
   parts <- c(grp("HH"), grp("LL"), outl)
   # clauses are joined with semicolons so an outlier count is never read as part of a cluster group
@@ -167,7 +167,7 @@ This report is a critique, not a showcase. The data stay fixed (CRIME in Columbu
 :::
 
 ::: id
-[Moran's I, Geary's C, dan peta klaster LISA mudah dihitung dan mudah disalahgunakan. Semuanya membutuhkan matriks bobot spasial $W$: aturan yang menentukan wilayah mana yang bertetangga dan seberapa besar bobot tiap tetangga. Aturan itu dipilih oleh analis, dan perangkat lunak menerima pilihan apa pun. Bila $W$ dipilih setelah hasilnya terlihat, hasil yang dilaporkan lebih banyak bercerita tentang proses pencarian daripada tentang data. Praktik ini disebut *specification searching*.]{.lede}
+[Moran's I, Geary's C, dan peta cluster LISA mudah dihitung dan mudah disalahgunakan. Semuanya membutuhkan spatial weights matrix $W$: aturan yang menentukan wilayah mana yang bertetangga dan seberapa besar bobot tiap tetangga. Aturan itu dipilih oleh analis, dan perangkat lunak menerima pilihan apa pun. Bila $W$ dipilih setelah hasilnya terlihat, hasil yang dilaporkan lebih banyak bercerita tentang proses pencarian daripada tentang data. Praktik ini disebut *specification searching*.]{.lede}
 
 Laporan ini adalah kritik, bukan etalase. Datanya tetap (CRIME di Columbus) dan hanya $W$ yang diganti, sebanyak `r nrow(specs)` kali. Pertanyaannya bukan "apakah kejahatan mengelompok?", melainkan "seberapa besar jawaban itu dibentuk oleh definisi tetangga?".
 :::
@@ -187,7 +187,7 @@ cat('<ol class="register" aria-label="Key findings / Temuan utama">',
      "Moran's I dengan tetangga Queen, lalu dengan jumlah tetangga yang sama tetapi diacak. Letak bobot yang menentukan hasil."),
   mk(4, lE(rec_id), lI(rec_id),
      sprintf("Recommended when nothing is known about the spatial process: the smallest worst-case loss of power (%s) in the simulation.", FE(rcr$`K3 penyesalan maks Moran`)),
-     sprintf("Rekomendasi bila proses spasialnya tidak diketahui: kehilangan daya terburuk paling kecil (%s) dalam simulasi.", FI(rcr$`K3 penyesalan maks Moran`))),
+     sprintf("Rekomendasi bila proses spasialnya tidak diketahui: kehilangan worst-case power paling kecil (%s) dalam simulasi.", FI(rcr$`K3 penyesalan maks Moran`))),
   '</ol>\n')
 ```
 
@@ -265,12 +265,12 @@ The diagonal is zero in all 32 ($w_{ii} = 0$): an area is never its own neighbou
 :::
 
 ::: id
-Setiap matriks dibangun dari salah satu dari empat aturan, dengan beberapa pengaturan, lalu dipakai sebagai bobot biner (B: setiap tetangga bernilai 1) atau distandardisasi baris (W: setiap baris berjumlah 1, sehingga tetangga sebuah lingkungan berbagi satu satuan bobot). Matriks invers jarak memakai bobot mentah $1/d$ atau $1/d^2$, bukan biner.
+Setiap matriks dibangun dari salah satu dari empat aturan, dengan beberapa pengaturan, lalu dipakai sebagai bobot biner (B: setiap tetangga bernilai 1) atau row-standardised (W: setiap baris berjumlah 1, sehingga tetangga sebuah lingkungan berbagi satu satuan bobot). Matriks inverse distance memakai bobot mentah $1/d$ atau $1/d^2$, bukan biner.
 
-* **Kontiguitas:** Queen (berbagi batas atau titik sudut) dan Rook (berbagi batas).
-* **K tetangga terdekat:** $k$ = 2, 3, 4, 5, 6, 8 centroid terdekat.
-* **Pita jarak:** semua centroid dalam radius $d$ satuan peta, dengan $d$ dari 0,62 (nilai terkecil yang membuat tidak ada wilayah terisolasi) sampai 1,65.
-* **Invers jarak:** setiap pasangan diberi bobot $1/d$ atau $1/d^2$.
+* **Contiguity:** Queen (berbagi batas atau titik sudut) dan Rook (berbagi batas).
+* **K-nearest neighbours:** $k$ = 2, 3, 4, 5, 6, 8 centroid terdekat.
+* **Distance band:** semua centroid dalam radius $d$ satuan peta, dengan $d$ dari 0,62 (nilai terkecil yang membuat tidak ada wilayah terisolasi) sampai 1,65.
+* **Inverse distance:** setiap pasangan diberi bobot $1/d$ atau $1/d^2$.
 
 Diagonal bernilai nol pada ke-32 matriks ($w_{ii} = 0$): sebuah wilayah tidak pernah menjadi tetangga dirinya sendiri. Bab 8 menunjukkan mengapa hal ini penting. Matriks Queen identik dengan berkas `columbus.gal` dari GeoDa.
 :::
@@ -297,7 +297,7 @@ bi_table(function(l) {
                    as.character(sB$`Min tetangga`), as.character(sB$`Maks tetangga`))
   names(df) <- if (l == "id") c("Keluarga", "Aturan", "Link berarah", "Rata-rata tetangga", "Min", "Maks") else c("Family", "Rule", "Directed links", "Mean neighbours", "Min", "Max")
   list(df = df, cap = if (l == "id") "16 struktur ketetanggaan (masing-masing dipakai dua kali: B dan W)" else "16 neighbour structures (each used twice: B and W)",
-       foot = if (l == "id") "Invers jarak menghubungkan semua pasangan, sehingga setiap wilayah punya 48 tetangga dengan bobot yang meluruh." else "Inverse distance links every pair, so each area has 48 neighbours with decaying weights.")
+       foot = if (l == "id") "Inverse distance menghubungkan semua pasangan, sehingga setiap wilayah punya 48 tetangga dengan bobot yang meluruh." else "Inverse distance links every pair, so each area has 48 neighbours with decaying weights.")
 }, left = 1:2)
 ```
 </section>
@@ -324,7 +324,7 @@ Under the reference matrix `r lE(REF)`:
 :::
 
 ::: id
-Autokorelasi positif berarti $I > E(I) = -1/(n-1)$ dan $C < 1$. Signifikansi diperoleh dari uji permutasi: 49 nilai CRIME diacak posisinya di peta sebanyak 9.999 kali, sehingga pola spasial hilang tetapi nilainya tetap, lalu indeks yang teramati dibandingkan dengan sebaran hasil acakan itu. Agar kedua indeks berada pada satu skala, z diorientasikan sehingga **z > 0 berarti autokorelasi positif untuk keduanya**.
+Autokorelasi positif berarti $I > E(I) = -1/(n-1)$ dan $C < 1$. Signifikansi diperoleh dari permutation test: 49 nilai CRIME diacak posisinya di peta sebanyak 9.999 kali, sehingga pola spasial hilang tetapi nilainya tetap, lalu indeks yang teramati dibandingkan dengan sebaran hasil acakan itu. Agar kedua indeks berada pada satu skala, z diorientasikan sehingga **z > 0 berarti autokorelasi positif untuk keduanya**.
 
 Pada matriks acuan `r lI(REF)`:
 :::
@@ -367,7 +367,7 @@ The direction of the answer is stable: CRIME is positively autocorrelated under 
 :::
 
 ::: id
-Arah jawabannya stabil: CRIME berautokorelasi positif pada setiap aturan yang menemukan sesuatu. Besar jawabannya tidak stabil. Moran's I berkisar dari `r FI(min(gM$stat))` (`r lI(I_lo)`) sampai `r FI(max(gM$stat))` (`r lI(I_hi)`), selisih `r FI(max(gM$stat) / min(gM$stat), 1)` kali lipat, dan Geary's C dari `r FI(min(gG$stat))` sampai `r FI(max(gG$stat))`. Laporan yang menyebut salah satu angka ini sebagai "nilai" autokorelasi spasial kejahatan di Columbus sebenarnya sedang menyebut sebuah pilihan.
+Arah jawabannya stabil: CRIME berautokorelasi positif pada setiap aturan yang menemukan sesuatu. Besar jawabannya tidak stabil. Moran's I berkisar dari `r FI(min(gM$stat))` (`r lI(I_lo)`) sampai `r FI(max(gM$stat))` (`r lI(I_hi)`), selisih `r FI(max(gM$stat) / min(gM$stat), 1)` kali lipat, dan Geary's C dari `r FI(min(gG$stat))` sampai `r FI(max(gG$stat))`. Laporan yang menyebut salah satu angka ini sebagai "nilai" spatial autocorrelation kejahatan di Columbus sebenarnya sedang menyebut sebuah pilihan.
 :::
 
 ```{r ex-curves}
@@ -412,7 +412,7 @@ For CRIME the search cannot reverse the verdict for Moran's I, which is signific
 :::
 
 ::: id
-Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang signifikan pada `r round(ssC$pct[ssC$index == "Moran's I"])`% matriks. Itu kabar baik, dan berlaku khusus untuk sinyal spasial yang kuat; yang tetap rawan dipilih sesuka hati adalah besarnya efek yang dilaporkan dan peta klaster lokalnya.
+Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang signifikan pada `r round(ssC$pct[ssC$index == "Moran's I"])`% matriks. Itu kabar baik, dan berlaku khusus untuk sinyal spasial yang kuat; yang tetap rawan dipilih sesuka hati adalah besarnya efek yang dilaporkan dan peta cluster lokalnya.
 :::
 </section>
 
@@ -424,7 +424,7 @@ Untuk CRIME, pencarian seperti ini tidak dapat membalik putusan Moran's I, yang 
 :::
 
 ::: id
-`r if (n_agree == nrow(aC)) sprintf("Kedua indeks memberi putusan yang sama pada ke-%d matriks: autokorelasi positif, setiap kali.", nrow(aC)) else sprintf("Kedua indeks memberi putusan yang sama pada %d dari %d matriks. Di sisanya, hanya Moran yang signifikan pada %d kasus dan hanya Geary pada %d; keduanya tidak pernah menunjuk arah yang berlawanan.", n_agree, nrow(aC), only_M, only_G)` Kesepakatan ini wajar karena CRIME tidak memiliki pencilan menurut aturan 1,5 · IQR. Moran menimbang perkalian simpangan dari rata-rata, sehingga nilai besar yang bertetangga dengan nilai bertanda sama mendorongnya naik. Geary menimbang kuadrat lonjakan antartetangga, sehingga tertarik oleh tepi yang tajam. Pada variabel dengan beberapa nilai ekstrem yang mengelompok, kedua indeks ini dapat berbeda.
+`r if (n_agree == nrow(aC)) sprintf("Kedua indeks memberi putusan yang sama pada ke-%d matriks: autokorelasi positif, setiap kali.", nrow(aC)) else sprintf("Kedua indeks memberi putusan yang sama pada %d dari %d matriks. Di sisanya, hanya Moran yang signifikan pada %d kasus dan hanya Geary pada %d; keduanya tidak pernah menunjuk arah yang berlawanan.", n_agree, nrow(aC), only_M, only_G)` Kesepakatan ini wajar karena CRIME tidak memiliki outlier menurut aturan 1,5 · IQR. Moran menimbang perkalian simpangan dari rata-rata, sehingga nilai besar yang bertetangga dengan nilai bertanda sama mendorongnya naik. Geary menimbang kuadrat lonjakan antartetangga, sehingga tertarik oleh tepi yang tajam. Pada variabel dengan beberapa nilai ekstrem yang mengelompok, kedua indeks ini dapat berbeda.
 :::
 
 ```{r ex-zz}
@@ -442,7 +442,7 @@ zzplot <- function(l) {
 exhibit(zzplot, w = 7.6, h = 7.4,
   title = c(en = "The two verdicts side by side", id = "Dua putusan berdampingan"),
   cap = c(en = sprintf("Each point is one matrix: colour gives the family, a filled point binary or raw weights and a hollow point row-standardised. Shaded strips are |z| < 1.96 for either index; the dotted line is equal z. Geary's z is below Moran's for %d of 32 matrices, and the gap is widest for binary distance bands and raw inverse distance, where areas with many neighbours carry most of the weight.", sum(aC$`z_perm_Geary's C` < aC$`z_perm_Moran's I`)),
-          id = sprintf("Setiap titik adalah satu matriks: warna menunjukkan keluarga, titik penuh bobot biner atau mentah, titik kosong standardisasi baris. Pita abu-abu adalah |z| < 1,96 untuk salah satu indeks; garis titik-titik adalah z yang sama. z Geary lebih kecil daripada z Moran pada %d dari 32 matriks, dan selisihnya paling lebar pada pita jarak biner dan invers jarak mentah, ketika wilayah dengan banyak tetangga memikul sebagian besar bobot.", sum(aC$`z_perm_Geary's C` < aC$`z_perm_Moran's I`))),
+          id = sprintf("Setiap titik adalah satu matriks: warna menunjukkan keluarga, titik penuh bobot biner atau mentah, titik kosong row standardisation. Pita abu-abu adalah |z| < 1,96 untuk salah satu indeks; garis titik-titik adalah z yang sama. z Geary lebih kecil daripada z Moran pada %d dari 32 matriks, dan selisihnya paling lebar pada distance band biner dan inverse distance mentah, ketika wilayah dengan banyak tetangga memikul sebagian besar bobot.", sum(aC$`z_perm_Geary's C` < aC$`z_perm_Moran's I`))),
   alt = c(en = "Scatter plot of Moran z against Geary z for 32 matrices", id = "Diagram pencar z Moran terhadap z Geary untuk 32 matriks"))
 ```
 </section>
@@ -485,7 +485,7 @@ Mengganti CRIME dengan peringkatnya (yang menghilangkan pengaruh nilai ekstrem) 
 </section>
 
 <section class="chap" id="local">
-<h2><span class="en">Local clusters and outliers: where the critique bites</span><span class="id">Klaster dan pencilan lokal: di sini kritiknya paling terasa</span></h2>
+<h2><span class="en">Local clusters and outliers: where the critique bites</span><span class="id">Cluster dan outlier lokal: di sini kritiknya paling terasa</span></h2>
 
 ::: en
 LISA splits Moran's I into one value per area and labels each significant area High-High (a high value among high neighbours), Low-Low, High-Low or Low-High. High-High and Low-Low areas are clusters; High-Low and Low-High areas are spatial outliers, values unlike their neighbours, and are not part of a cluster. Each area gets its own conditional permutation test, so 49 tests are run at once; at α = 0.05 about 2.5 areas would look significant by chance alone. The p-values are therefore corrected with the Benjamini–Hochberg false discovery rate (FDR).
@@ -494,7 +494,7 @@ Under `r lE(REF)`, `r raw_ref` neighbourhoods have a raw p below 0.05 and `r fdr
 :::
 
 ::: id
-LISA memecah Moran's I menjadi satu nilai per wilayah dan memberi label pada setiap wilayah signifikan: High-High (nilai tinggi di antara tetangga bernilai tinggi), Low-Low, High-Low, atau Low-High. Wilayah High-High dan Low-Low adalah klaster; wilayah High-Low dan Low-High adalah pencilan spasial, yaitu nilai yang berbeda dari tetangganya, dan bukan bagian dari klaster. Setiap wilayah diuji dengan permutasi bersyaratnya sendiri, sehingga 49 uji dijalankan sekaligus; pada α = 0,05 sekitar 2,5 wilayah akan tampak signifikan hanya karena kebetulan. Karena itu p-value dikoreksi dengan *false discovery rate* (FDR) Benjamini–Hochberg.
+LISA memecah Moran's I menjadi satu nilai per wilayah dan memberi label pada setiap wilayah signifikan: High-High (nilai tinggi di antara tetangga bernilai tinggi), Low-Low, High-Low, atau Low-High. Wilayah High-High dan Low-Low adalah cluster; wilayah High-Low dan Low-High adalah spatial outlier, yaitu nilai yang berbeda dari tetangganya, dan bukan bagian dari cluster. Setiap wilayah diuji dengan conditional permutationnya sendiri, sehingga 49 uji dijalankan sekaligus; pada α = 0,05 sekitar 2,5 wilayah akan tampak signifikan hanya karena kebetulan. Karena itu p-value dikoreksi dengan *false discovery rate* (FDR) Benjamini–Hochberg.
 
 Pada `r lI(REF)`, `r raw_ref` lingkungan memiliki p mentah di bawah 0,05 dan `r fdr[[REF]]` tetap signifikan setelah FDR: `r and_list(paste("POLYID", ref_sig$POLYID), "id")`.
 :::
@@ -591,7 +591,7 @@ The global sign of CRIME never changes, yet the local map ranges from empty to `
 :::
 
 ::: id
-Tanda global CRIME tidak pernah berubah, tetapi peta lokalnya berkisar dari kosong sampai `r max(fdr)` lingkungan yang ditandai. Hasil LISA adalah bagian analisis yang paling rentan terhadap pilihan $W$, sekaligus bagian yang paling sering ditampilkan sebagai satu peta saja. Klaster LISA baru menjadi bukti bila muncul pada berbagai matriks yang dapat dipertanggungjawabkan dan tetap signifikan setelah koreksi FDR.
+Tanda global CRIME tidak pernah berubah, tetapi peta lokalnya berkisar dari kosong sampai `r max(fdr)` lingkungan yang ditandai. Hasil LISA adalah bagian analisis yang paling rentan terhadap pilihan $W$, sekaligus bagian yang paling sering ditampilkan sebagai satu peta saja. Cluster LISA baru menjadi bukti bila muncul pada berbagai matriks yang dapat dipertanggungjawabkan dan tetap signifikan setelah koreksi FDR.
 :::
 </section>
 
@@ -766,8 +766,8 @@ k1_msg <- function(l) {
 exhibit(splot, w = 8.6, h = 8.6,
   title = c(en = "K1: false alarms when there is nothing to find", id = "K1: alarm palsu saat tidak ada yang dicari"),
   cap = c(en = sprintf("Test size from %s replicates with no spatial pattern. The green band is Bradley's acceptable range. %s", NE(R0), k1_msg("en")),
-          id = sprintf("Ukuran uji dari %s ulangan tanpa pola spasial. Pita hijau adalah rentang wajar Bradley. %s", NI(R0), k1_msg("id"))),
-  alt = c(en = "Dot plot of test size for 32 matrices", id = "Plot titik ukuran uji untuk 32 matriks"))
+          id = sprintf("Test size dari %s ulangan tanpa pola spasial. Pita hijau adalah rentang wajar Bradley. %s", NI(R0), k1_msg("id"))),
+  alt = c(en = "Dot plot of test size for 32 matrices", id = "Plot titik test size untuk 32 matriks"))
 ```
 
 ```{r ex-regret}
@@ -779,14 +779,14 @@ gplotR <- function(l) {
     annotate("rect", xmin = -Inf, xmax = .15, ymin = -Inf, ymax = Inf, fill = ARC$ok_band) + annotate("rect", xmin = .30, xmax = Inf, ymin = -Inf, ymax = Inf, fill = ARC$bad_band) +
     geom_line(aes(group = lab), colour = PAL$faint, linewidth = .4) + geom_point(size = 2.5, stroke = 1) +
     scale_colour_manual(values = COL_IDX, name = NULL) + scale_shape_manual(values = SHP_IDX, name = NULL) +
-    labs(x = if (l == "id") "Penyesalan maksimum (K3): daya yang hilang dibanding matriks terbaik, skenario terburuk" else "Maximum regret (K3): power lost against the best matrix, worst scenario", y = NULL) +
+    labs(x = if (l == "id") "Maximum regret (K3): power yang hilang dibanding matriks terbaik, skenario terburuk" else "Maximum regret (K3): power lost against the best matrix, worst scenario", y = NULL) +
     theme_case() + theme(panel.grid.major.y = element_blank())
 }
 exhibit(gplotR, w = 9, h = 9,
-  title = c(en = "K3: how much power each matrix can lose", id = "K3: seberapa banyak daya yang bisa hilang"),
+  title = c(en = "K3: how much power each matrix can lose", id = "K3: seberapa banyak power yang bisa hilang"),
   cap = c(en = sprintf("Rows ordered from the most robust (top) for Moran's I. Green: regret ≤ 0.15 (robust). Red: regret > 0.30 (sensitive). The worst matrix, %s, can lose %s of power; the best, %s, at most %s.", lE(worst), FE(max(crit$`K3 penyesalan maks Moran`)), lE(rec_id), FE(rcr$`K3 penyesalan maks Moran`)),
-          id = sprintf("Baris diurutkan dari yang paling robust (atas) untuk Moran's I. Hijau: penyesalan ≤ 0,15 (robust). Merah: penyesalan > 0,30 (sensitif). Matriks terburuk, %s, bisa kehilangan daya %s; yang terbaik, %s, paling banyak %s.", lI(worst), FI(max(crit$`K3 penyesalan maks Moran`)), lI(rec_id), FI(rcr$`K3 penyesalan maks Moran`))),
-  alt = c(en = "Dot plot of maximum regret for Moran and Geary under 32 matrices", id = "Plot titik penyesalan maksimum Moran dan Geary pada 32 matriks"))
+          id = sprintf("Baris diurutkan dari yang paling robust (atas) untuk Moran's I. Hijau: regret ≤ 0,15 (robust). Merah: regret > 0,30 (sensitive). Matriks terburuk, %s, bisa kehilangan power %s; yang terbaik, %s, paling banyak %s.", lI(worst), FI(max(crit$`K3 penyesalan maks Moran`)), lI(rec_id), FI(rcr$`K3 penyesalan maks Moran`))),
+  alt = c(en = "Dot plot of maximum regret for Moran and Geary under 32 matrices", id = "Plot titik maximum regret Moran dan Geary pada 32 matriks"))
 ```
 
 ```{r t-class}
@@ -795,10 +795,10 @@ bi_table(function(l) {
   df <- data.frame(seq_len(nrow(crit)), spec_lab(crit$W, l), F(crit$`Size Moran`), F(crit$`K2 daya rata-rata Moran`), F(crit$`K3 penyesalan maks Moran`),
                    F(crit$`K4 daya terburuk (tingkat 0,50) Moran`), F(crit$`K3 penyesalan maks Geary`), F(crit$`K5 kesepakatan`),
                    vapply(crit$Kelas, badge, "", lang = l), vapply(crit$`Kelas (Geary)`, badge, "", lang = l))
-  names(df) <- if (l == "id") c("#", "Matriks", "K1 ukuran", "K2 daya rata-rata", "K3 penyesalan maks", "K4 daya terburuk", "K3 Geary", "K5 kesepakatan", "Kelas Moran", "Kelas Geary")
+  names(df) <- if (l == "id") c("#", "Matriks", "K1 ukuran", "K2 mean power", "K3 max regret", "K4 worst-case power", "K3 Geary", "K5 kesepakatan", "Kelas Moran", "Kelas Geary")
                else c("#", "Matrix", "K1 size", "K2 mean power", "K3 max regret", "K4 worst power", "K3 Geary", "K5 agreement", "Moran class", "Geary class")
   list(df = df, cap = if (l == "id") "Klasifikasi 32 matriks untuk CRIME (diurutkan menurut K3 Moran)" else "Classification of the 32 matrices for CRIME (ordered by Moran K3)",
-       foot = if (l == "id") sprintf("Baris yang disorot adalah rekomendasi. SE satu nilai daya paling besar %s; SE selisih dua daya sekitar %s, sehingga selisih penyesalan di bawah sekitar %s tidak dapat dibedakan.", FI(se_pow), FI(se_reg), FI(2 * se_reg, 2))
+       foot = if (l == "id") sprintf("Baris yang disorot adalah rekomendasi. SE satu nilai power paling besar %s; SE selisih dua power sekitar %s, sehingga selisih regret di bawah sekitar %s tidak dapat dibedakan.", FI(se_pow), FI(se_reg), FI(2 * se_reg, 2))
               else sprintf("The highlighted row is the recommendation. The SE of one power estimate is at most %s; the SE of a difference of two is about %s, so regret differences below about %s cannot be told apart.", FE(se_pow), FE(se_reg), FE(2 * se_reg, 2)))
 }, raw = c("Kelas Moran", "Kelas Geary", "Moran class", "Geary class"), left = 2, hl = crit$W == rec_id)
 ```
@@ -863,13 +863,13 @@ bi_table(function(l) {
 :::
 
 ::: id
-* **Dipakai bila tidak ada informasi: `r lI(rec_id)`.** Ukuran ujinya wajar (`r FI(rcr[["Size Moran"]])`) dan penyesalan maksimumnya paling kecil (`r FI(rcr[["K3 penyesalan maks Moran"]])`): apa pun proses yang membentuk pola CRIME, matriks ini paling banyak kehilangan daya sebesar itu dibanding matriks terbaik.
-* **Untuk Geary's C:** `r lI(rec_C)` (penyesalan maksimum `r FI(rcC[["K3 penyesalan maks Geary"]])`). **Untuk kedua indeks bersama:** `r and_list(spec_lab(rjI, "id"), "id")`.
+* **Dipakai bila tidak ada informasi: `r lI(rec_id)`.** Test sizenya wajar (`r FI(rcr[["Size Moran"]])`) dan maximum regretnya paling kecil (`r FI(rcr[["K3 penyesalan maks Moran"]])`): apa pun proses yang membentuk pola CRIME, matriks ini paling banyak kehilangan power sebesar itu dibanding matriks terbaik.
+* **Untuk Geary's C:** `r lI(rec_C)` (maximum regret `r FI(rcC[["K3 penyesalan maks Geary"]])`). **Untuk kedua indeks bersama:** `r and_list(spec_lab(rjI, "id"), "id")`.
 * **Robust** untuk Moran (`r length(rob_ids)`): `r and_list(spec_lab(rob_ids, "id"), "id")`.
-* **Menengah** (`r length(mid_ids)`): `r and_list(spec_lab(mid_ids, "id"), "id")`.
-* **Sensitif** (`r length(sen_ids)`): `r and_list(spec_lab(sen_ids, "id"), "id")`.
-* **Robust untuk kedua indeks:** `r and_list(spec_lab(rbR, "id"), "id")`. **Sensitif untuk keduanya:** `r and_list(spec_lab(rbS, "id"), "id")`.
-* **`r lI(REF)`**, pilihan bawaan yang umum dan acuan di atas, tergolong `r tolower(qW$Kelas)` (penyesalan maksimum `r FI(qW[["K3 penyesalan maks Moran"]])`). Matriks ini tetap wajar bila ada alasan substantif bahwa kejahatan menyebar lewat batas wilayah; tanpa alasan itu, ia bukan pilihan paling aman.
+* **Intermediate** (`r length(mid_ids)`): `r and_list(spec_lab(mid_ids, "id"), "id")`.
+* **Sensitive** (`r length(sen_ids)`): `r and_list(spec_lab(sen_ids, "id"), "id")`.
+* **Robust untuk kedua indeks:** `r and_list(spec_lab(rbR, "id"), "id")`. **Sensitive untuk keduanya:** `r and_list(spec_lab(rbS, "id"), "id")`.
+* **`r lI(REF)`**, pilihan bawaan yang umum dan acuan di atas, tergolong `r tolower(c(Robust = "robust", Menengah = "intermediate", Sensitif = "sensitive")[qW$Kelas])` (maximum regret `r FI(qW[["K3 penyesalan maks Moran"]])`). Matriks ini tetap wajar bila ada alasan substantif bahwa kejahatan menyebar lewat batas wilayah; tanpa alasan itu, ia bukan pilihan paling aman.
 :::
 </div>
 
@@ -878,7 +878,7 @@ The pattern behind the ranking: matrices in the middle (weights that decay smoot
 :::
 
 ::: id
-Pola di balik peringkat ini: matriks di tengah (bobot yang meluruh halus seperti $1/d$, pita sedang, $k$ sekitar 5 sampai 8) masih menangkap klaster lokal dan juga tren luas. Matriks di ujung kehilangan salah satunya: $k = 2$ terlalu sempit untuk menangkap gradien pusat kota (G5), pita biner yang lebar terlalu luas untuk menangkap klaster lokal (G1, G2), dan $1/d^2$ mentah didominasi pasangan terdekat sehingga dayanya rendah hampir di semua proses.
+Pola di balik peringkat ini: matriks di tengah (bobot yang meluruh halus seperti $1/d$, pita sedang, $k$ sekitar 5 sampai 8) masih menangkap cluster lokal dan juga tren luas. Matriks di ujung kehilangan salah satunya: $k = 2$ terlalu sempit untuk menangkap gradien pusat kota (G5), pita biner yang lebar terlalu luas untuk menangkap cluster lokal (G1, G2), dan $1/d^2$ mentah didominasi pasangan terdekat sehingga dayanya rendah hampir di semua proses.
 :::
 </section>
 
@@ -890,7 +890,7 @@ Pola di balik peringkat ini: matriks di tengah (bobot yang meluruh halus seperti
 <li><strong><span class="en">Without a reason, start from the minimax-regret matrix.</span><span class="id">Tanpa alasan, mulai dari matriks minimax regret.</span></strong><span class="en">For CRIME in Columbus that is `r lE(rec_id)`. For other data, run the same simulation on your own variable; the ranking can change.</span><span class="id">Untuk CRIME di Columbus, matriks itu adalah `r lI(rec_id)`. Untuk data lain, jalankan simulasi yang sama pada variabel sendiri; peringkatnya bisa berubah.</span></li>
 <li><strong><span class="en">Report a range of W, not one.</span><span class="id">Laporkan beberapa W, bukan satu.</span></strong><span class="en">Show at least one matrix from each family. If the verdict changes across them, the verdict is the finding.</span><span class="id">Tampilkan setidaknya satu matriks dari setiap keluarga. Bila putusannya berubah, perubahan itulah temuannya.</span></li>
 <li><strong><span class="en">Keep the diagonal at zero.</span><span class="id">Pastikan diagonal bernilai nol.</span></strong><span class="en">A non-zero w&#7522;&#7522; inflates Moran's I. Check it whenever W is built by hand or imported.</span><span class="id">w&#7522;&#7522; yang tidak nol menggelembungkan Moran's I. Periksa setiap kali W dibangun manual atau diimpor.</span></li>
-<li><strong><span class="en">Treat LISA maps as fragile.</span><span class="id">Perlakukan peta LISA sebagai hasil yang rapuh.</span></strong><span class="en">Correct for 49 simultaneous tests (FDR), use conditional permutation without replacement, and show which clusters persist across matrices. A cluster seen under one W only is not evidence.</span><span class="id">Koreksi untuk 49 uji sekaligus (FDR), pakai permutasi bersyarat tanpa pengembalian, dan tunjukkan klaster mana yang bertahan di berbagai matriks. Klaster yang hanya muncul pada satu W bukan bukti.</span></li>
+<li><strong><span class="en">Treat LISA maps as fragile.</span><span class="id">Perlakukan peta LISA sebagai hasil yang rapuh.</span></strong><span class="en">Correct for 49 simultaneous tests (FDR), use conditional permutation without replacement, and show which clusters persist across matrices. A cluster seen under one W only is not evidence.</span><span class="id">Koreksi untuk 49 uji sekaligus (FDR), pakai conditional permutation tanpa pengembalian, dan tunjukkan cluster mana yang bertahan di berbagai matriks. Cluster yang hanya muncul pada satu W bukan bukti.</span></li>
 <li><strong><span class="en">Read Moran and Geary together.</span><span class="id">Baca Moran dan Geary bersama-sama.</span></strong><span class="en">When they disagree, look for extreme clustered values or a signal near the threshold before reporting either one.</span><span class="id">Bila keduanya tidak sepakat, periksa nilai ekstrem yang mengelompok atau sinyal yang dekat ambang sebelum melaporkan salah satunya.</span></li>
 <li><strong><span class="en">Report the Monte Carlo uncertainty of p near 0.05.</span><span class="id">Laporkan ketidakpastian Monte Carlo pada p di sekitar 0,05.</span></strong><span class="en">A permutation p of 0.048 with a standard error of 0.002 is not a clear rejection.</span><span class="id">p permutasi 0,048 dengan galat baku 0,002 bukan penolakan yang tegas.</span></li>
 </ul>
@@ -915,11 +915,11 @@ CRIME adalah satu angka per lingkungan: pencurian rumah dan pencurian kendaraan 
 
 Jawaban global bertahan: lingkungan dengan tingkat pencurian tinggi bertetangga dengan lingkungan yang tingkatnya juga tinggi. Moran's I signifikan pada `r sigM` dari `r nrow(specs)` matriks dan tidak pernah menunjuk autokorelasi negatif.
 
-Jawaban lokal berupa rentang, dan terdiri atas tiga hitungan yang berbeda. Lingkungan disebut *signifikan* bila statistik Moran lokalnya bertahan setelah koreksi FDR 5%. *Klaster* terdiri atas lingkungan Tinggi-Tinggi atau Rendah-Rendah; di sini kelompok klaster berarti lingkungan Tinggi-Tinggi (atau Rendah-Rendah) yang tersambung lewat ketetanggaan Queen dengan lingkungan berkelas sama. Lingkungan Tinggi-Rendah dan Rendah-Tinggi adalah *pencilan spasial*, bukan anggota klaster. Tidak satu pun dari ketiga hitungan itu menyatakan berapa banyak pencurian yang terjadi.
+Jawaban lokal berupa rentang, dan terdiri atas tiga hitungan yang berbeda. Lingkungan disebut *signifikan* bila statistik Moran lokalnya bertahan setelah koreksi FDR 5%. *Cluster* terdiri atas lingkungan High-High atau Low-Low; di sini kelompok cluster berarti lingkungan High-High (atau Low-Low) yang tersambung lewat ketetanggaan Queen dengan lingkungan berkelas sama. Lingkungan High-Low dan Low-High adalah *spatial outlier*, bukan anggota cluster. Tidak satu pun dari ketiga hitungan itu menyatakan berapa banyak pencurian yang terjadi.
 
-Pada `r lI(REF)`, `r local_txt(REF, "id")`. `r if (length(hh_ref)) sprintf("Lingkungan Tinggi-Tinggi (POLYID %s) rata-rata mencatat %s pencurian per 1.000 rumah tangga, dibanding %s untuk ke-49 lingkungan.", and_list(hh_ref, "id"), FI(hh_mean, 1), FI(city_mean, 1)) else ""` Dengan matriks rekomendasi `r lI(rec_id)`, `r local_txt(rec_id, "id")`. Di antara ke-`r nrow(specs)` matriks, jumlah lingkungan signifikan berkisar dari `r min(fdr)` sampai `r max(fdr)`; di dalamnya, lingkungan Tinggi-Tinggi berkisar dari `r min(cls_all$HH)` sampai `r max(cls_all$HH)`, Rendah-Rendah dari `r min(cls_all$LL)` sampai `r max(cls_all$LL)`, dan pencilan dari `r min(cls_all$OUT)` sampai `r max(cls_all$OUT)`. Sebanyak `r n_half` lingkungan signifikan pada setidaknya separuh matriks`r if (n_half) paste0(" (POLYID ", and_list(half_ids, "id"), ")") else ""`.
+Pada `r lI(REF)`, `r local_txt(REF, "id")`. `r if (length(hh_ref)) sprintf("Lingkungan Tinggi-Tinggi (POLYID %s) rata-rata mencatat %s pencurian per 1.000 rumah tangga, dibanding %s untuk ke-49 lingkungan.", and_list(hh_ref, "id"), FI(hh_mean, 1), FI(city_mean, 1)) else ""` Dengan matriks rekomendasi `r lI(rec_id)`, `r local_txt(rec_id, "id")`. Di antara ke-`r nrow(specs)` matriks, jumlah lingkungan signifikan berkisar dari `r min(fdr)` sampai `r max(fdr)`; di dalamnya, lingkungan High-High berkisar dari `r min(cls_all$HH)` sampai `r max(cls_all$HH)`, Low-Low dari `r min(cls_all$LL)` sampai `r max(cls_all$LL)`, dan outlier dari `r min(cls_all$OUT)` sampai `r max(cls_all$OUT)`. Sebanyak `r n_half` lingkungan signifikan pada setidaknya separuh matriks`r if (n_half) paste0(" (POLYID ", and_list(half_ids, "id"), ")") else ""`.
 
-Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingkat gabungan pencurian rumah dan kendaraan mengelompok secara spasial, dengan klaster Tinggi-Tinggi di lingkungan pusat kota. Berapa lingkungan yang ditandai Tinggi-Tinggi bergantung pada definisi tetangga (`r min(cls_all$HH)` sampai `r max(cls_all$HH)` di antara ke-`r nrow(specs)` matriks), sehingga dilaporkan sebagai rentang; rentang `r min(fdr)` sampai `r max(fdr)` yang lebih lebar ikut menghitung pencilan dan bukan ukuran klaster itu.
+Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingkat gabungan pencurian rumah dan kendaraan mengelompok secara spasial, dengan cluster High-High di lingkungan pusat kota. Berapa lingkungan yang ditandai High-High bergantung pada definisi tetangga (`r min(cls_all$HH)` sampai `r max(cls_all$HH)` di antara ke-`r nrow(specs)` matriks), sehingga dilaporkan sebagai rentang; rentang `r min(fdr)` sampai `r max(fdr)` yang lebih lebar ikut menghitung outlier dan bukan ukuran cluster itu.
 :::
 </div>
 </section>
@@ -936,8 +936,8 @@ Kalimat yang dapat dipertanggungjawabkan untuk Columbus tahun 1980 adalah: tingk
 :::
 
 ::: id
-* Dengan $n = 49$, daya uji lokal kecil, sehingga peta LISA yang kosong tidak membuktikan bahwa tidak ada klaster.
-* Robustness diukur terhadap lima proses yang dipilih. Pola yang sangat berbeda, seperti autokorelasi negatif atau klaster yang berjauhan, tidak tercakup.
+* Dengan $n = 49$, power uji lokal kecil, sehingga peta LISA yang kosong tidak membuktikan bahwa tidak ada cluster.
+* Robustness diukur terhadap lima proses yang dipilih. Pola yang sangat berbeda, seperti autokorelasi negatif atau cluster yang berjauhan, tidak tercakup.
 * Simulasi memakai sebaran empiris CRIME. Sebaran yang sangat menceng dari data lain bisa menghasilkan peringkat matriks yang berbeda.
 * Batas klasifikasi 0,15 dan 0,30 adalah konvensi yang ditetapkan di awal; tabel kepekaan aturan menunjukkan seberapa jauh peringkat teratas bergantung padanya.
 * Jarak memakai satuan peta yang arbitrer. Hasil invarian terhadap perubahan skala jarak, tetapi tidak terhadap pilihan titik acuan (centroid poligon atau titik X/Y Anselin), yang mengubah sebagian tetangga KNN.

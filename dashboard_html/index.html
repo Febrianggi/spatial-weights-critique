@@ -198,6 +198,22 @@ section{margin-bottom:var(--s7)}
 .tbl-wrap{overflow-x:auto;border-top:1.5px solid var(--text);border-bottom:1.5px solid var(--text);background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
 caption{caption-side:top;text-align:left;font:600 15px var(--serif);padding:var(--s3) var(--s4) var(--s2)}
+details.acc{border-top:1.5px solid var(--text);border-bottom:1px solid var(--line);background:var(--surface);margin-top:var(--s3)}
+details.acc>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s4);font:600 15px var(--serif);list-style:none}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";width:14px;font:600 16px/1 var(--font);color:var(--muted)}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc>summary:hover{background:var(--surface-2)}
+details.acc>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details.acc>.acc-body{padding:0 var(--s4) var(--s4);font-size:13.5px}
+details.acc .tbl-wrap{border-bottom:0}
+dl.gloss{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:var(--s2) var(--s4);margin:var(--s3) 0 0}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0;color:var(--muted)}
+@media (max-width:640px){dl.gloss{grid-template-columns:1fr;gap:2px}dl.gloss dd{margin-bottom:var(--s2)}}
+ol.refs{margin:var(--s3) 0 0;padding-left:20px}
+ol.refs li{margin-bottom:var(--s2);overflow-wrap:anywhere}
+ol.refs a{color:var(--accent)}
 th,td{padding:9px var(--s3);border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface);border-bottom:1px solid var(--text);position:sticky;top:0}
 tbody tr:last-child td{border-bottom:0}
@@ -410,10 +426,11 @@ const DICT = {                                                       // text val
   "GeoDa/SAL columbus (data/geoda_sal; identik dengan spData::columbus.shp, lihat Bagian 3.2)": "GeoDa/SAL columbus (data/geoda_sal; identical to spData::columbus.shp, see report section 3.2)",
   "satuan peta (koordinat digitasi arbitrer; CRS tidak terdefinisi)": "map units (arbitrary digitizing coordinates; CRS undefined)"
 };
-const T = x => (LANG === "id" || x == null) ? x : (DICT[x] ?? x);  // translate data values
-const TERM_ID = { Menengah: "Intermediate", Sensitif: "Sensitive", "Penyesalan maksimum (utama)": "Maximum regret (utama)",
-  "Penyesalan rata-rata": "Mean regret", "Persentil ke-90 penyesalan": "Persentil ke-90 regret" };
-const TT = x => LANG === "id" ? (TERM_ID[x] ?? x) : T(x);  // technical terms stay in English, as in the manuscript
+const T = x => x == null ? x : LANG === "id" ? IDT(x) : (DICT[x] ?? x);  // translate data values; Indonesian keeps English technical terms
+const IDT_PAIRS = [["penyesalan maksimum gabungan", "joint maximum regret"], ["Penyesalan maksimum gabungan", "Joint maximum regret"], ["penyesalan maksimum", "maximum regret"], ["Penyesalan maksimum", "Maximum regret"], ["penyesalan maks", "max regret"], ["Penyesalan maks", "Max regret"], ["penyesalan", "regret"], ["Penyesalan", "Regret"], ["daya rata-rata", "mean power"], ["Daya rata-rata", "Mean power"], ["daya terburuk", "worst-case power"], ["Daya terburuk", "Worst-case power"], ["ukuran uji", "test size"], ["Ukuran uji", "Test size"], ["ukuran efek", "effect size"], ["Ukuran efek", "Effect size"], ["autokorelasi spasial", "spatial autocorrelation"], ["Autokorelasi spasial", "Spatial autocorrelation"], ["matriks bobot spasial", "spatial weights matrix"], ["Matriks bobot spasial", "Spatial weights matrix"], ["lag spasial", "spatial lag"], ["Lag spasial", "Spatial lag"], ["pita jarak", "distance band"], ["Pita jarak", "Distance band"], ["invers jarak", "inverse distance"], ["Invers jarak", "Inverse distance"], ["jarak inversi", "inverse distance"], ["Jarak inversi", "Inverse distance"], ["k tetangga terdekat", "k-nearest neighbours"], ["K tetangga terdekat", "K-nearest neighbours"], ["tetangga terdekat", "nearest neighbours"], ["Tetangga terdekat", "Nearest neighbours"], ["kontiguitas", "contiguity"], ["Kontiguitas", "Contiguity"], ["distandardisasi baris", "row-standardised"], ["standardisasi baris", "row standardisation"], ["Standardisasi baris", "Row standardisation"], ["Tinggi-Tinggi", "High-High"], ["Rendah-Rendah", "Low-Low"], ["Tinggi-Rendah", "High-Low"], ["Rendah-Tinggi", "Low-High"], ["pencilan spasial", "spatial outlier"], ["pencilan", "outlier"], ["Pencilan", "Outlier"], ["klaster", "cluster"], ["Klaster", "Cluster"], ["uji permutasi", "permutation test"], ["Uji permutasi", "Permutation test"], ["permutasi bersyarat", "conditional permutation"], ["Permutasi bersyarat", "Conditional permutation"], ["Tinggi–tinggi", "High–High"], ["Rendah–rendah", "Low–Low"], ["Tinggi–rendah", "High–Low"], ["Rendah–tinggi", "Low–High"], ["Tinggi–Tinggi", "High–High"], ["Rendah–Rendah", "Low–Low"], ["Tinggi–Rendah", "High–Low"], ["Rendah–Tinggi", "Low–High"], ["Tinggi-tinggi", "High-High"], ["Rendah-rendah", "Low-Low"], ["Tinggi-rendah", "High-Low"], ["Rendah-tinggi", "Low-High"], ["\\bDaya\\b", "Power"], ["\\bdaya\\b", "power"]];
+const IDT = x => typeof x !== "string" ? x : IDT_PAIRS.reduce((s, [a, b]) => a.startsWith("\\b") ? s.replace(new RegExp(a, "g"), b) : s.split(a).join(b), x)
+  .replace(/^Menengah$/, "Intermediate").replace(/^Sensitif$/, "Sensitive");  // technical terms stay in English, as in the manuscript
+const TT = x => LANG === "id" ? IDT(x) : T(x);
 const LB = x => x == null ? x : LANG === "en" ? String(x).replace(/(\d),(\d)/g, "$1.$2").replace(/ · mentah$/, " · raw").replace(/ mentah;/g, " raw;")
   : String(x).replace(/(\d)\.(\d)/g, "$1,$2");                    // matrix labels follow the active language decimal separator
 const RES = x => LANG === "id" ? x : String(x).replace("maks |selisih|", "max |diff|").replace("maks |rasio − 1|", "max |ratio − 1|").replace("rata-rata", "mean").replace("rumus", "formula").replace(/(\d),(\d)/g, "$1.$2");
@@ -442,10 +459,10 @@ const pct = x => fmt(x, 1) + "%";
 const COL_CONC = { "Positif": "var(--pos)", "Negatif": "var(--neg)", "Tidak signifikan": "var(--ns)" };
 const NS_FILL = "#E2E0D8";
 const COL_LISA = { HH: "#A3263A", LL: "#24477A", HL: "#E7A9AE", LH: "#A9C1DE", NS: NS_FILL };
-const LISA_LBL = { HH: L("Tinggi–tinggi", "High–high"), LL: L("Rendah–rendah", "Low–low"), HL: L("Tinggi–rendah", "High–low"), LH: L("Rendah–tinggi", "Low–high"), NS: L("Tidak signifikan", "Not significant") };
+const LISA_LBL = { HH: L("High–High", "High–high"), LL: L("Low–Low", "Low–low"), HL: L("High–Low", "High–low"), LH: L("Low–High", "Low–high"), NS: L("Tidak signifikan", "Not significant") };
 const COL_GI = { "Hot spot": COL_LISA.HH, "Cold spot": COL_LISA.LL, "Tidak signifikan": NS_FILL };
 const COL_LC = { "High-High": COL_LISA.HH, "Low-Low": COL_LISA.LL, "Other Positive": "#C99A2E", "Negative": "#6A4C93", "Tidak signifikan": NS_FILL };
-const LC_LBL = { "High-High": L("Tinggi–tinggi", "High-High"), "Low-Low": L("Rendah–rendah", "Low-Low"), "Other Positive": L("Positif lain", "Other positive"), "Negative": L("Negatif", "Negative"), "Tidak signifikan": L("Tidak signifikan", "Not significant") };
+const LC_LBL = { "High-High": L("High–High", "High-High"), "Low-Low": L("Low–Low", "Low-Low"), "Other Positive": L("Positif lain", "Other positive"), "Negative": L("Negatif", "Negative"), "Tidak signifikan": L("Tidak signifikan", "Not significant") };
 const COL_SIG = ["#17233B", "#4A6A99", "#A9BCD6", NS_FILL];             // smallest FDR p darkest
 const COL_STAB = [NS_FILL, "#C9D3E0", "#8DA2C0", "#4A6A99", "#17233B"]; // significant under more matrices = darker
 const COL_AGREE = { "Sepakat: positif": COL_LISA.HH, "Sepakat: negatif": COL_LISA.LL, "Sepakat: tidak signifikan": NS_FILL,
@@ -502,7 +519,7 @@ const nrange = (vv, cls) => { const n = SPECS.map(s => LISA.filter(r => r.var ==
 /* ---------- static text ---------- */
 $("#tTitle").textContent = L("Di mana hasil LISA berubah?", "Where do the LISA results change?");
 $("#tLead").textContent = L(
-  "Bandingkan kelas LISA (klaster Tinggi–tinggi dan Rendah–rendah, pencilan Tinggi–rendah dan Rendah–tinggi) pada data pencurian rumah dan kendaraan yang sama dengan dua definisi tetangga.",
+  "Bandingkan kelas LISA (cluster High–High dan Low–Low, outlier High–Low dan Low–High) pada data pencurian rumah dan kendaraan yang sama dengan dua definisi tetangga.",
   "Compare LISA classes (High–high and Low–low clusters, High–low and Low–high outliers) for the same residential burglary and vehicle theft data under two definitions of neighbours.");
 $("#home-link").href = "../index.html?lang=" + LANG;
 $("#famLbl").textContent = L("Keluarga bobot", "Weights family");
@@ -520,9 +537,9 @@ filterToggle.addEventListener("click", () => {
   filterToggle.setAttribute("aria-expanded", String(filterToggle.getAttribute("aria-expanded") !== "true"));
 });
 const selParam = $("#selParam");
-const familyLabel = family => ({ Contiguity: L("Kontiguitas", family), KNN: L("K tetangga terdekat", family),
-      "Distance band": L("Ambang jarak", family), "Inverse distance": L("Invers jarak", family) }[family]);
-const PARAM_LBL = { "Contiguity": L("Tipe kontiguitas", "Contiguity type"), "KNN": L("Jumlah tetangga k", "Number of neighbours k"), "Distance band": L("Ambang jarak d* (satuan peta)", "Distance threshold d* (map units)"), "Inverse distance": L("Fungsi jarak", "Distance function") };
+const familyLabel = family => ({ Contiguity: L("Contiguity", family), KNN: L("K-nearest neighbours", family),
+      "Distance band": L("Distance band", family), "Inverse distance": L("Inverse distance", family) }[family]);
+const PARAM_LBL = { "Contiguity": L("Tipe contiguity", "Contiguity type"), "KNN": L("Jumlah tetangga k", "Number of neighbours k"), "Distance band": L("Ambang jarak d* (satuan peta)", "Distance threshold d* (map units)"), "Inverse distance": L("Fungsi jarak", "Distance function") };
 function buildToolbar() {
   const focusedGroup = document.activeElement?.closest("#segFam, #segStyle");
   filterToggle.textContent = L("Matriks", "Matrix") + " · " + LB(curSpec().label);
@@ -533,7 +550,7 @@ function buildToolbar() {
   selParam.replaceChildren(...variants.map(v => el("option", { value: v, text: LB(v) })));
   selParam.value = state.variant;
   const styles = SPECS.filter(s => s.family === state.fam && s.variant === state.variant);
-  const styleLabel = s => s.style_label === "Row-standardized" ? L("Standardisasi baris", "Row-standardized") : T(s.style_label);
+  const styleLabel = s => s.style_label === "Row-standardized" ? L("Row standardisation", "Row-standardized") : T(s.style_label);
   $("#segStyle").replaceChildren(...styles.map(s => el("button", { type: "button", "aria-pressed": String(s.style === state.style),
     title: styleLabel(s), onclick: () => { state.style = s.style; render(); } }, `${s.style} · ${styleLabel(s)}`)));
   focusedGroup?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -549,8 +566,8 @@ function skeleton() {
       el("div", { class: "sec-head" }, el("h2", { id: "h-hasil", tabindex: "-1" }, L("Hasil pada matriks terpilih", "Results for the selected matrix")), el("p", { class: "muted", id: "cfgText" })),
       el("div", { class: "result", id: "result" })),
     el("section", { id: "peta", "aria-labelledby": "h-peta" },
-      el("div", { class: "sec-head" }, el("h2", { id: "h-peta" }, L("Peta CRIME, klaster, dan pencilan lokal", "CRIME map, local clusters and outliers")),
-        el("p", { class: "muted" }, L("LISA diuji dengan permutasi bersyarat 9.999 iterasi; koreksi uji berganda Benjamini–Hochberg (FDR) atas 49 wilayah.", "LISA is tested with 9,999 conditional permutations; Benjamini–Hochberg (FDR) multiple-testing correction across the 49 regions."))),
+      el("div", { class: "sec-head" }, el("h2", { id: "h-peta" }, L("Peta CRIME, cluster, dan outlier lokal", "CRIME map, local clusters and outliers")),
+        el("p", { class: "muted" }, L("LISA diuji dengan conditional permutation 9.999 iterasi; koreksi uji berganda Benjamini–Hochberg (FDR) atas 49 wilayah.", "LISA is tested with 9,999 conditional permutations; Benjamini–Hochberg (FDR) multiple-testing correction across the 49 regions."))),
       el("div", { class: "compare-grid analysis-maps" },
         el("figure", { class: "compare-plate" }, el("figcaption", {}, el("div", {}, el("span", {}, L("Data 1980 · Lima kuintil", "1980 data · Five quintiles")), el("h3", { id: "mapValTitle" })),
             el("label", { class: "check" }, el("input", { type: "checkbox", id: "chkLinks", onchange: e => { state.links = e.target.checked; drawMaps(); } }), L("Tampilkan garis ketetanggaan", "Show neighbour links"))),
@@ -576,7 +593,7 @@ function skeleton() {
       el("div", { class: "tbl-wrap" }, el("table", { id: "cmp" }))),
     el("section", { id: "ringkasan", "aria-labelledby": "h-ring" },
       el("div", { class: "sec-head" }, el("h2", { id: "h-ring" }, L("Ringkasan sensitivitas pada data asli", "Sensitivity summary on the original data")),
-        el("p", { class: "muted" }, L("Tiga jenis sensitivitas dipisahkan: numerik (ukuran efek ES = I − E(I) atau 1 − C), inferensial (z dan kesimpulan), dan lokal (LISA). Semua ukuran absolut; perbandingan Moran vs Geary bersifat deskriptif, tanpa uji formal.", "Three kinds of sensitivity are kept apart: numerical (effect size ES = I − E(I) or 1 − C), inferential (z and conclusion), and local (LISA). All measures are absolute; the Moran vs Geary comparison is descriptive, with no formal test."))),
+        el("p", { class: "muted" }, L("Tiga jenis sensitivitas dipisahkan: numerik (effect size ES = I − E(I) atau 1 − C), inferensial (z dan kesimpulan), dan lokal (LISA). Semua ukuran absolut; perbandingan Moran vs Geary bersifat deskriptif, tanpa uji formal.", "Three kinds of sensitivity are kept apart: numerical (effect size ES = I − E(I) or 1 − C), inferential (z and conclusion), and local (LISA). All measures are absolute; the Moran vs Geary comparison is descriptive, with no formal test."))),
       el("div", { class: "two" }, el("div", { class: "tbl-wrap" }, el("table", { id: "sensNum" })), el("div", { class: "tbl-wrap" }, el("table", { id: "sensInf" }))),
       el("div", { class: "two", style: "margin-top:16px" }, el("div", { class: "tbl-wrap" }, el("table", { id: "sensOut" })), el("div", { class: "tbl-wrap" }, el("table", { id: "cmpTbl" }))),
       el("div", { class: "concl", id: "concl", style: "margin-top:16px" })));
@@ -594,7 +611,7 @@ function idxCard(ix, r) {
       el("dt", {}, L("p dua sisi (9.999 permutasi)", "Two-sided p (9,999 permutations)")), el("dd", { class: "num" }, fp(r.p_two)),
       el("dt", {}, L("p satu sisi, arah positif", "One-sided p, positive direction")), el("dd", { class: "num" }, fp(r.p_pos)),
       el("dt", {}, L("IK 95% Monte Carlo p", "95% Monte Carlo CI of p")), el("dd", { class: "num" }, `${fmt(r.p_mc_lo, 4)} – ${fmt(r.p_mc_hi, 4)}`),
-      el("dt", {}, geary ? L("Ukuran efek 1 − C", "Effect size 1 − C") : L("Ukuran efek I − E(I)", "Effect size I − E(I)")), el("dd", { class: "num" }, fmt(r.es, 4))),
+      el("dt", {}, geary ? L("Effect size 1 − C", "Effect size 1 − C") : L("Effect size I − E(I)", "Effect size I − E(I)")), el("dd", { class: "num" }, fmt(r.es, 4))),
     el("div", { class: "verdict" }, el("span", { class: "dot", style: `background:${COL_CONC[r.conclusion]}` }),
       r.conclusion === "Tidak signifikan" ? L("Tidak signifikan (bukan bukti pola acak)", "Not significant (not evidence of randomness)") : L(`Autokorelasi ${r.conclusion.toLowerCase()}`, `${T(r.conclusion)} autocorrelation`),
       r.borderline ? L(" · di batas α (IK Monte Carlo memuat 0,05)", " · borderline at α (Monte Carlo CI contains 0.05)") : ""));
@@ -739,7 +756,7 @@ function drawMaps() {
     fill = i => COL_LISA[LL[i][key]];
     const n = k => LL.filter(r => r[key] === k).length;
     items = Object.keys(COL_LISA).map(k => [COL_LISA[k], `${LISA_LBL[k]} (${n(k)})`]);
-    title = `${L("Kelas LISA: klaster dan pencilan", "LISA classes: clusters and outliers")} · ${LB(s.label)} · ${lay === "fdr" ? "FDR 5%" : L("p mentah", "raw p")}`;
+    title = `${L("Kelas LISA: cluster dan outlier", "LISA classes: clusters and outliers")} · ${LB(s.label)} · ${lay === "fdr" ? "FDR 5%" : L("p mentah", "raw p")}`;
     ltitle = L("Kelas LISA", "LISA class");
   } else if (lay === "sig") {
     const band = p => p <= .001 ? 0 : p <= .01 ? 1 : p <= .05 ? 2 : 3, C = COL_SIG, TT = [`p ≤ 0${DEC}001`, `p ≤ 0${DEC}01`, `p ≤ 0${DEC}05`, L("Tidak signifikan", "Not significant")];
@@ -822,7 +839,7 @@ function drawCurves() {
     return { xs, series, selX: s.family === fam ? s.param : null }; };
   const a = mk("KNN"), b = mk("Distance band");
   lineChart($("#curveK"), { title: L(`${v}: z terhadap k (KNN)`, `${v}: z against k (KNN)`), xlab: "k", ...a });
-  lineChart($("#curveD"), { title: L(`${v}: z terhadap ambang jarak (pita jarak)`, `${v}: z against distance threshold (distance band)`), xlab: L("d* (satuan peta)", "d* (map units)"), ...b });
+  lineChart($("#curveD"), { title: L(`${v}: z terhadap ambang jarak (distance band)`, `${v}: z against distance threshold (distance band)`), xlab: L("d* (satuan peta)", "d* (map units)"), ...b });
 }
 function drawDots() {
   const s = curSpec(), v = state.v, node = $("#dotplot");
@@ -1004,8 +1021,8 @@ function drawDashboard() {
     skeleton(); built = true;
     const R = revSections();
     if (R) {
-      const [answer, letak, cls, pow, design] = R;
-      $("#hasil").before(purposeSection(), answer); $("#sensitivitas").after(cls, pow, letak); $("#ringkasan").after(design);
+      const [answer, letak, cls, pow, design, refs] = R;
+      $("#hasil").before(purposeSection(), answer); $("#sensitivitas").after(cls, pow, letak); $("#ringkasan").after(design, refs);
       drawRewire(); revControls();
       const b = $("#btnRec"); b.textContent = L(`Tampilkan matriks yang disarankan (${LB(RM.rec_label)})`, `Show recommended matrix (${LB(RM.rec_label)})`); b.hidden = false;
       b.onclick = () => selectSpec(RM.rec_id); // drawDashboard runs on every render: onclick keeps one handler
@@ -1025,6 +1042,26 @@ const rstate = { ix: "I", level: 0.5 };
 const curW = () => curSpec().id;
 let RC, RP, RG, RM;
 
+/* ---------- collapsible panels (glossary, data dictionary, references, design tables) ---------- */
+const ACC_OPEN = new Set();
+const acc = (id, title, ...body) => el("details", { class: "acc", id, open: ACC_OPEN.has(id) ? "" : null,
+  ontoggle: e => e.currentTarget.open ? ACC_OPEN.add(id) : ACC_OPEN.delete(id) }, el("summary", {}, title), el("div", { class: "acc-body" }, ...body));
+const GLOSS = [["Spatial weights matrix (W)", "Matriks n × n yang menyatakan pasangan wilayah mana yang bertetangga dan seberapa besar bobotnya. Diagonalnya nol.", "An n × n matrix that states which pairs of areas are neighbours and how much weight each pair gets. Its diagonal is zero."], ["Contiguity (Queen, Rook)", "Queen: wilayah bertetangga bila berbagi sisi atau titik sudut. Rook: hanya bila berbagi sisi.", "Queen: areas are neighbours when they share an edge or a corner. Rook: only when they share an edge."], ["K-nearest neighbours (KNN)", "Setiap wilayah dihubungkan ke k sentroid terdekat (k = 2, 3, 4, 5, 6, 8).", "Each area is linked to its k nearest centroids (k = 2, 3, 4, 5, 6, 8)."], ["Distance band", "Semua wilayah yang sentroidnya berjarak paling jauh d satuan peta (d = 0,62 sampai 1,65).", "All areas whose centroids lie within d map units (d = 0.62 to 1.65)."], ["Inverse distance (1/d, 1/d²)", "Semua pasangan dihubungkan, dengan bobot yang mengecil seiring jarak.", "Every pair is linked, with weights that shrink with distance."], ["B dan W / B and W", "B: bobot biner, atau raw untuk inverse distance. W: row-standardised, setiap baris berjumlah 1.", "B: binary weights, or raw weights for inverse distance. W: row-standardised, each row sums to 1."], ["Moran’s I", "Cross-product deviasi antartetangga. I di atas E(I) = −1/48 menunjukkan positive spatial autocorrelation.", "Cross-product of deviations between neighbours. I above E(I) = −1/48 indicates positive spatial autocorrelation."], ["Geary’s C", "Squared difference antartetangga. C di bawah 1 menunjukkan positive spatial autocorrelation.", "Squared difference between neighbours. C below 1 indicates positive spatial autocorrelation."], ["Local Moran’s I (LISA)", "Statistik per wilayah. High–High dan Low–Low adalah cluster; High–Low dan Low–High adalah spatial outlier.", "A statistic for each area. High–High and Low–Low are clusters; High–Low and Low–High are spatial outliers."], ["Conditional permutation", "Nilai wilayah sasaran ditahan, nilai tetangganya diacak dari wilayah lain; diulang 9.999 kali.", "The target area’s value is held fixed and its neighbours’ values are drawn from other areas; repeated 9,999 times."], ["FDR (Benjamini–Hochberg)", "Koreksi multiple testing atas 49 uji lokal pada setiap matriks, dengan false discovery rate 5%.", "Multiple-testing correction across the 49 local tests of each matrix, at a 5% false discovery rate."], ["Effect size", "I − E(I) untuk Moran’s I dan 1 − C untuk Geary’s C.", "I − E(I) for Moran’s I and 1 − C for Geary’s C."], ["Test size", "Proporsi H₀ ditolak saat tidak ada pola spasial. Wajar bila 0,025–0,075 (α ± α/2).", "Share of rejections of H₀ when there is no spatial pattern. Acceptable between 0.025 and 0.075 (α ± α/2)."], ["Power", "Proporsi pola positif yang terdeteksi pada α = 0,05.", "Share of positive patterns detected at α = 0.05."], ["Regret, maximum regret", "Regret: power matriks terbaik untuk suatu skenario dikurangi power matriks ini. Maximum regret: regret terbesar dari 20 skenario.", "Regret: power of the best matrix for a scenario minus the power of this matrix. Maximum regret: the largest regret over 20 scenarios."], ["Joint maximum regret", "Nilai yang lebih besar dari maximum regret Moran’s I dan Geary’s C pada matriks yang sama.", "The larger of the Moran’s I and Geary’s C maximum regrets for the same matrix."], ["Decision agreement", "Proporsi replikasi ketika keputusan uji Moran’s I dan Geary’s C sama.", "Share of replications in which the Moran’s I and Geary’s C test decisions agree."], ["Robust, intermediate, sensitive", "Robust: test size wajar dan maximum regret ≤ 0,15. Sensitive: test size tidak wajar atau maximum regret > 0,30. Sisanya intermediate.", "Robust: acceptable test size and maximum regret ≤ 0.15. Sensitive: unacceptable test size or maximum regret > 0.30. The rest are intermediate."]];
+const DATA_DICT = [["POLYID", "Pengenal wilayah", "Area identifier", "1–49, unik", "1–49, unique", "Semua tabel dan peta", "All tables and maps"], ["CRIME", "Pencurian rumah dan kendaraan per 1.000 rumah tangga, 1980", "Residential burglaries and vehicle thefts per 1,000 households, 1980", "0,18–68,89; tanpa missing value", "0.18–68.89; no missing values", "Variabel analisis", "Analysis variable"], ["CP", "Indikator core–periphery", "Core–periphery indicator", "1 = inti (24 wilayah), 0 = pinggiran (25)", "1 = core (24 areas), 0 = periphery (25)", "Konteks lokasi cluster (CSV 27)", "Cluster location context (CSV 27)"], ["CBD", "Jarak sentroid ke pusat bisnis (central business district)", "Distance from the centroid to the central business district", "Satuan peta; median 2,67", "Map units; median 2.67", "Konteks cluster (CSV 27), generator G5", "Cluster context (CSV 27), generator G5"], ["X, Y", "Koordinat sentroid dari tabel Anselin", "Centroid coordinates from Anselin’s table", "Satuan digitasi arbitrer, tanpa CRS", "Arbitrary digitising units, no CRS", "Pembanding KNN (CSV 04e)", "KNN comparison (CSV 04e)"], ["columbus.shp", "Poligon wilayah", "Area polygons", "49 poligon, 1.196 verteks", "49 polygons, 1,196 vertices", "Peta, contiguity, sentroid", "Maps, contiguity, centroids"], ["columbus.gal", "Queen contiguity dari GeoDa", "Queen contiguity from GeoDa", "236 link berarah", "236 directed links", "Validasi contiguity (CSV 04b)", "Contiguity check (CSV 04b)"]];
+const REFS = [["Anselin, L. (1988). Spatial econometrics: Methods and models. Kluwer Academic Publishers.", "https://doi.org/10.1007/978-94-015-7799-1"], ["Anselin, L. (2019). A local indicator of multivariate spatial association: Extending Geary’s c. Geographical Analysis, 51(2), 133–150.", "https://doi.org/10.1111/gean.12164"], ["Anselin, L. (2024). An introduction to spatial data science with GeoDa: Volume 1: Exploring spatial data. Chapman and Hall/CRC.", "https://doi.org/10.1201/9781003274919"], ["Bivand, R. (2022). R packages for analyzing spatial data: A comparative case study with areal data. Geographical Analysis, 54(3), 488–518.", "https://doi.org/10.1111/gean.12319"], ["Bivand, R., Nowosad, J., & Lovelace, R. (2023). spData: Datasets for spatial analysis (version 2.3.0) [R package].", "https://CRAN.R-project.org/package=spData"], ["Bivand, R. S., & Wong, D. W. S. (2018). Comparing implementations of global and local indicators of spatial association. TEST, 27(3), 716–748.", "https://doi.org/10.1007/s11749-018-0599-x"], ["Braga, A. A., Turchan, B. S., Papachristos, A. V., & Hureau, D. M. (2019). Hot spots policing and crime reduction: An update of an ongoing systematic review and meta-analysis. Journal of Experimental Criminology, 15(3), 289–311.", "https://doi.org/10.1007/s11292-019-09372-3"], ["GeoDa Center. (2003). Columbus crime 1980 [Data set].", "https://geodacenter.github.io/data-and-lab/columbus/"], ["Herrera, M., Mur, J., & Ruiz, M. (2019). A comparison study on criteria to select the most adequate weighting matrix. Entropy, 21(2), 160.", "https://doi.org/10.3390/e21020160"], ["Kubara, M., & Kopczewska, K. (2024). Akaike information criterion in choosing the optimal k-nearest neighbours of the spatial weight matrix. Spatial Economic Analysis, 19(1), 73–91.", "https://doi.org/10.1080/17421772.2023.2176539"], ["Luo, Q., Griffith, D. A., & Wu, H. (2019). Spatial autocorrelation for massive spatial data: Verification of efficiency and statistical power asymptotics. Journal of Geographical Systems, 21(2), 237–269.", "https://doi.org/10.1007/s10109-019-00293-3"], ["Manski, C. F. (2021). Econometrics for decision making: Building foundations sketched by Haavelmo and Wald. Econometrica, 89(6), 2827–2853.", "https://doi.org/10.3982/ECTA17985"], ["Morris, T. P., White, I. R., & Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. Statistics in Medicine, 38(11), 2074–2102.", "https://doi.org/10.1002/sim.8086"], ["Pebesma, E. (2018). Simple features for R: Standardized support for spatial vector data. The R Journal, 10(1), 439–446.", "https://doi.org/10.32614/RJ-2018-009"], ["Pebesma, E., & Bivand, R. (2023). Spatial data science: With applications in R. Chapman and Hall/CRC.", "https://doi.org/10.1201/9780429459016"], ["Rey, S. J., Anselin, L., Amaral, P., Arribas-Bel, D., Cortes, R. X., Gaboardi, J. D., Kang, W., Knaap, E., Li, Z., Lumnitz, S., Oshan, T. M., Shao, H., & Wolf, L. J. (2022). The PySAL ecosystem: Philosophy and implementation. Geographical Analysis, 54(3), 467–487.", "https://doi.org/10.1111/gean.12276"], ["Westerholt, R. (2023). A simulation study to explore inference about global Moran’s I with random spatial indexes. Geographical Analysis, 55(4), 621–650.", "https://doi.org/10.1111/gean.12349"]];
+function refSection() {
+  const i = LANG === "id" ? 0 : 1;
+  return el("section", { "aria-labelledby": "h-ref" },
+    el("div", { class: "sec-head" }, el("h2", { id: "h-ref" }, L("Glosarium, kamus data, dan referensi", "Glossary, data dictionary, and references"))),
+    acc("acc-gloss", L("Glosarium istilah", "Glossary of terms"),
+      el("dl", { class: "gloss" }, GLOSS.flatMap(([t, d_id, d_en]) => [el("dt", {}, t), el("dd", {}, i ? d_en : d_id)]))),
+    acc("acc-dict", L("Kamus data (GeoDa Columbus 1980)", "Data dictionary (GeoDa Columbus 1980)"),
+      rtable(L("Variabel dan berkas yang dipakai", "Variables and files used"), [L("Nama", "Name"), L("Deskripsi", "Description"), L("Nilai atau satuan", "Values or units"), L("Dipakai untuk", "Used for")],
+        DATA_DICT.map(r => [r[0], r[1 + i], r[3 + i], r[5 + i]]), [1, 2, 3]),
+      el("p", { class: "muted", style: "margin-top:12px" }, L("Sumber: Anselin (1988), Tabel 12.1, melalui GeoDa Center (2003). GeoDa menyediakan data “as is” tanpa jaminan; salinan spData 2.3.0 yang dipakai untuk pencocokan berlisensi CC0.", "Source: Anselin (1988), Table 12.1, via GeoDa Center (2003). GeoDa provides the data “as is”, with no warranties; the spData 2.3.0 copy used for the cross-check is CC0."))),
+    acc("acc-refs", L("Referensi", "References"),
+      el("ol", { class: "refs" }, REFS.map(([t, u]) => el("li", {}, t + " ", el("a", { href: u, target: "_blank", rel: "noopener" }, u))))));
+}
 function rtable(caption, head, body, wrapCols = []) {
   return el("div", { class: "tbl-wrap" }, el("table", {},
     el("caption", {}, caption),
@@ -1049,7 +1086,7 @@ function revSections() {
         el("div", { class: "panel hero" },
           el("p", { class: "q" }, L(`Kalau tidak ada informasi tentang pola spasial ${RM.variable}, untuk Moran's I pakai`, `With no prior information about the spatial pattern of ${RM.variable}, for Moran's I use`)),
           el("p", { class: "pick" }, LB(RM.rec_label)),
-          el("p", { class: "why" }, L(`Matriks jarak inversi yang dibakukan per baris. Di kelima pola yang disimulasikan, matriks ini paling banyak kehilangan ${Math.round(100 * rec.reg_I)} poin persen power dibanding matriks terbaik untuk pola itu. Itu kerugian terburuk paling kecil di antara 32 matriks.`, `Row-standardized inverse distance. Across the five simulated patterns, it loses at most ${Math.round(100 * rec.reg_I)} percentage points of power against the best matrix for each pattern, the smallest worst-case loss of all 32 matrices.`)),
+          el("p", { class: "why" }, L(`Matriks inverse distance yang dibakukan per baris. Di kelima pola yang disimulasikan, matriks ini paling banyak kehilangan ${Math.round(100 * rec.reg_I)} poin persen power dibanding matriks terbaik untuk pola itu. Itu kerugian terburuk paling kecil di antara 32 matriks.`, `Row-standardized inverse distance. Across the five simulated patterns, it loses at most ${Math.round(100 * rec.reg_I)} percentage points of power against the best matrix for each pattern, the smallest worst-case loss of all 32 matrices.`)),
           el("div", { class: "facts" },
             el("div", {}, el("b", {}, fmt(rec.reg_I, 3)), el("span", {}, L("Maximum regret", "Maximum regret"))),
             el("div", {}, el("b", {}, fmt(rec.size_I, 3)), el("span", {}, L("Test size (target 0,050)", "Test size (target 0.050)"))),
@@ -1096,7 +1133,7 @@ function revSections() {
     el("section", { "aria-labelledby": "h-des" },
       el("div", { class: "sec-head" }, el("h2", { id: "h-des" }, L("Desain simulasi dan kriteria", "Simulation design and criteria")),
         el("p", { class: "muted" }, L(`Data simulasi memakai nilai ${RM.variable} yang asli, disusun ulang di peta mengikuti pola yang ditentukan. ${NUM(RM.R0)} ulangan tanpa pola dan ${NUM(RM.R1)} ulangan per skenario; kriteria dan batas klasifikasi ditetapkan sebelum simulasi.`, `Simulated data use the original ${RM.variable} values, rearranged on the map following a set pattern. ${NUM(RM.R0)} replications without a pattern and ${NUM(RM.R1)} per scenario; criteria and class thresholds were fixed before the simulation.`))),
-      el("div", { class: "two" },
+      acc("acc-design", L("Proses pembangkit dan kriteria simulasi", "Pattern generators and simulation criteria"), el("div", { class: "two" },
         rtable(L("Proses pembangkit pola", "Pattern generators"), [L("Kode", "Code"), L("Proses", "Process"), L("Bentuk pola", "Pattern shape")], RG.map(r => [r.id, T(r.form), T(r.shape)]), [1, 2]),
         rtable(L("Kriteria simulasi", "Simulation criteria"), [L("Kriteria", "Criterion"), L("Definisi", "Definition"), L("Batas", "Threshold")], LANG === "id" ? [
           ["K1 Test size", "Proporsi H₀ ditolak saat tidak ada pola", "0,025–0,075 (α ± α/2)"],
@@ -1108,16 +1145,16 @@ function revSections() {
           ["K2 Mean power", "Mean power over 5 patterns × 4 levels", "Higher is better"],
           ["K3 Maximum regret", "Best power − power of this matrix, worst scenario", "≤ 0.15 robust; > 0.30 sensitive"],
           ["K4 Worst-case power", "Lowest power across patterns at level 0.50", "Higher is better"],
-          ["K5 Agreement", "Share of identical Moran and Geary decisions", "Supplementary"]], [0, 1, 2])),
-      el("div", { class: "two", style: "margin-top:16px" },
+          ["K5 Agreement", "Share of identical Moran and Geary decisions", "Supplementary"]], [0, 1, 2]))),
+      acc("acc-checks", L("Pemeriksaan mesin simulasi dan aturan pemilihan", "Simulation engine checks and selection rules"), el("div", { class: "two" },
         rtable(L("Pemeriksaan mesin simulasi", "Checks on the simulation engine"), [L("Pemeriksaan", "Check"), L("Hasil", "Result")], rows(SIM.verify).map(r => [T(r.Pemeriksaan), /^true$/i.test(String(r.Hasil)) ? L("Ya", "Yes") : RES(r.Hasil)]), [0]),
-        rtable(L("Kepekaan terhadap aturan pemilihan", "Sensitivity to the selection rule"), [L("Aturan", "Rule"), L("Tiga teratas", "Top three")], rows(SIM.rules).map(r => [TT(r["Aturan pemilihan"]), LB(r["Tiga teratas"])]), [1])),
-      el("div", { style: "margin-top:16px" },
+        rtable(L("Kepekaan terhadap aturan pemilihan", "Sensitivity to the selection rule"), [L("Aturan", "Rule"), L("Tiga teratas", "Top three")], rows(SIM.rules).map(r => [TT(r["Aturan pemilihan"]), LB(r["Tiga teratas"])]), [1]))),
+      acc("acc-calib", L("Kalibrasi kekuatan pola", "Pattern strength calibration"), el("div", {},
         rtable(L("Kalibrasi kekuatan pola", "Pattern strength calibration"), [L("Pola", "Pattern"), L("Target power terbaik", "Target best power"), L("Parameter kekuatan", "Strength parameter"), L("Power terbaik tercapai", "Best power reached"), L("Matriks terbaik", "Best matrix")],
-          rows(SIM.calibration).map(r => [T(r.Pembangkit), fmt(r["Target daya terbaik"], 2), fmt(r["Parameter kekuatan"], 3), fmt(r["Daya terbaik tercapai"], 3), LB(r["Matriks terbaik"])]))),
+          rows(SIM.calibration).map(r => [T(r.Pembangkit), fmt(r["Target daya terbaik"], 2), fmt(r["Parameter kekuatan"], 3), fmt(r["Daya terbaik tercapai"], 3), LB(r["Matriks terbaik"])])))),
       el("div", { style: "margin-top:16px" },
         el("button", { class: "btn", type: "button", onclick: () => download(L("simulasi_crime_kriteria.csv", "simulation_crime_criteria.csv"),
-          toCSV(Object.keys(SIM.crit), RC), "text/csv") }, L("Unduh kriteria 32 matriks (CSV)", "Download criteria for 32 matrices (CSV)"))))];
+          toCSV(Object.keys(SIM.crit), RC), "text/csv") }, L("Unduh kriteria 32 matriks (CSV)", "Download criteria for 32 matrices (CSV)")))), refSection()];
 }
 
 /* ---------- purpose: critique of arbitrary method choices ---------- */
@@ -1143,7 +1180,7 @@ function purposeSection() {
       el("div", { class: "panel purpose-facts" },
         el("h3", {}, L(`Bukti dari data ${v}`, `Evidence from the ${v} data`)),
         el("ul", { class: "evid" },
-          fact(`${Lc["Sig. FDR min"]}–${Lc["Sig. FDR maks"]}`, L(`wilayah dengan LISA signifikan setelah FDR 5%, tergantung matriks. Di dalamnya klaster Tinggi–tinggi ${nrange(v, ["HH"])}, Rendah–rendah ${nrange(v, ["LL"])}, dan pencilan ${nrange(v, ["HL", "LH"])} wilayah. Pada acuan Queen · W: ${ref}.`,
+          fact(`${Lc["Sig. FDR min"]}–${Lc["Sig. FDR maks"]}`, L(`wilayah dengan LISA signifikan setelah FDR 5%, tergantung matriks. Di dalamnya cluster High–High ${nrange(v, ["HH"])}, Low–Low ${nrange(v, ["LL"])}, dan outlier ${nrange(v, ["HL", "LH"])} wilayah. Pada acuan Queen · W: ${ref}.`,
             `neighbourhoods with significant local Moran statistics after 5% FDR correction, depending on the matrix. Of these, High–high clusters ${nrange(v, ["HH"])}, Low–low ${nrange(v, ["LL"])} and outliers ${nrange(v, ["HL", "LH"])}. At the Queen · W reference: ${ref}.`)),
           fact(`${fmt(i0, 3)}–${fmt(i1, 3)}`, L(`rentang Moran's I untuk data yang sama (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`, `range of Moran's I for the same data (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`)),
           fact(`${Math.round(100 * worst.reg_I)} ${L("poin", "pts")}`, L(`power yang hilang di simulasi bila memakai ${LB(worst.label)}, dibanding ${Math.round(100 * rec.reg_I)} poin untuk ${LB(RM.rec_label)}.`, `of power lost in the simulation with ${LB(worst.label)}, against ${Math.round(100 * rec.reg_I)} for ${LB(RM.rec_label)}.`)),
@@ -1310,7 +1347,7 @@ function startComparison() {
   $("#comp-ref-label").textContent = L("Acuan", "Reference");
   $("#comp-alt-label").textContent = L("Pembanding", "Comparison");
   $("#comp-open").textContent = L("Analisis matriks ini", "Analyse this matrix");
-  $("#comp-key").textContent = L("B = biner · W = standardisasi baris · FDR 5%", "B = binary · W = row-standardized · 5% FDR");
+  $("#comp-key").textContent = L("B = biner · W = row standardisation · FDR 5%", "B = binary · W = row-standardized · 5% FDR");
   regionSelect.replaceChildren(...districts.map((id, i) => el("option", { value: id }, regionLabel(i))));
   regionSelect.value = "29";
   legend($("#comp-legend"), Object.entries(COL_LISA).map(([code, colour]) => [colour, LISA_LBL[code]]), L("Kelas LISA, FDR 5% (sama untuk kedua peta)", "LISA class, 5% FDR (same for both maps)"));
@@ -1358,7 +1395,7 @@ function startComparison() {
     }, i => [regionLabel(i), rateLabel(i), LISA_LBL[classification(id, i)]]);
     const summary = L(`${significant} dari ${districts.length} signifikan`, `${significant} of ${districts.length} significant`);
     const n = code => marks.filter((_, i) => classification(id, i) === code).length;
-    const breakdown = L(`klaster ${n("HH")} Tinggi–tinggi, ${n("LL")} Rendah–rendah; pencilan ${n("HL") + n("LH")}`,
+    const breakdown = L(`cluster ${n("HH")} High–High, ${n("LL")} Low–Low; outlier ${n("HL") + n("LH")}`,
                         `clusters ${n("HH")} High–high, ${n("LL")} Low–low; outliers ${n("HL") + n("LH")}`);
     map.setAttribute("aria-label", `${L("Kelas LISA", "LISA classes")} · ${label} · ${summary} · ${breakdown}`);
     $(`#comp-${side}-name`).textContent = label;
@@ -1398,7 +1435,7 @@ const views = [
   ["results", L("Hasil matriks", "Matrix results"), ["h-hasil", "h-ans", "h-tujuan"]],
   ["sensitivity", L("Sensitivitas", "Sensitivity"), ["h-sens", "h-ring"]],
   ["simulation", L("Simulasi", "Simulation"), ["h-cls", "h-pow"]],
-  ["methods", L("Metode", "Methods"), ["h-dl", "h-des"]],
+  ["methods", L("Metode", "Methods"), ["h-dl", "h-des", "h-ref"]],
   ["tables", L("Tabel & unduhan", "Tables & downloads"), ["h-tabel"]]
 ];
 function openTab(key, updateUrl = true) {

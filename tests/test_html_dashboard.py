@@ -60,9 +60,9 @@ with sync_playwright() as p:
     assert page.locator("#comp-ref-count").inner_text() == "4 dari 49 signifikan"
     for spec in ("idw1_W", "knn2_W", "band165_W"):
         if spec == "knn2_W":
-            page.get_by_role("button", name="K tetangga terdekat", exact=True).click()
+            page.get_by_role("button", name="K-nearest neighbours", exact=True).click()
         elif spec == "band165_W":
-            page.get_by_role("button", name="Ambang jarak", exact=True).click()
+            page.get_by_role("button", name="Distance band", exact=True).click()
             page.select_option("#selParam", "d ≤ 1.65")
         for panel, matrix in (("ref", "queen_W"), ("alt", spec)):
             marks = page.locator(f"#comp-{panel}-map path.reg")
@@ -71,7 +71,7 @@ with sync_playwright() as p:
             assert marks.evaluate_all("(marks) => Object.fromEntries(marks.map(mark => [mark.dataset.polyid, mark.dataset.lisa]))") == {
                 district: category for (matrix_id, district), category in classes.items() if matrix_id == matrix
             }
-    page.get_by_role("button", name="K tetangga terdekat", exact=True).click()
+    page.get_by_role("button", name="K-nearest neighbours", exact=True).click()
     assert page.locator("#comp-alt-count").inner_text() == "0 dari 49 signifikan"
     assert "Tidak ada wilayah signifikan" in page.inner_text("#comp-status")
     assert page.locator("#comp-alt-map .reg").first.evaluate("(mark) => getComputedStyle(mark).transitionDuration") == "0.46s"
@@ -94,22 +94,22 @@ with sync_playwright() as p:
     assert page.inner_text(".hero .pick").strip() == best["Spesifikasi"]
     page.click("#btnRec"); check_cards(page, best["W"]); n += 1
     # family + parameter + weighting scheme
-    page.get_by_role("button", name="K tetangga terdekat", exact=True).click()
+    page.get_by_role("button", name="K-nearest neighbours", exact=True).click()
     page.select_option("#selParam", "k = 6"); check_cards(page, "knn6_W"); n += 1
     page.locator("#segStyle button").first.click(); check_cards(page, "knn6_B"); n += 1
-    page.get_by_role("button", name="Ambang jarak", exact=True).click()
+    page.get_by_role("button", name="Distance band", exact=True).click()
     page.select_option("#selParam", "d ≤ 1.65"); check_cards(page, "band165_B"); n += 1
-    page.get_by_role("button", name="Invers jarak", exact=True).click(); check_cards(page, "idw1_B"); n += 1
+    page.get_by_role("button", name="Inverse distance", exact=True).click(); check_cards(page, "idw1_B"); n += 1
     page.click("#tab-sensitivity")
     page.click("#btnRef")
     page.select_option("#selParam", "Rook")
     check_cards(page, "rook_W"); n += 1
     assert page.locator("#dotplot .sel .spec-label").inner_text() == labs["rook_W"]
     page.click("#tab-simulation")
-    page.get_by_role("button", name="K tetangga terdekat", exact=True).click()
+    page.get_by_role("button", name="K-nearest neighbours", exact=True).click()
     page.locator("#segStyle button").first.click()
     check_cards(page, "knn2_B"); n += 1
-    page.get_by_role("button", name="Ambang jarak", exact=True).click()
+    page.get_by_role("button", name="Distance band", exact=True).click()
     page.select_option("#selParam", "d ≤ 0.90")
     page.locator("#segStyle button").last.click()
     check_cards(page, "band090_W"); n += 1

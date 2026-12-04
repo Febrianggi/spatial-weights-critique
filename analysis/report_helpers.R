@@ -22,7 +22,7 @@ and_list <- function(x, lang = "en") {
 
 # ---------- weights-matrix labels ----------
 FAM <- list(en = c("Contiguity" = "Contiguity", "KNN" = "K nearest neighbours", "Distance band" = "Distance band", "Inverse distance" = "Inverse distance"),
-            id = c("Contiguity" = "Kontiguitas", "KNN" = "K tetangga terdekat", "Distance band" = "Pita jarak", "Inverse distance" = "Invers jarak"))
+            id = c("Contiguity" = "Contiguity", "KNN" = "K-nearest neighbours", "Distance band" = "Distance band", "Inverse distance" = "Inverse distance"))
 spec_lab <- function(id, lang = "en") {
   if (!length(id)) return(character(0))
   s <- specs[match(id, specs$id), ]
@@ -50,9 +50,80 @@ html_table <- function(df, raw = character(), left = 1, wide = character(), hl =
   paste0('<div class="tbl-wrap"><table><thead><tr>', th, '</tr></thead><tbody>', paste0(rows, collapse = ""), '</tbody></table></div>')
 }
 # fun(lang) returns list(df = , cap = , foot = ) ; everything else goes to html_table
+# Indonesian text keeps English technical terms, as in the manuscript (applied to table text from data)
+ID_TERMS <- list(
+  c("penyesalan maksimum gabungan", "joint maximum regret"),
+  c("Penyesalan maksimum gabungan", "Joint maximum regret"),
+  c("penyesalan maksimum", "maximum regret"),
+  c("Penyesalan maksimum", "Maximum regret"),
+  c("penyesalan maks", "max regret"),
+  c("Penyesalan maks", "Max regret"),
+  c("penyesalan", "regret"),
+  c("Penyesalan", "Regret"),
+  c("daya rata-rata", "mean power"),
+  c("Daya rata-rata", "Mean power"),
+  c("daya terburuk", "worst-case power"),
+  c("Daya terburuk", "Worst-case power"),
+  c("ukuran uji", "test size"),
+  c("Ukuran uji", "Test size"),
+  c("ukuran efek", "effect size"),
+  c("Ukuran efek", "Effect size"),
+  c("autokorelasi spasial", "spatial autocorrelation"),
+  c("Autokorelasi spasial", "Spatial autocorrelation"),
+  c("matriks bobot spasial", "spatial weights matrix"),
+  c("Matriks bobot spasial", "Spatial weights matrix"),
+  c("lag spasial", "spatial lag"),
+  c("Lag spasial", "Spatial lag"),
+  c("pita jarak", "distance band"),
+  c("Pita jarak", "Distance band"),
+  c("invers jarak", "inverse distance"),
+  c("Invers jarak", "Inverse distance"),
+  c("jarak inversi", "inverse distance"),
+  c("Jarak inversi", "Inverse distance"),
+  c("k tetangga terdekat", "k-nearest neighbours"),
+  c("K tetangga terdekat", "K-nearest neighbours"),
+  c("tetangga terdekat", "nearest neighbours"),
+  c("Tetangga terdekat", "Nearest neighbours"),
+  c("kontiguitas", "contiguity"),
+  c("Kontiguitas", "Contiguity"),
+  c("distandardisasi baris", "row-standardised"),
+  c("standardisasi baris", "row standardisation"),
+  c("Standardisasi baris", "Row standardisation"),
+  c("Tinggi-Tinggi", "High-High"),
+  c("Rendah-Rendah", "Low-Low"),
+  c("Tinggi-Rendah", "High-Low"),
+  c("Rendah-Tinggi", "Low-High"),
+  c("pencilan spasial", "spatial outlier"),
+  c("pencilan", "outlier"),
+  c("Pencilan", "Outlier"),
+  c("klaster", "cluster"),
+  c("Klaster", "Cluster"),
+  c("uji permutasi", "permutation test"),
+  c("Uji permutasi", "Permutation test"),
+  c("permutasi bersyarat", "conditional permutation"),
+  c("Permutasi bersyarat", "Conditional permutation"),
+  c("Tinggi–tinggi", "High–High"),
+  c("Rendah–rendah", "Low–Low"),
+  c("Tinggi–rendah", "High–Low"),
+  c("Rendah–tinggi", "Low–High"),
+  c("Tinggi–Tinggi", "High–High"),
+  c("Rendah–Rendah", "Low–Low"),
+  c("Tinggi–Rendah", "High–Low"),
+  c("Rendah–Tinggi", "Low–High"),
+  c("Tinggi-tinggi", "High-High"),
+  c("Rendah-rendah", "Low-Low"),
+  c("Tinggi-rendah", "High-Low"),
+  c("Rendah-tinggi", "Low-High"),
+  c("\\bDaya\\b", "Power"),
+  c("\\bdaya\\b", "power"))
+id_terms <- function(s) {
+  for (p in ID_TERMS) s <- if (startsWith(p[1], "\\b")) gsub(p[1], p[2], s, perl = TRUE) else gsub(p[1], p[2], s, fixed = TRUE)
+  s
+}
 bi_table <- function(fun, ..., cls = "") {
   out <- vapply(c("en", "id"), function(l) {
     r <- fun(l)
+    if (l == "id") { r$df[] <- lapply(r$df, function(v) if (is.character(v)) id_terms(v) else v); if (!is.null(r$cap)) r$cap <- id_terms(r$cap); if (!is.null(r$foot)) r$foot <- id_terms(r$foot) }
     paste0('<div class="tbl ', l, if (nzchar(cls)) paste0(" ", cls), '">', if (!is.null(r$cap)) paste0('<p class="cap">', r$cap, '</p>'),
            html_table(r$df, ...), if (!is.null(r$foot)) paste0('<p class="foot">', r$foot, '</p>'), '</div>')
   }, "")
@@ -60,7 +131,7 @@ bi_table <- function(fun, ..., cls = "") {
 }
 badge <- function(cls, lang = "en") {
   k <- c(Robust = "robust", Menengah = "mid", Sensitif = "sens")[cls]
-  t <- if (lang == "id") cls else c(Robust = "Robust", Menengah = "Intermediate", Sensitif = "Sensitive")[cls]
+  t <- c(Robust = "Robust", Menengah = "Intermediate", Sensitif = "Sensitive")[cls]  # class names stay in English
   sprintf('<span class="badge %s">%s</span>', k, t)
 }
 pass <- function(ok, lang = "en") sprintf('<span class="badge %s">%s</span>', if (ok) "pass" else "fail",

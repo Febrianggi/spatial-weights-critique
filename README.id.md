@@ -6,7 +6,7 @@
 
 ## Mengapa proyek ini dibuat
 
-Moran's I, Geary's C, dan LISA mudah disalahgunakan. Matriks bobot spasial sering dipilih setelah hasilnya terlihat, lalu versi yang paling signifikan atau paling rapi yang dilaporkan. Padahal kedua statistik ini adalah fungsi dari dua objek, yaitu data *dan* matriks bobot *W*. Bila *W* diganti, "realitas spasial" yang dilaporkan bisa ikut berubah, meskipun datanya sama persis.
+Moran's I, Geary's C, dan LISA mudah disalahgunakan. Spatial weights matrix sering dipilih setelah hasilnya terlihat, lalu versi yang paling signifikan atau paling rapi yang dilaporkan. Padahal kedua statistik ini adalah fungsi dari dua objek, yaitu data *dan* matriks bobot *W*. Bila *W* diganti, "realitas spasial" yang dilaporkan bisa ikut berubah, meskipun datanya sama persis.
 
 Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definisi tetangga. Tujuannya sederhana: pemilihan metode dan matriks harus didasarkan pada alasan substantif dan disertai uji sensitivitas, bukan pada keluaran yang terlihat paling bagus.
 
@@ -14,13 +14,13 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 
 | Temuan | Bukti |
 |---|---|
-| Peta klaster lokal bisa dipilih sesuka hati | Jumlah wilayah dengan LISA signifikan setelah FDR 5% berkisar **0 sampai 30** di antara 32 matriks (klaster Tinggi-Tinggi dan Rendah-Rendah ditambah pencilan Tinggi-Rendah dan Rendah-Tinggi; Tinggi-Tinggi saja **0 sampai 22**); acuan Queen · W memberi **4**, semuanya Tinggi-Tinggi |
+| Peta cluster lokal bisa dipilih sesuka hati | Jumlah wilayah dengan LISA signifikan setelah FDR 5% berkisar **0 sampai 30** di antara 32 matriks (cluster High-High dan Low-Low ditambah outlier High-Low dan Low-High; High-High saja **0 sampai 22**); acuan Queen · W memberi **4**, semuanya High-High |
 | Besar efek sangat bergantung pada *W* | Moran's I berkisar **0,153 sampai 0,607** untuk data yang sama (Geary's C: 0,325 sampai 0,846) |
 | Arahnya stabil | CRIME mengelompok secara signifikan pada ke-32 matriks; tidak ada matriks yang membalik tandanya |
-| Klaster yang stabil berada di kawasan inti kota | Keempat wilayah Tinggi-Tinggi pada Queen · W (POLYID 16, 24, 25, 29) berada di kawasan inti (CP = 1), 0,42 sampai 1,10 satuan peta dari pusat bisnis, sedangkan mediannya 2,67; wilayah 16, 24, dan 29 tetap Tinggi-Tinggi pada **26 dari 32** matriks |
-| Sebagian matriks jauh lebih robust | Dalam simulasi dengan 5 pola spasial yang diketahui, **1/d · W** paling banyak kehilangan 12 poin persen power dibanding matriks terbaik untuk setiap pola; **k = 2** dan pita jarak lebar kehilangan sampai 39 |
+| Cluster yang stabil berada di kawasan inti kota | Keempat wilayah High-High pada Queen · W (POLYID 16, 24, 25, 29) berada di kawasan inti (CP = 1), 0,42 sampai 1,10 satuan peta dari pusat bisnis, sedangkan mediannya 2,67; wilayah 16, 24, dan 29 tetap High-High pada **26 dari 32** matriks |
+| Sebagian matriks jauh lebih robust | Dalam simulasi dengan 5 pola spasial yang diketahui, **1/d · W** paling banyak kehilangan 12 poin persen power dibanding matriks terbaik untuk setiap pola; **k = 2** dan distance band lebar kehilangan sampai 39 |
 
-**Rekomendasi.** Bila tidak ada informasi awal tentang proses spasialnya, gunakan **1/d · W** (invers jarak yang distandardisasi baris) untuk Moran's I, dan laporkan matriks lain yang masuk akal sebagai uji sensitivitas. Queen · W tetap wajar bila interaksi diperkirakan terjadi lewat batas wilayah. Untuk Geary's C, k = 6 memberi maximum regret terkecil (0,097). Wilayah yang Tinggi-Tinggi pada sebagian besar matriks layak diprioritaskan, sedangkan wilayah yang hanya muncul pada pita jarak lebar cukup dipantau. Hasil ini menggambarkan di mana tingkat kejahatan mengelompok, bukan penyebabnya.
+**Rekomendasi.** Bila tidak ada informasi awal tentang proses spasialnya, gunakan **1/d · W** (inverse distance yang row-standardised) untuk Moran's I, dan laporkan matriks lain yang masuk akal sebagai uji sensitivitas. Queen · W tetap wajar bila interaksi diperkirakan terjadi lewat batas wilayah. Untuk Geary's C, k = 6 memberi maximum regret terkecil (0,097). Wilayah yang High-High pada sebagian besar matriks layak diprioritaskan, sedangkan wilayah yang hanya muncul pada distance band lebar cukup dipantau. Hasil ini menggambarkan di mana tingkat kejahatan mengelompok, bukan penyebabnya.
 
 ## Laporan
 
@@ -32,7 +32,7 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 4. Moran's I dan Geary's C global pada ke-32 matriks, dan apa yang bisa dipilih lewat *specification searching*
 5. Moran versus Geary
 6. Pengaruh satu lingkungan (jackknife, transformasi peringkat)
-7. Klaster lokal (LISA, Gi*, Local Geary) pada beberapa matriks
+7. Cluster lokal (LISA, Gi*, Local Geary) pada beberapa matriks
 8. Simulasi robustness dan jawaban atas revisi: matriks robust, sensitive, dan yang direkomendasikan
 9. Yang sebaiknya dilakukan
 10. Keterbatasan
@@ -44,11 +44,11 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 
 | Tab | Isi utama | Cara memakai |
 |---|---|---|
-| **Perbandingan LISA** | Peta klaster CRIME Columbus berdampingan antara acuan **Queen · W** dan matriks pilihan | Ganti matriks di bilah kontrol untuk melihat perubahan kelas klaster tiap wilayah secara langsung (arahkan kursor atau klik wilayah untuk membandingkan nilai LISA-nya). |
+| **Perbandingan LISA** | Peta cluster CRIME Columbus berdampingan antara acuan **Queen · W** dan matriks pilihan | Ganti matriks di bilah kontrol untuk melihat perubahan kelas cluster tiap wilayah secara langsung (arahkan kursor atau klik wilayah untuk membandingkan nilai LISA-nya). |
 | **Peta lokal** | Indikator spasial lokal untuk matriks terpilih: LISA, Local Geary, dan Getis-Ord Gi* | Bandingkan wilayah mana yang tetap signifikan sebagai hotspot setelah koreksi FDR Benjamini-Hochberg 5% di tiap metode lokal. |
-| **Hasil matriks** | Moran's I global, Geary's C, p-value 9.999 permutasi, skor-z, dan ukuran efek untuk matriks aktif | Lihat seberapa jauh besar autokorelasi spasial bergeser walau arah pengelompokannya tetap positif. |
+| **Hasil matriks** | Moran's I global, Geary's C, p-value 9.999 permutasi, skor-z, dan effect size untuk matriks aktif | Lihat seberapa jauh besar spatial autocorrelation bergeser walau arah pengelompokannya tetap positif. |
 | **Sensitivitas** | Kurva sensitivitas pada seluruh 32 matriks bobot | Amati rentang pergeseran Moran's I (`0,153` sampai `0,607`) dan Geary's C (`0,325` sampai `0,846`) saat definisi tetangga diubah. |
-| **Simulasi** | Simulasi robustness pada 5 pola spasial yang diketahui (1,6 juta uji) | Bandingkan matriks yang robust vs sensitive (seperti **1/d · W** dibanding **k = 2** dan pita jarak lebar) serta power per pola. |
+| **Simulasi** | Simulasi robustness pada 5 pola spasial yang diketahui (1,6 juta uji) | Bandingkan matriks yang robust vs sensitive (seperti **1/d · W** dibanding **k = 2** dan distance band lebar) serta power per pola. |
 | **Metode** | Uji komputasi diagonal vs letak serta ringkasan rancangan | Lihat bukti mengapa diagonal matriks wajib nol dan mengapa struktur tetangga (bukan urutan label) yang menentukan statistik. |
 | **Tabel & unduhan** | Tabel perbandingan 32 matriks yang bisa diurutkan dengan matriks aktif disematkan di baris teratas | Urutkan kolom mana saja untuk membandingkan matriks, atau klik **Unduh tabel perbandingan (CSV)** untuk menyimpan tabel lengkapnya. |
 
@@ -65,7 +65,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `dashboard_html/index.html` | Dashboard dua bahasa dengan semua hasil tersemat |
 | `dashboard_html/template.html` | Template dashboard; Rmd mengisinya menjadi `index.html` |
 | `data/geoda_sal/` | Data Columbus (distribusi GeoDa/SAL): shapefile, `columbus.gal`, metadata |
-| `analysis/lisa_context.R` | Konteks lokasi klaster Tinggi-Tinggi (inti/pinggiran, jarak ke pusat bisnis, jumlah matriks per wilayah); menulis `output/csv/27_konteks_wilayah_hh.csv` |
+| `analysis/lisa_context.R` | Konteks lokasi cluster High-High (inti/pinggiran, jarak ke pusat bisnis, jumlah matriks per wilayah); menulis `output/csv/27_konteks_wilayah_hh.csv` |
 | `output/csv/` | 42 tabel hasil khusus CRIME (validasi data, uji global, sensitivitas, LISA, jackknife, …) |
 | `output/simulasi/` | Hasil simulasi: kriteria per matriks, power, kalibrasi, uji komputasi, grafik |
 | `output/png/`, `output/json/`, `output/rds/` | Grafik, JSON untuk dashboard, objek R (hasil dan 32 objek `listw`) |
@@ -73,15 +73,18 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `assets/fonts/` | Inter dan Source Serif 4 (SIL Open Font License, disertakan) |
 | `assets/cover/` | Ilustrasi sampul (rumah dan sedan) untuk halaman depan dan laporan |
 | `tests/` | Validasi keluaran, cek reprodusibilitas, uji dashboard di browser |
-| `docs/CHANGELOG.id.md` | Catatan perubahan |
+| [`docs/CHANGELOG.id.md`](docs/CHANGELOG.id.md) ([English](docs/CHANGELOG.en.md)) | Catatan perubahan (Bahasa Indonesia, English) |
+| [`docs/DEPLOYMENT.id.md`](docs/DEPLOYMENT.id.md) ([English](docs/DEPLOYMENT.en.md)) | Publikasi, paket R, dan pengujian |
+| [`docs/AI_USE.id.md`](docs/AI_USE.id.md) ([English](docs/AI_USE.en.md)) | Pernyataan penggunaan AI dan log verifikasi |
+| [`slides/Columbus_Spatial_Weights.id.pptx`](slides/Columbus_Spatial_Weights.id.pptx) ([English](slides/Columbus_Spatial_Weights.en.pptx)) | Slide presentasi (Bahasa Indonesia, English), dengan tautan ke berkas di repositori ini |
 
 ## Ringkasan metode
 
 - **Data:** 49 lingkungan Columbus, 1980 (Anselin, 1988). Seluruh alur analisis (tabel, grafik, dashboard, laporan, dan simulasi) hanya membahas **CRIME** (pencurian rumah dan kendaraan per 1.000 rumah tangga), sementara berkas data asli GeoDa/SAL di `data/geoda_sal/` dipertahankan utuh.
-- **32 matriks bobot:** kontiguitas Queen dan Rook; k tetangga terdekat (k = 2, 3, 4, 5, 6, 8); enam pita jarak; invers jarak 1/d dan 1/d². Masing-masing dalam bentuk biner atau mentah dan bentuk standardisasi baris.
-- **Uji global:** Moran's I dan Geary's C dengan 9.999 permutasi, p-value dua sisi dengan selang kepercayaan Monte Carlo, skor-z berorientasi, dan ukuran efek.
-- **Uji lokal:** LISA dengan permutasi bersyarat tanpa pengembalian (Anselin, 1995) dan koreksi FDR Benjamini–Hochberg; Local Geary dan Getis–Ord Gi* sebagai pendukung.
-- **Simulasi robustness:** nilai CRIME yang asli disusun ulang di peta mengikuti lima proses yang diketahui (SAR dengan Queen, k = 4, dan pita jarak; proses geostatistik; tren radial). Kekuatan pola dikalibrasi agar matriks terbaik mencapai power yang sama untuk setiap proses. 25.000 kumpulan data × 32 matriks × 2 indeks = 1,6 juta uji. Kriteria (test size, mean power, maximum regret, worst-case power, decision agreement Moran–Geary) dan batas kelas ditetapkan sebelum simulasi dijalankan.
+- **32 matriks bobot:** contiguity Queen dan Rook; k-nearest neighbours (k = 2, 3, 4, 5, 6, 8); enam distance band; inverse distance 1/d dan 1/d². Masing-masing dalam bentuk biner atau mentah dan bentuk row standardisation.
+- **Uji global:** Moran's I dan Geary's C dengan 9.999 permutasi, p-value dua sisi dengan selang kepercayaan Monte Carlo, skor-z berorientasi, dan effect size.
+- **Uji lokal:** LISA dengan conditional permutation tanpa pengembalian (Anselin, 1995) dan koreksi FDR Benjamini–Hochberg; Local Geary dan Getis–Ord Gi* sebagai pendukung.
+- **Simulasi robustness:** nilai CRIME yang asli disusun ulang di peta mengikuti lima proses yang diketahui (SAR dengan Queen, k = 4, dan distance band; proses geostatistik; tren radial). Kekuatan pola dikalibrasi agar matriks terbaik mencapai power yang sama untuk setiap proses. 25.000 kumpulan data × 32 matriks × 2 indeks = 1,6 juta uji. Kriteria (test size, mean power, maximum regret, worst-case power, decision agreement Moran–Geary) dan batas kelas ditetapkan sebelum simulasi dijalankan.
 - **Diagonal vs letak:** uji komputasi menunjukkan hasil bergantung pada wilayah *mana* yang bertetangga, bukan pada label wilayah; diagonal wajib nol (diagonal yang tidak nol menggelembungkan Moran's I).
 
 ## Cara menjalankan di lokal dan reproduksi
@@ -127,13 +130,13 @@ Atur `CHROME_PATH` untuk memakai Chrome tertentu pada uji browser.
 
 ## Sumber data
 
-Berkas Columbus berasal dari distribusi GeoDa/SAL (metadata identik dengan <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Tabel 12.1). Analisis membuktikan berkas ini sama dengan `spData::columbus.shp` dan tabel ketik-ulang Anselin (`spData::columbus`): ke-20 atribut dan ke-1.196 verteks identik, dan kontiguitas Queen dari geometri sama dengan `columbus.gal` milik GeoDa (236 link). Koordinat tidak memiliki CRS, sehingga jarak memakai satuan peta; Moran's I dan Geary's C terbukti secara numerik invarian terhadap skala jarak.
+Berkas Columbus berasal dari distribusi GeoDa/SAL (rincian berkas: [data/geoda_sal/README.id.md](data/geoda_sal/README.id.md); metadata identik dengan <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Tabel 12.1). Analisis membuktikan berkas ini sama dengan `spData::columbus.shp` dan tabel ketik-ulang Anselin (`spData::columbus`): ke-20 atribut dan ke-1.196 verteks identik, dan contiguity Queen dari geometri sama dengan `columbus.gal` milik GeoDa (236 link). Koordinat tidak memiliki CRS, sehingga jarak memakai satuan peta; Moran's I dan Geary's C terbukti secara numerik invarian terhadap skala jarak.
 
 Lisensi dan ketentuan: GeoDa Center menyediakan data ini "as is" tanpa jaminan dan tanpa lisensi formal; salinan `spData` yang dipakai untuk pencocokan (versi 2.3.0) dirilis dengan CC0. Sitasi data: Anselin (1988), Tabel 12.1, dan GeoDa Center (2003), *Columbus crime 1980* [Data set], <https://geodacenter.github.io/data-and-lab/columbus/>.
 
 ## Penggunaan AI
 
-Alat bantu AI yang dipakai dalam proyek ini, perannya, dan cara memverifikasi keluarannya tercantum di [docs/AI_USE.md](docs/AI_USE.md).
+Alat bantu AI yang dipakai dalam proyek ini, perannya, dan cara memverifikasi keluarannya tercantum di [docs/AI_USE.id.md](docs/AI_USE.id.md) ([English](docs/AI_USE.en.md)).
 
 ## Referensi
 

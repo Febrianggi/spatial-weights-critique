@@ -1,5 +1,7 @@
 # Publishing, dependencies and tests
 
+[Bahasa Indonesia](DEPLOYMENT.id.md)
+
 ## Website (GitHub Pages)
 
 The website is the landing page `index.html`, the knitted report `reports/Columbus_Spatial_Analysis.html`

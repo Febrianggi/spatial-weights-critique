@@ -1,6 +1,8 @@
 columbus
 ========
 
+[Bahasa Indonesia](README.id.md)
+
 Columbus neighborhood crime data 1980
 -------------------------------------
 
@@ -16,7 +18,7 @@ There is no `.prj` file: the coordinates are projected but in arbitrary map unit
 reference system defined.
 
 The analysis reads only `columbus.shp` (with its `.shx` and `.dbf`) and `columbus.gal`
-(`analysis/core.Rmd`). The upstream GeoDa/SAL example set also distributes a `columbus.json`
+(`analysis/core.Rmd`); `analysis/lisa_context.R` reads `columbus.dbf` for the core/periphery and CBD-distance fields. The upstream GeoDa/SAL example set also distributes a `columbus.json`
 (the same shapes and attributes in JSON). It is not included here, because the analysis does not use it.
 
 Origin: the GeoDa/SAL Columbus example files, taken as data only from the `libpysal` package on PyPI.

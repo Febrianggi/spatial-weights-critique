@@ -1,23 +1,25 @@
 # Ringkasan perubahan versi 2 dan hasil pengujian
 
+[English](CHANGELOG.en.md)
+
 ## 1. Audit metodologi
 
 | Temuan | Tindakan | Dampak |
 |---|---|---|
-| `localmoran_perm`, `localC_perm`, dan `localG_perm` (spdep 1.3) secara default mengambil sampel tetangga **dengan pengembalian** (`no_repeat_in_row = FALSE`), bukan permutasi bersyarat Anselin (1995) | Semua uji lokal kini memakai `no_repeat_in_row = TRUE`, dan permutasi bersyarat ditulis ulang tanpa spdep sebagai verifikasi | Pada Queen·W: CRIME ber-FDR 0 → 4. Total CRIME pada 32 W: 174 → 416 |
-| Temuan v1 "CRIME signifikan global tanpa klaster LISA setelah FDR" | Dikoreksi di Bagian 9.5 | Temuan itu artefak dari default spdep. Pembahasan kini menjelaskan hubungan global–lokal yang sebenarnya, termasuk lompatan keputusan BH (KNN k=4: 0, k=5: 18 wilayah) |
+| `localmoran_perm`, `localC_perm`, dan `localG_perm` (spdep 1.3) secara default mengambil sampel tetangga **dengan pengembalian** (`no_repeat_in_row = FALSE`), bukan conditional permutation Anselin (1995) | Semua uji lokal kini memakai `no_repeat_in_row = TRUE`, dan conditional permutation ditulis ulang tanpa spdep sebagai verifikasi | Pada Queen·W: CRIME ber-FDR 0 → 4. Total CRIME pada 32 W: 174 → 416 |
+| Temuan v1 "CRIME signifikan global tanpa cluster LISA setelah FDR" | Dikoreksi di Bagian 9.5 | Temuan itu artefak dari default spdep. Pembahasan kini menjelaskan hubungan global–lokal yang sebenarnya, termasuk lompatan keputusan BH (KNN k=4: 0, k=5: 18 wilayah) |
 | I dan C belum diverifikasi secara independen | Dihitung ulang dengan aljabar matriks pada 32 matriks bobot | Selisih maksimum 1.11e-16 (I) dan 4.44e-16 (C) |
-| Uji permutasi global belum diverifikasi | Ditulis ulang tanpa spdep (Queen·W, CRIME) | Selisih p berada dalam batas error Monte Carlo |
+| Permutation test global belum diverifikasi | Ditulis ulang tanpa spdep (Queen·W, CRIME) | Selisih p berada dalam batas error Monte Carlo |
 | Ketidakpastian Monte Carlo pada p-value tidak dilaporkan | Ditambahkan SE dan IK 95% untuk setiap p, plus penanda kasus di batas α | Ketidakpastian Monte Carlo dan status batas α kini tercatat untuk setiap spesifikasi |
 | Selisih z tidak punya batas noise | Batas noise empiris dari pasangan KNN B/W (I dan C identik, z berbeda hanya karena permutasi) | Selisih z di bawah batas noise tidak ditafsirkan sebagai efek nyata |
-| Risiko *specification searching* tidak dibahas | Tabel rentang p antar-W (Bagian 5.3) | Rentang p-value, ukuran efek, dan peta lokal antar-32 W kini dilaporkan eksplisit |
+| Risiko *specification searching* tidak dibahas | Tabel rentang p antar-W (Bagian 5.3) | Rentang p-value, effect size, dan peta lokal antar-32 W kini dilaporkan eksplisit |
 | Rasio audit permutasi memakai SE tunggal | Diganti √2·SE (dua estimasi Monte Carlo) | Rasio maksimum berada dalam batas konsistensi Monte Carlo |
 
 ## 2. Analisis sensitivitas
 
 * **Dihapus:** uji binomial atas perbandingan kriteria yang tidak independen dan semua ukuran relatif terhadap |z| (meledak saat z ≈ 0).
 * **Dipisah menjadi tiga jenis:**
-  * **numerik:** ukuran efek ES = I − E(I) dan 1 − C, deterministik;
+  * **numerik:** effect size ES = I − E(I) dan 1 − C, deterministik;
   * **inferensial:** z, kesimpulan, perubahan terhadap acuan, kasus di batas α;
   * **lokal:** jumlah wilayah ber-FDR, % kelas sama, kappa, Jaccard.
 * **Semua ukuran absolut.** Kemiringan terhadap k dan d dalam satuan aslinya.
@@ -29,7 +31,7 @@
 
 * **Sumber utama** kini berkas GeoDa/SAL (`data/geoda_sal/`, dari `libpysal` di PyPI, diambil sebagai data saja). Kesetaraannya dengan spData terbukti: selisih 20 atribut = 0, dan 1.196 verteks identik. Tabel ketik-ulang Anselin juga identik.
 * **Queen dari geometri identik dengan `columbus.gal` GeoDa.** Matriks asli Anselin (`col.gal.nb`) berbeda pada 3 pasangan (POLYID 5–16, 25–30, 31–39). Dampaknya pada I dan C dilaporkan.
-* **Tabel justifikasi dan risiko** untuk tiap keluarga bobot (Queen/Rook/KNN/pita jarak/IDW, B vs W).
+* **Tabel justifikasi dan risiko** untuk tiap keluarga bobot (Queen/Rook/KNN/distance band/IDW, B vs W).
 * **Satuan jarak:** invariansi terhadap skala terbukti numerik (~1e-15). Pilihan titik pusat (centroid geometri vs titik X/Y Anselin) terbukti tidak netral untuk KNN (88–94% tetangga sama).
 
 ## 4. Pembahasan
@@ -39,7 +41,7 @@ Ditulis ulang dengan koreksi terbuka atas temuan CRIME dari v1, perbandingan sen
 ## 5. Dashboard
 
 * **Fitur v1 dipertahankan:** filter, peta, kurva, heatmap, tabel, dan ekspor.
-* **Kartu hasil** kini menampilkan ukuran efek, IK 95% Monte Carlo p, dan penanda batas α.
+* **Kartu hasil** kini menampilkan effect size, IK 95% Monte Carlo p, dan penanda batas α.
 * **Ringkasan sensitivitas** diganti empat tabel: numerik, inferensial, outlier/standardisasi, dan perbandingan per dimensi.
 * **Perbaikan Shiny:** pembuatan tabel ringkasan (bug yang ditemukan uji).
 
@@ -52,7 +54,7 @@ Ditulis ulang dengan koreksi terbuka atas temuan CRIME dari v1, perbandingan sen
 | `tests/validate_outputs.R` | Validasi keluaran lolos tanpa galat |
 | Dashboard HTML (Playwright + Chrome) | OK: pemeriksaan kartu cocok dengan CSV, konsol bersih, mobile tanpa overflow, target sentuh >= 44px |
 | Audit LISA: mean(Iᵢ) = I global | 1.11e-16 |
-| Audit LISA: permutasi bersyarat sendiri vs spdep | Klasifikasi signifikan p mentah sama di seluruh wilayah CRIME |
+| Audit LISA: conditional permutation sendiri vs spdep | Klasifikasi signifikan p mentah sama di seluruh wilayah CRIME |
 
 Log lengkap ada di `tests/logs/`.
 
@@ -70,7 +72,7 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
 **Desain simulasi.**
 
 * Nilai CRIME asli disusun ulang menurut 5 pola yang diketahui: SAR Queen, SAR k = 4, SAR pita 1,10, geostatistik eksponensial, dan tren radial.
-* Kekuatan pola dikalibrasi agar daya matriks terbaik mencapai 0,30, 0,50, 0,70, dan 0,90.
+* Kekuatan pola dikalibrasi agar power matriks terbaik mencapai 0,30, 0,50, 0,70, dan 0,90.
 * Jumlah ulangan: 5.000 untuk skenario nol dan 1.000 per skenario. Total 1,6 juta uji.
 * Kriteria K1–K5 dan batas klasifikasi (0,15 dan 0,30) ditetapkan sebelum simulasi.
 * Versi awal memakai SAR 1/d · W dan ρ yang sama untuk semua pembangkit. Pembangkit itu hampir tak terdeteksi, sehingga diganti. Batas klasifikasi tidak diubah.
@@ -80,15 +82,15 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
 * Sebaran data simulasi sama persis dengan CRIME.
 * Rata-rata I naik monoton terhadap kekuatan pola.
 * Hasil identik bila dijalankan ulang dengan seed yang sama.
-* Keputusan uji analitik sama dengan uji permutasi 999 kali pada 98% kasus (median).
-* Ukuran uji ke-32 matriks berada di 0,044–0,056.
+* Keputusan uji analitik sama dengan permutation test 999 kali pada 98% kasus (median).
+* Test size ke-32 matriks berada di 0,044–0,056.
 
 **Hasil (Moran's I).**
 
 * Robust: 1/d · W dan 1/d · mentah.
 * Sensitif: k = 2 (B/W), d ≤ 1,35 · B, d ≤ 1,65 (B/W), dan 1/d² · mentah.
-* 24 matriks lainnya menengah, termasuk Queen · W (penyesalan maksimum 0,228).
-* Rekomendasi bila tidak ada informasi: **1/d · W** (penyesalan maksimum 0,122).
+* 24 matriks lainnya menengah, termasuk Queen · W (maximum regret 0,228).
+* Rekomendasi bila tidak ada informasi: **1/d · W** (maximum regret 0,122).
 * Untuk Geary's C: k = 6. Untuk kedua indeks sekaligus, tiga teratas hampir setara: 1/d · W, d ≤ 0,90 · W, dan k = 6 · B.
 
 **Pengujian ulang.** `tests/validate_outputs.R`: 100 lolos, 0 gagal. Hasil simulasi dari render utama identik dengan render bab secara terpisah.
@@ -97,15 +99,15 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
 
 * **Kedua dashboard kini punya dua tampilan:** *Analisis utama* (semua fitur sebelumnya, tidak ada yang dihapus) dan *Revisi: simulasi CRIME*.
 * **Isi tampilan revisi:**
-  * rekomendasi matriks bila tidak ada informasi (1/d · W) beserta ukuran uji, daya, dan penyesalannya;
+  * rekomendasi matriks bila tidak ada informasi (1/d · W) beserta test size, power, dan regretnya;
   * pilihan terbaik untuk Geary dan untuk kedua indeks;
   * posisi Queen · W;
   * histogram uji "letak" dan daftar uji komputasi U1–U7;
   * papan klasifikasi robust/menengah/sensitif untuk Moran dan Geary;
-  * grafik penyesalan maksimum dengan batas 0,15 dan 0,30;
+  * grafik maximum regret dengan batas 0,15 dan 0,30;
   * rincian kriteria per matriks;
-  * heatmap daya 32 matriks × 5 pola per tingkat kekuatan;
-  * kurva daya matriks terpilih dibanding matriks terbaik;
+  * heatmap power 32 matriks × 5 pola per tingkat kekuatan;
+  * kurva power matriks terpilih dibanding matriks terbaik;
   * tabel desain, kriteria, kalibrasi, pemeriksaan mesin simulasi, dan kepekaan aturan.
 * **Sumber data dashboard:** bab revisi kini mengekspor `output/rds/simulasi_crime.rds` dan `output/simulasi/simulasi_crime.json`, lalu menyematkan JSON itu ke `dashboard_html/index.html`. Dashboard tidak menghitung ulang apa pun.
 * **Gaya visual baru untuk keduanya:**
@@ -113,10 +115,10 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
   * latar abu-abu terang dan panel putih dengan radius bertingkat;
   * satu aksen biru untuk pilihan dan fokus;
   * tab tampilan dengan pola ARIA (panah kiri/kanan);
-  * heatmap daya dengan kontras teks minimal 4,78:1;
+  * heatmap power dengan kontras teks minimal 4,78:1;
   * target sentuh minimal 44 px.
 * **Pengujian:**
-  * `tests/test_html_dashboard.py` kini juga memeriksa tampilan revisi: 64 nilai penyesalan dan 320 sel daya dicocokkan dengan CSV simulasi, klasifikasi, keyboard, dan layar 390 px;
+  * `tests/test_html_dashboard.py` kini juga memeriksa tampilan revisi: 64 nilai regret dan 320 sel power dicocokkan dengan CSV simulasi, klasifikasi, keyboard, dan layar 390 px;
   * `tests/test_shiny_browser.py` memeriksa tab revisi;
   * `tests/test_shiny.R` tetap lolos (192 konfigurasi).
 
@@ -125,17 +127,17 @@ Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama s
 * **Satu halaman, tanpa tab.** Analisis data asli dan simulasi kini satu alur:
   1. matriks yang disarankan;
   2. hasil matriks terpilih;
-  3. peta CRIME dan klaster lokal;
+  3. peta CRIME dan cluster lokal;
   4. sensitivitas pada data asli;
   5. matriks robust dan sensitif;
-  6. daya menurut pola;
+  6. power menurut pola;
   7. diagonal atau letak;
   8. tabel 32 matriks;
   9. ringkasan;
   10. desain simulasi.
 * **Khusus CRIME.** Dashboard berfokus pada satu variabel (`CRIME`).
 * **Satu pilihan matriks untuk semuanya.** Toolbar mengendalikan kartu hasil, peta, sorotan di grafik simulasi, dan rincian kriteria. Klik matriks di bagian simulasi atau di tabel juga mengubah toolbar. Tombol baru di toolbar menampilkan matriks yang disarankan (1/d · W).
-* **Data asli dan simulasi saling melengkapi.** Kartu hasil menampilkan kelas robustness dan penyesalan matriks terpilih. Tabel 32 matriks punya kolom kelas simulasi dan penyesalan.
+* **Data asli dan simulasi saling melengkapi.** Kartu hasil menampilkan kelas robustness dan regret matriks terpilih. Tabel 32 matriks punya kolom kelas simulasi dan regret.
 * **Tema gelap ala ruang kendali.**
   * satu aksen kuning garis polisi untuk pilihan dan fokus;
   * pita "POLICE LINE · DILARANG MELINTAS";
@@ -174,10 +176,10 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - **Sampul (A):** `assets/cover/` berisi ilustrasi dalam dua ukuran WebP. Halaman depan memakai `srcset`, laporan menyematkan versi 800 px. Judul, satuan, dan sumber tetap teks dua bahasa.
 - **Gaya arsip (C):** kertas terang, garis register biru, margin marun, judul serif (Source Serif 4, SIL OFL, `assets/fonts/`), angka tabular. Bidang data berlatar polos tanpa kisi. Temuan utama laporan ditulis sebagai register bernomor.
 - **Satu palet untuk semua keluaran:** `analysis/style.R` dipakai `core.Rmd`, `simulation.Rmd`, dan `report_helpers.R`; dashboard memakai nilai yang sama. HH/LL jenuh, HL/LH muda, tidak signifikan abu-abu hangat; Gi* dan Local Geary memakai warna HH/LL untuk arti yang sama. Local Geary kini membedakan "Other Positive" (kuning tua) dari "Negative" (ungu). Peta signifikansi: p FDR terkecil paling gelap (urutan warna sebelumnya terbalik di dashboard). Nilai CRIME memakai ramp biru tinta lima kelas dengan satuan di legenda.
-- **Pembeda selain warna:** Moran = lingkaran, Geary = segitiga, kosong = tidak signifikan, di PNG, figur laporan, dan grafik dashboard. Kurva daya memakai warna, bentuk, dan jenis garis. Teks di atas heatmap memilih tinta atau putih menurut kontras WCAG.
+- **Pembeda selain warna:** Moran = lingkaran, Geary = segitiga, kosong = tidak signifikan, di PNG, figur laporan, dan grafik dashboard. Kurva power memakai warna, bentuk, dan jenis garis. Teks di atas heatmap memilih tinta atau putih menurut kontras WCAG.
 - **Peta baru:** laporan bab 7 punya Gambar "Seberapa kuat, dan seberapa stabil" (peta signifikansi p FDR pada Queen · W dan peta stabilitas: signifikan pada berapa dari 32 matriks). Dashboard punya lapisan "Stabilitas LISA di 32 matriks".
-- **Penutup laporan:** bab 9 diakhiri dengan arti hasil bagi pencurian rumah dan kendaraan gabungan per 1.000 rumah tangga, dari angka hasil knit. Tiga hitungan dipisahkan: wilayah dengan LISA signifikan setelah FDR 5%, klaster (wilayah Tinggi-Tinggi atau Rendah-Rendah; kelompok klaster = wilayah berkelas sama yang tersambung lewat ketetanggaan Queen), dan pencilan spasial (Tinggi-Rendah, Rendah-Tinggi), yang bukan anggota klaster. Tidak satu pun menyatakan jumlah kejadian. Contoh: pada 1/d · W ada 21 wilayah signifikan, yaitu 18 Tinggi-Tinggi dalam satu kelompok dan 3 pencilan Rendah-Tinggi (POLYID 7, 9, 22).
-- **Rentang 0–30 dibaca dengan benar:** di halaman depan, kedua README, ringkasan dashboard, dan register laporan, angka itu disebut "wilayah dengan LISA signifikan setelah FDR 5%" (klaster dan pencilan digabung), bukan "wilayah dalam klaster". Tinggi-Tinggi saja berkisar 0–22. Dashboard menampilkan rincian klaster/pencilan untuk kedua peta perbandingan, dan judul peta kelas LISA kini "klaster dan pencilan".
+- **Penutup laporan:** bab 9 diakhiri dengan arti hasil bagi pencurian rumah dan kendaraan gabungan per 1.000 rumah tangga, dari angka hasil knit. Tiga hitungan dipisahkan: wilayah dengan LISA signifikan setelah FDR 5%, cluster (wilayah High-High atau Low-Low; kelompok cluster = wilayah berkelas sama yang tersambung lewat ketetanggaan Queen), dan spatial outlier (High-Low, Low-High), yang bukan anggota cluster. Tidak satu pun menyatakan jumlah kejadian. Contoh: pada 1/d · W ada 21 wilayah signifikan, yaitu 18 High-High dalam satu kelompok dan 3 outlier Low-High (POLYID 7, 9, 22).
+- **Rentang 0–30 dibaca dengan benar:** di halaman depan, kedua README, ringkasan dashboard, dan register laporan, angka itu disebut "wilayah dengan LISA signifikan setelah FDR 5%" (cluster dan outlier digabung), bukan "wilayah dalam cluster". High-High saja berkisar 0–22. Dashboard menampilkan rincian cluster/outlier untuk kedua peta perbandingan, dan judul peta kelas LISA kini "cluster dan outlier".
 - Perbandingan LISA, sorotan POLYID di kedua peta, dan transisi warna 260 ms dengan dukungan *reduced motion* dari desain atlas dipertahankan.
 - Hasil komputasi tidak berubah: ke-42 CSV dan JSON hasil identik byte per byte dengan knit sebelumnya (`tests/check_reproducibility.R`, di luar stempel waktu); berkas simulasi juga identik. Yang berubah hanya 20 PNG di `output/png/` dan 3 PNG simulasi, karena tampilannya. `tests/validate_outputs.R` 106 lolos, `tests/test_html_dashboard.py` 426 pemeriksaan lolos, `tests/check_site.py` 0 masalah (26 tautan dan aset, 20 langkah navigasi).
 
@@ -198,12 +200,12 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 ## 21 November 2026 · Satu pemilih matriks dan pengurutan tabel
 
 - Kontrol keluarga bobot, parameter, dan skema mengikuti guliran di ketujuh tab. Pilihan aktif mengatur semua tampilan, termasuk peta pembanding LISA. Acuan Queen · W tetap menjadi peta pembanding tetap di kiri.
-- Simulasi merangkum jumlah matriks per kelas. Grafik dan tabel daya menyorot matriks yang dipilih lewat kontrol bobot.
+- Simulasi merangkum jumlah matriks per kelas. Grafik dan tabel power menyorot matriks yang dipilih lewat kontrol bobot.
 - Klik judul kolom di Tabel & unduhan untuk mengurutkan naik atau turun. Matriks terpilih menempati baris pertama. Saat pilihan berpindah, matriks sebelumnya kembali mengikuti urutan kolom. CSV selalu memakai urutan bawaan 32 matriks dan menyimpan nilai presisi penuh, termasuk ketika tabel sedang diurutkan dan baris terpilih berada di atas.
 
 ## 21 November 2026 · Sorotan pilihan dan pergerakan baris
 
-- Penanda tab, kontrol bobot, dan pilihan simulasi bergerak ke posisi baru. Grafik sensitivitas, wilayah pilihan LISA, hasil matriks, serta peta daya menandai perubahan yang relevan.
+- Penanda tab, kontrol bobot, dan pilihan simulasi bergerak ke posisi baru. Grafik sensitivitas, wilayah pilihan LISA, hasil matriks, serta peta power menandai perubahan yang relevan.
 - Saat pilihan matriks berganti, baris terpilih bergerak ke atas dan baris sebelumnya kembali ke urutan kolom. CSV tetap mengikuti urutan sumber. Preferensi kurangi gerakan menampilkan hasil akhir langsung.
 - Tab Metode berisi penjelasan tetap sehingga pemilih bobot disembunyikan di sana. Pilihan tetap tersimpan ketika kembali ke tab analisis.
 
@@ -213,9 +215,16 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - Offset seed permutasi `CRIME` dipertahankan sehingga seluruh angka utama `CRIME` (Moran's I, Geary's C, p-value permutasi, LISA FDR 0–30, acuan Queen · W = 4) dan hasil simulasi 1,6 juta uji tetap konsisten.
 - Berkas `output/csv/26_dekomposisi_kontribusi_outlier.csv` dihapus (karena `CRIME` tidak memiliki outlier 1,5·IQR), sehingga total tabel menjadi 41 CSV; `01_choropleth_6_variabel.png` dan `02_histogram_6_variabel.png` diganti menjadi `01_choropleth_crime.png` dan `02_histogram_crime.png`.
 
-## 4 Desember 2026 · Konteks lokasi klaster, lisensi data, dan pernyataan AI
+## 4 Desember 2026 · Konteks lokasi cluster, lisensi data, dan pernyataan AI
 
-- Skrip baru `analysis/lisa_context.R` menulis `output/csv/27_konteks_wilayah_hh.csv`: status inti/pinggiran (CP), jarak ke pusat bisnis (DISCBD), dan jumlah matriks (dari 32) yang menandai setiap wilayah sebagai Tinggi-Tinggi setelah FDR 5%. Keempat wilayah Tinggi-Tinggi pada Queen · W berada di kawasan inti; POLYID 16, 24, dan 29 tetap Tinggi-Tinggi pada 26 dari 32 matriks. Total tabel menjadi 42 CSV dan `tests/validate_outputs.R` menjadi 108 pemeriksaan.
-- README (EN dan ID) kini memuat temuan lokasi klaster, rekomendasi untuk Geary's C (k = 6), ketentuan data (GeoDa "as is", spData CC0) beserta sitasinya, tautan ke `docs/AI_USE.md`, dan afiliasi seluruh penulis.
+- Skrip baru `analysis/lisa_context.R` menulis `output/csv/27_konteks_wilayah_hh.csv`: status inti/pinggiran (CP), jarak ke pusat bisnis (DISCBD), dan jumlah matriks (dari 32) yang menandai setiap wilayah sebagai High-High setelah FDR 5%. Keempat wilayah High-High pada Queen · W berada di kawasan inti; POLYID 16, 24, dan 29 tetap High-High pada 26 dari 32 matriks. Total tabel menjadi 42 CSV dan `tests/validate_outputs.R` menjadi 108 pemeriksaan.
+- README (EN dan ID) kini memuat temuan lokasi cluster, rekomendasi untuk Geary's C (k = 6), ketentuan data (GeoDa "as is", spData CC0) beserta sitasinya, tautan ke `docs/AI_USE.md`, dan afiliasi seluruh penulis.
 - `docs/AI_USE.md` mencatat peran alat bantu AI dan cara keluarannya diverifikasi.
 - Istilah simulasi di dashboard versi Indonesia kini memakai istilah Inggris seperti di naskah: maximum regret, regret, power, test size, decision agreement, serta kelas Robust, Intermediate, dan Sensitive. Rentang size ditulis 0,025–0,075 (α ± α/2). Perubahan diterapkan sama pada `dashboard_html/template.html` dan `index.html`; README versi Indonesia mengikuti label yang sama.
+
+## 4 Desember 2026 · Istilah Inggris, panel referensi, dokumen dan slide dua bahasa
+
+- Teks berbahasa Indonesia di dashboard, laporan (`Columbus_Spatial_Analysis.Rmd`, `analysis/report_helpers.R`, dan HTML terbitan), README, dan changelog memakai istilah teknis berbahasa Inggris (spatial weights matrix, contiguity, k-nearest neighbours, distance band, inverse distance, row standardisation, cluster, outlier, High-High, effect size, power, test size, maximum regret, conditional permutation). Nama file dan kolom CSV tidak berubah. Laporan tidak di-knit ulang, sehingga label di dalam gambar PNG baru berubah pada knit berikutnya.
+- Dashboard: tab Metode kini memuat panel buka-tutup Glosarium istilah, Kamus data, dan Referensi (17 rujukan dengan DOI), dan tabel desain simulasi dikelompokkan ke tiga panel yang sama. `tests/test_html_dashboard.py` mengikuti label tombol baru.
+- Dokumen berpasangan: `docs/CHANGELOG.en.md`, `docs/DEPLOYMENT.en.md` dan `.id.md`, `docs/AI_USE.en.md` dan `.id.md`, `data/geoda_sal/README.id.md`.
+- `slides/Columbus_Spatial_Weights.id.pptx` dan `.en.pptx`: slide presentasi dua bahasa, dengan tautan dari setiap sumber di footer ke berkas di repositori dan ke dashboard.

@@ -1,5 +1,7 @@
 # AI use statement
 
+[Bahasa Indonesia](AI_USE.id.md)
+
 Three AI tools were used in this project. All methodological decisions, interpretations, and the text of the manuscript are the authors' responsibility.
 
 | Tool | Role |
@@ -30,3 +32,4 @@ Dated entries recorded in the project history:
 | 21 November 2026 | CI fix for the dashboard: recommended-matrix click handler and row-animation test | Claude |
 | 2 December 2026 | CRIME-only cleanup of the pipeline, outputs, report, dashboard, and documentation | Antigravity |
 | 4 December 2026 | Cluster location table (`analysis/lisa_context.R`), data licence and AI statement in the READMEs, manuscript and slides checked against the outputs | Claude |
+| 4 December 2026 | English technical terms in the Indonesian text (dashboard, report, README, change log), glossary, data dictionary, and reference panels in the dashboard, EN/ID document pairs, EN/ID slides with links to the repository | Claude |

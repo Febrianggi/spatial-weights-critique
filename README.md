@@ -73,7 +73,10 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 | `assets/fonts/` | Inter and Source Serif 4 (SIL Open Font License, included) |
 | `assets/cover/` | Cover illustration (house and sedan) used on the landing page and the report |
 | `tests/` | Output validation, reproducibility check, dashboard browser test |
-| `docs/CHANGELOG.id.md` | Change log (Bahasa Indonesia) |
+| [`docs/CHANGELOG.en.md`](docs/CHANGELOG.en.md) ([Bahasa Indonesia](docs/CHANGELOG.id.md)) | Change log (English, Bahasa Indonesia) |
+| [`docs/DEPLOYMENT.en.md`](docs/DEPLOYMENT.en.md) ([Bahasa Indonesia](docs/DEPLOYMENT.id.md)) | Publishing, R packages, and tests |
+| [`docs/AI_USE.en.md`](docs/AI_USE.en.md) ([Bahasa Indonesia](docs/AI_USE.id.md)) | AI use statement and verification log |
+| [`slides/Columbus_Spatial_Weights.en.pptx`](slides/Columbus_Spatial_Weights.en.pptx) ([Bahasa Indonesia](slides/Columbus_Spatial_Weights.id.pptx)) | Presentation slides (English, Bahasa Indonesia), with links to the files in this repository |
 
 ## Methods in brief
 
@@ -127,13 +130,13 @@ Set `CHROME_PATH` to use a specific Chrome binary for the browser test.
 
 ## Data source
 
-The Columbus files come from the GeoDa/SAL distribution (metadata identical to <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Table 12.1). The report proves they match `spData::columbus.shp` and Anselin's typed table (`spData::columbus`): all 20 attributes and all 1,196 vertices are identical, and Queen contiguity from the geometry equals GeoDa's `columbus.gal` (236 links). Coordinates have no defined CRS, so distances are in map units; Moran's I and Geary's C are shown numerically to be invariant to distance scaling.
+The Columbus files come from the GeoDa/SAL distribution (file details: [data/geoda_sal/README.md](data/geoda_sal/README.md); metadata identical to <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Table 12.1). The report proves they match `spData::columbus.shp` and Anselin's typed table (`spData::columbus`): all 20 attributes and all 1,196 vertices are identical, and Queen contiguity from the geometry equals GeoDa's `columbus.gal` (236 links). Coordinates have no defined CRS, so distances are in map units; Moran's I and Geary's C are shown numerically to be invariant to distance scaling.
 
 Licence and terms: GeoDa Center provides the data "as is", with no warranties and no formal licence; the `spData` copy used for the cross-check (version 2.3.0) is released under CC0. Cite the data as Anselin (1988), Table 12.1, and GeoDa Center (2003), *Columbus crime 1980* [Data set], <https://geodacenter.github.io/data-and-lab/columbus/>.
 
 ## AI use
 
-The AI tools used in this project, their roles, and how their output was verified are listed in [docs/AI_USE.md](docs/AI_USE.md).
+The AI tools used in this project, their roles, and how their output was verified are listed in [docs/AI_USE.en.md](docs/AI_USE.en.md) ([Bahasa Indonesia](docs/AI_USE.id.md)).
 
 ## References
 
