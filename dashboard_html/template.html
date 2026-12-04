@@ -407,6 +407,9 @@ const DICT = {                                                       // text val
   "satuan peta (koordinat digitasi arbitrer; CRS tidak terdefinisi)": "map units (arbitrary digitizing coordinates; CRS undefined)"
 };
 const T = x => (LANG === "id" || x == null) ? x : (DICT[x] ?? x);  // translate data values
+const TERM_ID = { Menengah: "Intermediate", Sensitif: "Sensitive", "Penyesalan maksimum (utama)": "Maximum regret (utama)",
+  "Penyesalan rata-rata": "Mean regret", "Persentil ke-90 penyesalan": "Persentil ke-90 regret" };
+const TT = x => LANG === "id" ? (TERM_ID[x] ?? x) : T(x);  // technical terms stay in English, as in the manuscript
 const LB = x => x == null ? x : LANG === "en" ? String(x).replace(/(\d),(\d)/g, "$1.$2").replace(/ · mentah$/, " · raw").replace(/ mentah;/g, " raw;")
   : String(x).replace(/(\d)\.(\d)/g, "$1,$2");                    // matrix labels follow the active language decimal separator
 const RES = x => LANG === "id" ? x : String(x).replace("maks |selisih|", "max |diff|").replace("maks |rasio − 1|", "max |ratio − 1|").replace("rata-rata", "mean").replace("rumus", "formula").replace(/(\d),(\d)/g, "$1.$2");
@@ -603,10 +606,10 @@ function drawResult() {
         el("div", { class: "cat" }, el("span", { class: "dot", style: `background:${COL_AGREE[a.kategori]};margin-right:8px` }), T(a.kategori))),
       SIM ? (() => { const c = RC.find(r => r.W === s.id); return el("div", { class: "panel" }, el("h3", { style: "margin-bottom:8px" }, L("Robustness di simulasi", "Robustness in the simulation")),
         el("div", { class: "wstats" },
-          el("div", {}, el("span", { class: "muted" }, "Moran's I"), badge(c.cls_I)), el("div", {}, el("span", { class: "muted" }, L("Penyesalan maks", "Max regret")), el("b", {}, fmt(c.reg_I, 3))),
-          el("div", {}, el("span", { class: "muted" }, L("Ukuran uji", "Test size")), el("b", {}, fmt(c.size_I, 3))),
-          el("div", {}, el("span", { class: "muted" }, "Geary's C"), badge(c.cls_C)), el("div", {}, el("span", { class: "muted" }, L("Penyesalan maks", "Max regret")), el("b", {}, fmt(c.reg_C, 3))),
-          el("div", {}, el("span", { class: "muted" }, L("Ukuran uji", "Test size")), el("b", {}, fmt(c.size_C, 3))))); })() : null,
+          el("div", {}, el("span", { class: "muted" }, "Moran's I"), badge(c.cls_I)), el("div", {}, el("span", { class: "muted" }, L("Max regret", "Max regret")), el("b", {}, fmt(c.reg_I, 3))),
+          el("div", {}, el("span", { class: "muted" }, L("Test size", "Test size")), el("b", {}, fmt(c.size_I, 3))),
+          el("div", {}, el("span", { class: "muted" }, "Geary's C"), badge(c.cls_C)), el("div", {}, el("span", { class: "muted" }, L("Max regret", "Max regret")), el("b", {}, fmt(c.reg_C, 3))),
+          el("div", {}, el("span", { class: "muted" }, L("Test size", "Test size")), el("b", {}, fmt(c.size_C, 3))))); })() : null,
       el("div", { class: "panel" }, el("h3", { style: "margin-bottom:8px" }, L("Struktur matriks bobot", "Weights matrix structure")),
         el("div", { class: "wstats" },
           ...[[L("Total link", "Total links"), s["Total link"], 0], [L("Rata-rata tetangga", "Mean neighbours"), s["Rata-rata tetangga"], 2], [L("Min–maks tetangga", "Min–max neighbours"), `${s["Min tetangga"]}–${s["Maks tetangga"]}`],
@@ -853,8 +856,8 @@ function drawTable() {
       "Moran I": m.stat, "z Moran": m.z_perm, "p Moran": m.p_two, "Kesimpulan Moran": m.conclusion,
       "Geary C": c.stat, "z Geary": c.z_perm, "p Geary": c.p_two, "Kesimpulan Geary": c.conclusion,
       Kesepakatan: a.kategori, "LISA sig. (FDR)": l["Sig. (FDR)"], "LISA sig. (p mentah)": l["Sig. (p mentah)"], "% kelas LISA = acuan": l["Sama dgn acuan, FDR (%)"],
-      ...(SIM ? (c => ({ "Kelas simulasi (Moran)": c.cls_I, "Penyesalan maks (Moran)": c.reg_I, "Kelas simulasi (Geary)": c.cls_C, "Penyesalan maks (Geary)": c.reg_C }))(RC.find(r => r.W === sp.id)) : {}) }; });
-  const cols = [["Spesifikasi", "l"], ["Skema", "l"], ["Link", 0], ["Moran I", 4], ["z Moran", 2], ["p Moran", "p"], ["Geary C", 4], ["z Geary", 2], ["p Geary", "p"], ["Kesepakatan", "agree"], ["LISA sig. (FDR)", 0], ["% kelas LISA = acuan", 1], ...(SIM ? [["Kelas simulasi (Moran)", "cls"], ["Penyesalan maks (Moran)", 3]] : [])];
+      ...(SIM ? (c => ({ "Kelas simulasi (Moran)": c.cls_I, "Max regret (Moran)": c.reg_I, "Kelas simulasi (Geary)": c.cls_C, "Max regret (Geary)": c.reg_C }))(RC.find(r => r.W === sp.id)) : {}) }; });
+  const cols = [["Spesifikasi", "l"], ["Skema", "l"], ["Link", 0], ["Moran I", 4], ["z Moran", 2], ["p Moran", "p"], ["Geary C", 4], ["z Geary", 2], ["p Geary", "p"], ["Kesepakatan", "agree"], ["LISA sig. (FDR)", 0], ["% kelas LISA = acuan", 1], ...(SIM ? [["Kelas simulasi (Moran)", "cls"], ["Max regret (Moran)", 3]] : [])];
   const conc = x => el("span", { class: "pill" }, el("span", { class: "dot", style: `background:${COL_CONC[x]}` }), "");
   // Sort the underlying numbers at full precision; formatted cells may appear tied.
   const visibleRows = [...cmpRows]; // CSV keeps the original specification order.
@@ -915,7 +918,7 @@ function drawTable() {
 }
 const CH = k => LANG === "id" ? k : ({ "Spesifikasi": "Specification", "Keluarga": "Family", "Skema": "Scheme", "Link": "Links", "Kesimpulan Moran": "Moran conclusion", "Kesimpulan Geary": "Geary conclusion",
   "Kesepakatan": "Agreement", "LISA sig. (p mentah)": "LISA sig. (raw p)", "% kelas LISA = acuan": "% LISA classes = reference", "Kelas simulasi (Moran)": "Simulation class (Moran)",
-  "Penyesalan maks (Moran)": "Max regret (Moran)", "Kelas simulasi (Geary)": "Simulation class (Geary)", "Penyesalan maks (Geary)": "Max regret (Geary)" }[k] ?? k);
+  "Max regret (Moran)": "Max regret (Moran)", "Kelas simulasi (Geary)": "Simulation class (Geary)", "Max regret (Geary)": "Max regret (Geary)" }[k] ?? k);
 function exportTable() {
   const cols = Object.keys(cmpRows[0]);
   const data = cmpRows.map(r => Object.fromEntries(cols.map(c => [CH(c), ["Kesimpulan Moran", "Kesimpulan Geary", "Kesepakatan", "Kelas simulasi (Moran)", "Kelas simulasi (Geary)"].includes(c) ? T(r[c]) : r[c]])));
@@ -1013,7 +1016,7 @@ function drawDashboard() {
 
 /* ================= ROBUSTNESS SIMULATION (CRIME) ================= */
 const CLS_COL = { Robust: "#2D6A4A", Menengah: "#8A919C", Sensitif: "#A3263A" };
-const badge = (cls, text) => el("span", { class: "badge b-" + cls }, text ?? T(cls));
+const badge = (cls, text) => el("span", { class: "badge b-" + cls }, text ?? TT(cls));
 const rstate = { ix: "I", level: 0.5 };
 const curW = () => curSpec().id;
 let RC, RP, RG, RM;
@@ -1033,7 +1036,7 @@ function revSections() {
   if (!SIM) return null;
   RM = SIM.meta; RC = rows(SIM.crit); RP = rows(SIM.power); RG = rows(SIM.gens);
   const rec = critOf(RM.rec_id), recC = critOf(RM.rec_C), q = critOf("queen_W");
-  const jointRows = RM.joint.map((l, i) => el("li", {}, `${LB(l)} `, el("span", {}, `(${L("penyesalan", "regret")} ${fmt(RM.joint_reg[i], 3)})`)));
+  const jointRows = RM.joint.map((l, i) => el("li", {}, `${LB(l)} `, el("span", {}, `(${L("regret", "regret")} ${fmt(RM.joint_reg[i], 3)})`)));
 
   return [
     el("section", { "aria-labelledby": "h-ans" },
@@ -1042,20 +1045,20 @@ function revSections() {
         el("div", { class: "panel hero" },
           el("p", { class: "q" }, L(`Kalau tidak ada informasi tentang pola spasial ${RM.variable}, untuk Moran's I pakai`, `With no prior information about the spatial pattern of ${RM.variable}, for Moran's I use`)),
           el("p", { class: "pick" }, LB(RM.rec_label)),
-          el("p", { class: "why" }, L(`Matriks jarak inversi yang dibakukan per baris. Di kelima pola yang disimulasikan, matriks ini paling banyak kehilangan ${Math.round(100 * rec.reg_I)} poin persen daya dibanding matriks terbaik untuk pola itu. Itu kerugian terburuk paling kecil di antara 32 matriks.`, `Row-standardized inverse distance. Across the five simulated patterns, it loses at most ${Math.round(100 * rec.reg_I)} percentage points of power against the best matrix for each pattern, the smallest worst-case loss of all 32 matrices.`)),
+          el("p", { class: "why" }, L(`Matriks jarak inversi yang dibakukan per baris. Di kelima pola yang disimulasikan, matriks ini paling banyak kehilangan ${Math.round(100 * rec.reg_I)} poin persen power dibanding matriks terbaik untuk pola itu. Itu kerugian terburuk paling kecil di antara 32 matriks.`, `Row-standardized inverse distance. Across the five simulated patterns, it loses at most ${Math.round(100 * rec.reg_I)} percentage points of power against the best matrix for each pattern, the smallest worst-case loss of all 32 matrices.`)),
           el("div", { class: "facts" },
-            el("div", {}, el("b", {}, fmt(rec.reg_I, 3)), el("span", {}, L("Penyesalan maksimum", "Maximum regret"))),
-            el("div", {}, el("b", {}, fmt(rec.size_I, 3)), el("span", {}, L("Ukuran uji (target 0,050)", "Test size (target 0.050)"))),
-            el("div", {}, el("b", {}, fmt(rec.pow_I, 3)), el("span", {}, L("Daya rata-rata", "Mean power"))),
+            el("div", {}, el("b", {}, fmt(rec.reg_I, 3)), el("span", {}, L("Maximum regret", "Maximum regret"))),
+            el("div", {}, el("b", {}, fmt(rec.size_I, 3)), el("span", {}, L("Test size (target 0,050)", "Test size (target 0.050)"))),
+            el("div", {}, el("b", {}, fmt(rec.pow_I, 3)), el("span", {}, L("Mean power", "Mean power"))),
             el("div", {}, badge(rec.cls_I), el("span", {}, L("Kelas Moran's I", "Moran's I class"))))),
         el("div", { class: "aside" },
           el("div", { class: "panel" }, el("h3", {}, L("Untuk Geary's C", "For Geary's C")),
-            el("p", {}, L(`Pilihan terbaiknya ${LB(RM.rec_C_label)}, dengan penyesalan maksimum ${fmt(recC.reg_C, 3)}.`, `The best choice is ${LB(RM.rec_C_label)}, with maximum regret ${fmt(recC.reg_C, 3)}.`))),
+            el("p", {}, L(`Pilihan terbaiknya ${LB(RM.rec_C_label)}, dengan maximum regret ${fmt(recC.reg_C, 3)}.`, `The best choice is ${LB(RM.rec_C_label)}, with maximum regret ${fmt(recC.reg_C, 3)}.`))),
           el("div", { class: "panel" }, el("h3", {}, L("Bila kedua indeks dipakai bersama", "When both indices are used together")),
-            el("p", {}, L("Tiga teratas menurut penyesalan terburuk di antara kedua indeks:", "Top three by the worse regret of the two indices:")), el("ol", { class: "olist" }, jointRows),
+            el("p", {}, L("Tiga teratas menurut regret terburuk di antara kedua indeks:", "Top three by the worse regret of the two indices:")), el("ol", { class: "olist" }, jointRows),
             el("p", { class: "note" }, L(`Selisih di bawah sekitar ${fmt(2 * RM.se_reg, 2)} masih dalam galat simulasi, jadi ketiganya praktis setara.`, `Differences below about ${fmt(2 * RM.se_reg, 2)} are within simulation error, so the three are practically tied.`))),
           el("div", { class: "panel" }, el("h3", {}, L("Acuan sebelumnya: Queen · W", "Previous reference: Queen · W")),
-            el("p", {}, L("Tergolong ", "Classed as "), badge(q.cls_I, T(q.cls_I).toLowerCase()), L(` untuk Moran's I (penyesalan maksimum ${fmt(q.reg_I, 3)}). Tetap wajar dipakai bila ada alasan bahwa interaksi terjadi lewat batas wilayah.`, ` for Moran's I (maximum regret ${fmt(q.reg_I, 3)}). Still reasonable when there is a reason to believe interaction happens across shared borders.`)))))),
+            el("p", {}, L("Tergolong ", "Classed as "), badge(q.cls_I, TT(q.cls_I).toLowerCase()), L(` untuk Moran's I (maximum regret ${fmt(q.reg_I, 3)}). Tetap wajar dipakai bila ada alasan bahwa interaksi terjadi lewat batas wilayah.`, ` for Moran's I (maximum regret ${fmt(q.reg_I, 3)}). Still reasonable when there is a reason to believe interaction happens across shared borders.`)))))),
 
     el("section", { "aria-labelledby": "h-dl" },
       el("div", { class: "sec-head" }, el("h2", { id: "h-dl" }, L("Diagonal atau letak?", "Diagonal or placement?")),
@@ -1069,8 +1072,8 @@ function revSections() {
             el("div", {}, el("div", {}, T(t.Uji)), el("div", { class: "res num" }, RES(t.Hasil))), el("span", { class: "badge b-ok" }, T(t.Kesimpulan)))))))),
 
     el("section", { "aria-labelledby": "h-cls" },
-      el("div", { class: "sec-head" }, el("h2", { id: "h-cls" }, L("Matriks robust dan sensitif (simulasi)", "Robust and sensitive matrices (simulation)")),
-        el("p", { class: "muted" }, L("Nilai CRIME yang asli disusun ulang di peta mengikuti 5 pola yang diketahui, lalu diuji dengan 32 matriks. Penyesalan = daya matriks terbaik untuk suatu pola dikurangi daya matriks ini. Robust: ukuran uji wajar dan penyesalan maksimum ≤ 0,15. Sensitif: ukuran uji tidak wajar atau penyesalan maksimum > 0,30.", "The original CRIME values are rearranged on the map following 5 known patterns, then tested with all 32 matrices. Regret = power of the best matrix for a pattern minus the power of this matrix. Robust: acceptable test size and maximum regret ≤ 0.15. Sensitive: unacceptable test size or maximum regret > 0.30."))),
+      el("div", { class: "sec-head" }, el("h2", { id: "h-cls" }, L("Matriks robust dan sensitive (simulasi)", "Robust and sensitive matrices (simulation)")),
+        el("p", { class: "muted" }, L("Nilai CRIME yang asli disusun ulang di peta mengikuti 5 pola yang diketahui, lalu diuji dengan 32 matriks. Regret = power matriks terbaik untuk suatu pola dikurangi power matriks ini. Robust: test size wajar dan maximum regret ≤ 0,15. Sensitive: test size tidak wajar atau maximum regret > 0,30.", "The original CRIME values are rearranged on the map following 5 known patterns, then tested with all 32 matrices. Regret = power of the best matrix for a pattern minus the power of this matrix. Robust: acceptable test size and maximum regret ≤ 0.15. Sensitive: unacceptable test size or maximum regret > 0.30."))),
       el("div", { class: "controls" },
         el("div", { class: "field" }, el("span", { class: "lbl", id: "ixLbl" }, L("Indeks", "Index")), el("div", { class: "seg", id: "segIx", role: "group", "aria-labelledby": "ixLbl" }))),
       el("div", { class: "classboard", id: "board" }),
@@ -1079,10 +1082,10 @@ function revSections() {
         el("div", { class: "panel", id: "detail" }))),
 
     el("section", { "aria-labelledby": "h-pow" },
-      el("div", { class: "sec-head" }, el("h2", { id: "h-pow" }, L("Daya menurut pola spasial", "Power by spatial pattern")),
-        el("p", { class: "muted" }, L("Daya = proporsi pola positif yang terdeteksi pada α = 0,05. Kekuatan pola disetarakan: pada tiap tingkat, matriks terbaik untuk pola itu mencapai daya yang sama.", "Power = share of positive patterns detected at α = 0.05. Pattern strength is equalized: at each level, the best matrix for that pattern reaches the same power."))),
+      el("div", { class: "sec-head" }, el("h2", { id: "h-pow" }, L("Power menurut pola spasial", "Power by spatial pattern")),
+        el("p", { class: "muted" }, L("Power = proporsi pola positif yang terdeteksi pada α = 0,05. Kekuatan pola disetarakan: pada tiap tingkat, matriks terbaik untuk pola itu mencapai power yang sama.", "Power = share of positive patterns detected at α = 0.05. Pattern strength is equalized: at each level, the best matrix for that pattern reaches the same power."))),
       el("div", { class: "controls" },
-        el("div", { class: "field" }, el("span", { class: "lbl", id: "lvLbl" }, L("Tingkat kekuatan (daya matriks terbaik)", "Strength level (power of the best matrix)")), el("div", { class: "seg", id: "segLv", role: "group", "aria-labelledby": "lvLbl" }))),
+        el("div", { class: "field" }, el("span", { class: "lbl", id: "lvLbl" }, L("Tingkat kekuatan (power matriks terbaik)", "Strength level (power of the best matrix)")), el("div", { class: "seg", id: "segLv", role: "group", "aria-labelledby": "lvLbl" }))),
       el("div", { class: "panel" }, el("div", { class: "legend", id: "pheatKey", style: "margin:0 0 12px" }), el("div", { class: "pheat", id: "pheat" })),
       el("div", { class: "panel", style: "margin-top:16px" }, el("h3", { id: "multTitle" }), el("div", { class: "keyline", id: "multKey" }), el("div", { class: "mult", id: "mult" }))),
 
@@ -1092,21 +1095,21 @@ function revSections() {
       el("div", { class: "two" },
         rtable(L("Proses pembangkit pola", "Pattern generators"), [L("Kode", "Code"), L("Proses", "Process"), L("Bentuk pola", "Pattern shape")], RG.map(r => [r.id, T(r.form), T(r.shape)]), [1, 2]),
         rtable(L("Kriteria simulasi", "Simulation criteria"), [L("Kriteria", "Criterion"), L("Definisi", "Definition"), L("Batas", "Threshold")], LANG === "id" ? [
-          ["K1 Ukuran uji", "Proporsi H₀ ditolak saat tidak ada pola", "0,025–0,075 (Bradley)"],
-          ["K2 Daya rata-rata", "Rata-rata daya atas 5 pola × 4 tingkat", "Makin tinggi makin baik"],
-          ["K3 Penyesalan maksimum", "Daya terbaik − daya matriks ini, skenario terburuk", "≤ 0,15 robust; > 0,30 sensitif"],
-          ["K4 Daya terburuk", "Daya terendah antar pola pada tingkat 0,50", "Makin tinggi makin baik"],
-          ["K5 Kesepakatan", "Proporsi keputusan Moran = Geary", "Pelengkap"]] : [
-          ["K1 Test size", "Share of H₀ rejected when there is no pattern", "0.025–0.075 (Bradley)"],
+          ["K1 Test size", "Proporsi H₀ ditolak saat tidak ada pola", "0,025–0,075 (α ± α/2)"],
+          ["K2 Mean power", "Rata-rata power atas 5 pola × 4 tingkat", "Makin tinggi makin baik"],
+          ["K3 Maximum regret", "Power terbaik − power matriks ini, skenario terburuk", "≤ 0,15 robust; > 0,30 sensitive"],
+          ["K4 Worst-case power", "Power terendah antar pola pada tingkat 0,50", "Makin tinggi makin baik"],
+          ["K5 Decision agreement", "Proporsi keputusan Moran = Geary", "Pelengkap"]] : [
+          ["K1 Test size", "Share of H₀ rejected when there is no pattern", "0.025–0.075 (α ± α/2)"],
           ["K2 Mean power", "Mean power over 5 patterns × 4 levels", "Higher is better"],
           ["K3 Maximum regret", "Best power − power of this matrix, worst scenario", "≤ 0.15 robust; > 0.30 sensitive"],
           ["K4 Worst-case power", "Lowest power across patterns at level 0.50", "Higher is better"],
           ["K5 Agreement", "Share of identical Moran and Geary decisions", "Supplementary"]], [0, 1, 2])),
       el("div", { class: "two", style: "margin-top:16px" },
         rtable(L("Pemeriksaan mesin simulasi", "Checks on the simulation engine"), [L("Pemeriksaan", "Check"), L("Hasil", "Result")], rows(SIM.verify).map(r => [T(r.Pemeriksaan), /^true$/i.test(String(r.Hasil)) ? L("Ya", "Yes") : RES(r.Hasil)]), [0]),
-        rtable(L("Kepekaan terhadap aturan pemilihan", "Sensitivity to the selection rule"), [L("Aturan", "Rule"), L("Tiga teratas", "Top three")], rows(SIM.rules).map(r => [T(r["Aturan pemilihan"]), LB(r["Tiga teratas"])]), [1])),
+        rtable(L("Kepekaan terhadap aturan pemilihan", "Sensitivity to the selection rule"), [L("Aturan", "Rule"), L("Tiga teratas", "Top three")], rows(SIM.rules).map(r => [TT(r["Aturan pemilihan"]), LB(r["Tiga teratas"])]), [1])),
       el("div", { style: "margin-top:16px" },
-        rtable(L("Kalibrasi kekuatan pola", "Pattern strength calibration"), [L("Pola", "Pattern"), L("Target daya terbaik", "Target best power"), L("Parameter kekuatan", "Strength parameter"), L("Daya terbaik tercapai", "Best power reached"), L("Matriks terbaik", "Best matrix")],
+        rtable(L("Kalibrasi kekuatan pola", "Pattern strength calibration"), [L("Pola", "Pattern"), L("Target power terbaik", "Target best power"), L("Parameter kekuatan", "Strength parameter"), L("Power terbaik tercapai", "Best power reached"), L("Matriks terbaik", "Best matrix")],
           rows(SIM.calibration).map(r => [T(r.Pembangkit), fmt(r["Target daya terbaik"], 2), fmt(r["Parameter kekuatan"], 3), fmt(r["Daya terbaik tercapai"], 3), LB(r["Matriks terbaik"])]))),
       el("div", { style: "margin-top:16px" },
         el("button", { class: "btn", type: "button", onclick: () => download(L("simulasi_crime_kriteria.csv", "simulation_crime_criteria.csv"),
@@ -1139,7 +1142,7 @@ function purposeSection() {
           fact(`${Lc["Sig. FDR min"]}–${Lc["Sig. FDR maks"]}`, L(`wilayah dengan LISA signifikan setelah FDR 5%, tergantung matriks. Di dalamnya klaster Tinggi–tinggi ${nrange(v, ["HH"])}, Rendah–rendah ${nrange(v, ["LL"])}, dan pencilan ${nrange(v, ["HL", "LH"])} wilayah. Pada acuan Queen · W: ${ref}.`,
             `neighbourhoods with significant local Moran statistics after 5% FDR correction, depending on the matrix. Of these, High–high clusters ${nrange(v, ["HH"])}, Low–low ${nrange(v, ["LL"])} and outliers ${nrange(v, ["HL", "LH"])}. At the Queen · W reference: ${ref}.`)),
           fact(`${fmt(i0, 3)}–${fmt(i1, 3)}`, L(`rentang Moran's I untuk data yang sama (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`, `range of Moran's I for the same data (Geary's C: ${fmt(c0, 3)}–${fmt(c1, 3)}).`)),
-          fact(`${Math.round(100 * worst.reg_I)} ${L("poin", "pts")}`, L(`daya yang hilang di simulasi bila memakai ${LB(worst.label)}, dibanding ${Math.round(100 * rec.reg_I)} poin untuk ${LB(RM.rec_label)}.`, `of power lost in the simulation with ${LB(worst.label)}, against ${Math.round(100 * rec.reg_I)} for ${LB(RM.rec_label)}.`)),
+          fact(`${Math.round(100 * worst.reg_I)} ${L("poin", "pts")}`, L(`power yang hilang di simulasi bila memakai ${LB(worst.label)}, dibanding ${Math.round(100 * rec.reg_I)} poin untuk ${LB(RM.rec_label)}.`, `of power lost in the simulation with ${LB(worst.label)}, against ${Math.round(100 * rec.reg_I)} for ${LB(RM.rec_label)}.`)),
           fact(`${fmt(sig, 0)}%`, L(`matriks memberi Moran's I signifikan untuk ${v}. Arah pola tidak pernah berbalik, jadi yang rawan dimanipulasi adalah besarnya efek dan peta lokal.`, `of matrices give a significant Moran's I for ${v}. The direction never flips, so what is open to cherry-picking is the effect size and the local map.`))))));
 }
 
@@ -1175,15 +1178,15 @@ function drawBoard() {
   const key = "cls_" + rstate.ix;
   $("#board").replaceChildren(...["Robust", "Menengah", "Sensitif"].map(c => {
     const count = RC.filter(row => row[key] === c).length;
-    return el("div", { class: "panel col" }, el("h3", {}, badge(c, T(c)),
+    return el("div", { class: "panel col" }, el("h3", {}, badge(c, TT(c)),
       el("span", { class: "muted num" }, L(count + " matriks", count + (count === 1 ? " matrix" : " matrices")))));
   }));
 }
 
 function drawBars() {
   const ix = rstate.ix, key = "reg_" + ix, data = [...RC].sort((a, b) => a[key] - b[key]), mx = Math.max(0.45, ...data.map(r => r[key]));
-  $("#barsTitle").textContent = L(`Penyesalan maksimum ${IXN[ix]}, diurutkan dari yang paling robust`, `Maximum regret of ${IXN[ix]}, most robust first`);
-  $("#barsKey").replaceChildren(...Object.entries(CLS_COL).map(([k, c]) => el("span", {}, el("span", { class: "sw", style: `background:${c}` }), T(k))),
+  $("#barsTitle").textContent = L(`Maximum regret ${IXN[ix]}, diurutkan dari yang paling robust`, `Maximum regret of ${IXN[ix]}, most robust first`);
+  $("#barsKey").replaceChildren(...Object.entries(CLS_COL).map(([k, c]) => el("span", {}, el("span", { class: "sw", style: `background:${c}` }), TT(k))),
     el("span", {}, el("span", { style: "display:inline-block;width:14px;border-top:1.5px dashed var(--faint)" }), L("Batas 0,15 dan 0,30", "Thresholds 0.15 and 0.30")));
   $("#bars").replaceChildren(...data.map(r => {
     const row = el("div", { class: "brow" + (r.W === curW() ? " sel" : "") },
@@ -1192,7 +1195,7 @@ function drawBars() {
         el("span", { class: "fill", style: `width:${r[key] / mx * 100}%;background:${CLS_COL[r["cls_" + ix]]}` }),
         ...RM.thr.map(t => el("span", { class: "thr", style: `left:${t / mx * 100}%` }))),
       el("span", { class: "bv" }, fmt(r[key], 3)));
-    bindTip(row, () => [LB(r.label), `${L("Penyesalan maksimum", "Maximum regret")} ${fmt(r[key], 3)}`, `${L("Ukuran uji", "Test size")} ${fmt(r["size_" + ix], 3)}`, `${L("Kelas", "Class")}: ${T(r["cls_" + ix])}`]);
+    bindTip(row, () => [LB(r.label), `${L("Maximum regret", "Maximum regret")} ${fmt(r[key], 3)}`, `${L("Test size", "Test size")} ${fmt(r["size_" + ix], 3)}`, `${L("Kelas", "Class")}: ${TT(r["cls_" + ix])}`]);
     return row;
   }));
 }
@@ -1205,12 +1208,12 @@ function drawDetail() {
     el("div", { class: "tbl-wrap" }, el("table", {}, el("caption", { class: "sr" }, L(`Kriteria simulasi untuk ${LB(r.label)}`, `Simulation criteria for ${LB(r.label)}`)),
       el("thead", {}, el("tr", {}, el("th", { class: "l", scope: "col" }, L("Kriteria", "Criterion")), el("th", { scope: "col" }, "Moran's I"), el("th", { scope: "col" }, "Geary's C"))),
       el("tbody", {},
-        line(L("K1 Ukuran uji", "K1 Test size"), fmt(r.size_I, 3), fmt(r.size_C, 3)),
-        line(L("K2 Daya rata-rata", "K2 Mean power"), fmt(r.pow_I, 3), fmt(r.pow_C, 3)),
-        line(L("K3 Penyesalan maksimum", "K3 Maximum regret"), fmt(r.reg_I, 3), fmt(r.reg_C, 3)),
-        line(L("K4 Daya terburuk (tingkat 0,50)", "K4 Worst-case power (level 0.50)"), fmt(r.worst_I, 3), fmt(r.worst_C, 3)),
+        line(L("K1 Test size", "K1 Test size"), fmt(r.size_I, 3), fmt(r.size_C, 3)),
+        line(L("K2 Mean power", "K2 Mean power"), fmt(r.pow_I, 3), fmt(r.pow_C, 3)),
+        line(L("K3 Maximum regret", "K3 Maximum regret"), fmt(r.reg_I, 3), fmt(r.reg_C, 3)),
+        line(L("K4 Worst-case power (tingkat 0,50)", "K4 Worst-case power (level 0.50)"), fmt(r.worst_I, 3), fmt(r.worst_C, 3)),
         el("tr", {}, el("td", { class: "l" }, L("Kelas", "Class")), el("td", {}, badge(r.cls_I)), el("td", {}, badge(r.cls_C)))))),
-    el("p", { class: "note" }, L(`Kesepakatan keputusan Moran dan Geary: ${pct(100 * r.agree)} ulangan. Penyesalan maksimum gabungan: ${fmt(r.reg_J, 3)}.`, `Moran and Geary decisions agree in ${pct(100 * r.agree)} of replications. Combined maximum regret: ${fmt(r.reg_J, 3)}.`)));
+    el("p", { class: "note" }, L(`Decision agreement Moran dan Geary: ${pct(100 * r.agree)} ulangan. Joint maximum regret: ${fmt(r.reg_J, 3)}.`, `Moran and Geary decisions agree in ${pct(100 * r.agree)} of replications. Combined maximum regret: ${fmt(r.reg_J, 3)}.`)));
 }
 
 // paper → ink-blue → ink, the same stops as SEQ_RAMP in analysis/style.R: darker means more power
@@ -1238,7 +1241,7 @@ function drawPHeat() {
     gens.forEach(gn => {
       const p = powOf(r.W, gn, lv)["pow_" + ix], isBest = Math.abs(p - best[gn]) < 1e-12;
       const c = el("div", { "data-key": r.W + "/" + gn, class: "c" + (isBest ? " best" : "") + (r.W === curW() ? " sel" : ""), style: `background:${pcol(tt(p))};color:${pink(tt(p))}` }, fmt(p, 2));
-      bindTip(c, () => [`${LB(r.label)} · ${T(RG.find(x => x.id === gn).label)}`, `${L("Daya", "Power of")} ${IXN[ix]}: ${fmt(p, 3)}`, `${L("Daya terbaik untuk pola ini", "Best power for this pattern")}: ${fmt(best[gn], 3)}`, `${L("Penyesalan", "Regret")}: ${fmt(best[gn] - p, 3)}`]);
+      bindTip(c, () => [`${LB(r.label)} · ${T(RG.find(x => x.id === gn).label)}`, `${L("Power", "Power of")} ${IXN[ix]}: ${fmt(p, 3)}`, `${L("Power terbaik untuk pola ini", "Best power for this pattern")}: ${fmt(best[gn], 3)}`, `${L("Regret", "Regret")}: ${fmt(best[gn] - p, 3)}`]);
       cells.push(c);
     });
   });
@@ -1252,22 +1255,22 @@ function drawPHeat() {
       motion(cell, [{ boxShadow: "inset 0 0 0 4px var(--geary)" }, { boxShadow: "inset 0 0 0 2px var(--geary)" }]);
     }
   }
-  $("#pheatKey").replaceChildren(el("span", {}, el("span", { class: "sw", style: `background:${pcol(0)}` }), `${L("Daya terendah", "Lowest power")} (${fmt(lo, 2)})`),
-    el("span", {}, el("span", { class: "sw", style: `background:${pcol(1)}` }), `${L("Daya tertinggi", "Highest power")} (${fmt(hi, 2)})`),
+  $("#pheatKey").replaceChildren(el("span", {}, el("span", { class: "sw", style: `background:${pcol(0)}` }), `${L("Power terendah", "Lowest power")} (${fmt(lo, 2)})`),
+    el("span", {}, el("span", { class: "sw", style: `background:${pcol(1)}` }), `${L("Power tertinggi", "Highest power")} (${fmt(hi, 2)})`),
     el("span", {}, el("span", { class: "sw", style: "box-shadow:inset 0 0 0 2px var(--geary);background:var(--surface-2)" }), L("Matriks terbaik untuk pola itu", "Best matrix for that pattern")),
-    el("span", {}, L(`Baris diurutkan dari penyesalan maksimum ${IXN[ix]} terkecil.`, `Rows sorted by smallest maximum regret of ${IXN[ix]}.`)));
+    el("span", {}, L(`Baris diurutkan dari maximum regret ${IXN[ix]} terkecil.`, `Rows sorted by smallest maximum regret of ${IXN[ix]}.`)));
 }
 
 function drawMult() {
   const ix = rstate.ix, r = critOf(curW()), lv = RM.levels;
-  $("#multTitle").textContent = L(`Kurva daya ${LB(r.label)} dibanding matriks terbaik (${IXN[ix]})`, `Power curves of ${LB(r.label)} against the best matrix (${IXN[ix]})`);
+  $("#multTitle").textContent = L(`Kurva power ${LB(r.label)} dibanding matriks terbaik (${IXN[ix]})`, `Power curves of ${LB(r.label)} against the best matrix (${IXN[ix]})`);
   $("#multKey").replaceChildren(el("span", {}, el("span", { class: "sw", style: "background:var(--accent)" }), LB(r.label)),
     el("span", {}, el("span", { style: "display:inline-block;width:16px;border-top:1.6px dashed var(--faint)" }), L("Matriks terbaik untuk pola itu", "Best matrix for that pattern")));
   const mult = $("#mult");
   const previous = [...mult.querySelectorAll(".selected-power")].map(path => path.getAttribute("d"));
   mult.replaceChildren(...RG.map(gr => {
     const W = 220, H = 150, ML = 30, R = 14, MT = 8, B = 24, X = x => ML + (x - 0.3) / 0.6 * (W - ML - R), Y = y => MT + (1 - y) * (H - MT - B);
-    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": L(`Kurva daya pada ${T(gr.label)}`, `Power curve for ${T(gr.label)}`) });
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": L(`Kurva power pada ${T(gr.label)}`, `Power curve for ${T(gr.label)}`) });
     const ax = sv("g", { class: "axis" });
     [0, 0.5, 1].forEach(t => { ax.append(sv("line", { class: "gridline", x1: ML, x2: W - R, y1: Y(t), y2: Y(t) }));
       const tx = sv("text", { x: ML - 5, y: Y(t) + 4, "text-anchor": "end" }); tx.textContent = fmt(t, 1); ax.append(tx); });
@@ -1277,7 +1280,7 @@ function drawMult() {
     const bp = lv.map(t => [t, bestOf(gr.id, t, ix)]), sp = lv.map(t => [t, powOf(r.W, gr.id, t)["pow_" + ix]]);
     path(bp, "var(--faint)", 1.6, "4 3"); path(sp, "var(--accent)", 2.2);
     sp.forEach((p, i) => { const c = sv("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.4, fill: "var(--accent)" });
-      bindTip(c, () => [T(gr.label), `${L("Tingkat", "Level")} ${fmt(p[0], 2)}`, `${L("Daya", "Power of")} ${LB(r.label)}: ${fmt(p[1], 3)}`, `${L("Daya terbaik", "Best power")}: ${fmt(bp[i][1], 3)}`]); svg.append(c); });
+      bindTip(c, () => [T(gr.label), `${L("Tingkat", "Level")} ${fmt(p[0], 2)}`, `${L("Power", "Power of")} ${LB(r.label)}: ${fmt(p[1], 3)}`, `${L("Power terbaik", "Best power")}: ${fmt(bp[i][1], 3)}`]); svg.append(c); });
     return el("div", {}, el("h4", {}, T(gr.label)), svg);
   }));
   if (mult.offsetWidth) mult.querySelectorAll(".selected-power").forEach((path, i) => {
