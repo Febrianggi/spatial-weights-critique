@@ -228,3 +228,10 @@ Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul 
 - Dashboard: tab Metode kini memuat panel buka-tutup Glosarium istilah, Kamus data, dan Referensi (17 rujukan dengan DOI), dan tabel desain simulasi dikelompokkan ke tiga panel yang sama. `tests/test_html_dashboard.py` mengikuti label tombol baru.
 - Dokumen berpasangan: `docs/CHANGELOG.en.md`, `docs/DEPLOYMENT.en.md` dan `.id.md`, `docs/AI_USE.en.md` dan `.id.md`, `data/geoda_sal/README.id.md`.
 - `slides/Columbus_Spatial_Weights.id.pptx` dan `.en.pptx`: slide presentasi dua bahasa, dengan tautan dari setiap sumber di footer ke berkas di repositori dan ke dashboard.
+
+## 4 Desember 2026 · Tombol bahasa mengambang, animasi, dan tautan matriks
+
+- Tombol EN / ID di dashboard kini berada di ujung kanan bilah tab yang menempel saat menggulir; di ponsel tombol itu mengambang di kanan bawah. Urutan keyboard: judul, Laporan penelitian, tab, lalu EN dan ID.
+- Animasi saat tab dibuka, mengikuti dashboard biomass-paradox: peta terisi dari pusat kota ke luar, garis dan titik grafik sensitivitas serta kurva power tersapu dari kiri ke kanan, batang maximum regret tumbuh, sel heatmap power dan baris tabel muncul berurutan. Semua animasi mati bila preferensi kurangi gerakan aktif.
+- Alamat dashboard menyimpan matriks terpilih (`&w=`), termasuk pada tautan EN / ID, sehingga tautan yang disalin membuka tampilan yang sama. Matriks bawaan tidak menambah parameter.
+- Slide ID dan EN mendapat dua slide baru setelah slide Simulasi: "Lima cara membangkitkan pola" (rumus G1–G5 dan parameter kekuatan hasil kalibrasi dari `output/simulasi/S02a_kalibrasi_kekuatan.csv`, serta penempatan nilai CRIME menurut peringkat) dan "Dari kalibrasi sampai maximum regret" (kalibrasi, replikasi, pengujian, dan ukuran). Total 16 slide.

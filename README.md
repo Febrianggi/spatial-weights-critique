@@ -40,7 +40,7 @@ This project measures how far the results move when only the definition of neigh
 
 ## How to read the dashboard
 
-Open `dashboard_html/index.html` (or serve the repository root locally; see **How to run locally and reproduce** below). English is the default; use the **EN / ID** toggle in the header or append `?lang=id` to switch to Bahasa Indonesia. A single weights-matrix selector in the toolbar updates every analytical view simultaneously (it hides automatically on **Methods**).
+Open `dashboard_html/index.html` (or serve the repository root locally; see **How to run locally and reproduce** below). English is the default; use the **EN / ID** switch at the right end of the tab bar (it stays in view while scrolling; on phones it floats at the bottom right) or append `?lang=id` to switch to Bahasa Indonesia. A single weights-matrix selector in the toolbar updates every analytical view simultaneously (it hides automatically on **Methods**). The page address keeps the chosen matrix (for example `?lang=en&w=knn6_B#simulation`), so a copied link reopens the same view. The **Methods** tab holds the **Glossary of terms**, **Data dictionary**, and **References** panels.
 
 | Tab | What it shows | How to use it |
 |---|---|---|

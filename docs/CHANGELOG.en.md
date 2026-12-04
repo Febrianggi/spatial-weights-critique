@@ -228,3 +228,10 @@ Febri's choice: **A** (house and sedan illustration) for the landing page and re
 - Dashboard: the Methods tab now has collapsible Glossary, Data dictionary, and References panels (17 references with DOIs), and the simulation design tables are grouped into three panels of the same kind. `tests/test_html_dashboard.py` follows the new button labels.
 - Paired documents: `docs/CHANGELOG.en.md`, `docs/DEPLOYMENT.en.md` and `.id.md`, `docs/AI_USE.en.md` and `.id.md`, `data/geoda_sal/README.id.md`.
 - `slides/Columbus_Spatial_Weights.id.pptx` and `.en.pptx`: bilingual presentation slides, with every source in the footers linked to the file in the repository and to the dashboard.
+
+## 4 December 2026 · Floating language switch, motion, and matrix links
+
+- The dashboard's EN / ID switch now sits at the right end of the sticky tab bar; on phones it floats at the bottom right. Keyboard order: title, Research report, tabs, then EN and ID.
+- Motion when a tab opens, following the biomass-paradox dashboard: maps fill in from the city centre outwards, sensitivity lines and points and the power curves sweep in from left to right, maximum regret bars grow, power heatmap cells and table rows appear in sequence. All motion is off when the reduced-motion preference is on.
+- The dashboard address keeps the selected matrix (`&w=`), including in the EN / ID links, so a copied link reopens the same view. The default matrix adds no parameter.
+- The ID and EN slides gain two slides after the Simulation slide: "Five ways to generate a pattern" (G1–G5 formulas and the calibrated strength parameters from `output/simulasi/S02a_kalibrasi_kekuatan.csv`, plus the rank placement of the CRIME values) and "From calibration to maximum regret" (calibration, replication, testing, and measures). 16 slides in total.

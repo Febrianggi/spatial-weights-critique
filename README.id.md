@@ -40,7 +40,7 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 
 ## Cara membaca dashboard
 
-Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama repositori; lihat bagian **Cara menjalankan di lokal dan reproduksi** di bawah). Bahasa Inggris adalah bawaan; gunakan tombol **EN / ID** di header atau tambahkan `?lang=id` untuk bahasa Indonesia. Satu pemilih matriks bobot di bilah kontrol menyinkronkan seluruh tab analitis secara otomatis (disembunyikan pada tab **Metode**).
+Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama repositori; lihat bagian **Cara menjalankan di lokal dan reproduksi** di bawah). Bahasa Inggris adalah bawaan; gunakan tombol **EN / ID** di ujung kanan bilah tab (tetap terlihat saat menggulir; di ponsel mengambang di kanan bawah) atau tambahkan `?lang=id` untuk bahasa Indonesia. Satu pemilih matriks bobot di bilah kontrol menyinkronkan seluruh tab analitis secara otomatis (disembunyikan pada tab **Metode**). Alamat halaman menyimpan matriks yang dipilih (misalnya `?lang=id&w=knn6_B#simulation`), sehingga tautan yang disalin membuka tampilan yang sama. Tab **Metode** memuat panel **Glosarium istilah**, **Kamus data (GeoDa Columbus 1980)**, dan **Referensi**.
 
 | Tab | Isi utama | Cara memakai |
 |---|---|---|

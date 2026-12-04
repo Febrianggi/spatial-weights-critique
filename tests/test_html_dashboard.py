@@ -218,9 +218,10 @@ with sync_playwright() as p:
     # Keyboard navigation, direct links, history and language continuity.
     page.goto(url)
     page.focus("#home-link")
-    for want in ["lnEn", "lnId", "lnRep", "tab-compare"]:
+    for want in ["lnRep", "tab-compare", "lnEn", "lnId"]:
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.id") == want
+    page.focus("#tab-compare")
     page.keyboard.press("ArrowRight")
     assert page.locator("#panel-maps").is_visible()
     page.keyboard.press("End")
