@@ -1,252 +1,409 @@
-# Ringkasan perubahan versi 2 dan hasil pengujian
+# Catatan Perubahan
 
-[English](CHANGELOG.en.md)
+[English](CHANGELOG.en.md) · **Bahasa Indonesia**
 
-## 1. Audit metodologi
+Riwayat perubahan per commit beserta daftar berkas yang berubah di repositori ini (terbaru di atas).
 
-| Temuan | Tindakan | Dampak |
-|---|---|---|
-| `localmoran_perm`, `localC_perm`, dan `localG_perm` (spdep 1.3) secara default mengambil sampel tetangga **dengan pengembalian** (`no_repeat_in_row = FALSE`), bukan conditional permutation Anselin (1995) | Semua uji lokal kini memakai `no_repeat_in_row = TRUE`, dan conditional permutation ditulis ulang tanpa spdep sebagai verifikasi | Pada Queen·W: CRIME ber-FDR 0 → 4. Total CRIME pada 32 W: 174 → 416 |
-| Temuan v1 "CRIME signifikan global tanpa cluster LISA setelah FDR" | Dikoreksi di Bagian 9.5 | Temuan itu artefak dari default spdep. Pembahasan kini menjelaskan hubungan global–lokal yang sebenarnya, termasuk lompatan keputusan BH (KNN k=4: 0, k=5: 18 wilayah) |
-| I dan C belum diverifikasi secara independen | Dihitung ulang dengan aljabar matriks pada 32 matriks bobot | Selisih maksimum 1.11e-16 (I) dan 4.44e-16 (C) |
-| Permutation test global belum diverifikasi | Ditulis ulang tanpa spdep (Queen·W, CRIME) | Selisih p berada dalam batas error Monte Carlo |
-| Ketidakpastian Monte Carlo pada p-value tidak dilaporkan | Ditambahkan SE dan IK 95% untuk setiap p, plus penanda kasus di batas α | Ketidakpastian Monte Carlo dan status batas α kini tercatat untuk setiap spesifikasi |
-| Selisih z tidak punya batas noise | Batas noise empiris dari pasangan KNN B/W (I dan C identik, z berbeda hanya karena permutasi) | Selisih z di bawah batas noise tidak ditafsirkan sebagai efek nyata |
-| Risiko *specification searching* tidak dibahas | Tabel rentang p antar-W (Bagian 5.3) | Rentang p-value, effect size, dan peta lokal antar-32 W kini dilaporkan eksplisit |
-| Rasio audit permutasi memakai SE tunggal | Diganti √2·SE (dua estimasi Monte Carlo) | Rasio maksimum berada dalam batas konsistensi Monte Carlo |
+Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti nama
 
-## 2. Analisis sensitivitas
+## `5a856ed` · 2026-12-04 — Menambahkan tampilan regret dengan pengalih Moran dan Geary pada heatmap simulasi serta menebalkan garis matriks terbaik
 
-* **Dihapus:** uji binomial atas perbandingan kriteria yang tidak independen dan semua ukuran relatif terhadap |z| (meledak saat z ≈ 0).
-* **Dipisah menjadi tiga jenis:**
-  * **numerik:** effect size ES = I − E(I) dan 1 − C, deterministik;
-  * **inferensial:** z, kesimpulan, perubahan terhadap acuan, kasus di batas α;
-  * **lokal:** jumlah wilayah ber-FDR, % kelas sama, kappa, Jaccard.
-* **Semua ukuran absolut.** Kemiringan terhadap k dan d dalam satuan aslinya.
-* **Perbandingan Moran vs Geary kini deskriptif.** Per dimensi dan dua skala, dengan ambang setara yang dinyatakan eksplisit, tanpa p-value.
-* **Efek standardisasi dijelaskan secara mekanis.** Efeknya nol pada KNN dan berkorelasi dengan CV jumlah bobot per baris (Spearman ρ ≈ 0,96).
-* **Jackknife dan uji peringkat** kini melaporkan ΔES dan Δz absolut, serta jumlah W yang signifikan sebelum dan sesudah transformasi peringkat.
+- **Ringkasan:** Menambahkan pengalih Indeks (Moran's I / Geary's C) dan Tampilkan (Power / Regret) beserta kolom Maks (20 skenario) di heatmap simulasi, menebalkan garis tepi matriks terbaik menjadi 4 px, memperbarui `dashboard_html/template.html` dan `index.html`, menambah 192 pemeriksaan pada `tests/test_html_dashboard.py` (total 650), dan memperbarui kedua catatan perubahan.
+- **Berkas berubah (5):**
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `M` `tests/test_html_dashboard.py`
 
-## 3. Validasi dataset dan bobot
+## `92e8de0` · 2026-12-04 — Menambahkan pilihan kolom simulasi Moran's I atau Geary's C pada tabel matriks
 
-* **Sumber utama** kini berkas GeoDa/SAL (`data/geoda_sal/`, dari `libpysal` di PyPI, diambil sebagai data saja). Kesetaraannya dengan spData terbukti: selisih 20 atribut = 0, dan 1.196 verteks identik. Tabel ketik-ulang Anselin juga identik.
-* **Queen dari geometri identik dengan `columbus.gal` GeoDa.** Matriks asli Anselin (`col.gal.nb`) berbeda pada 3 pasangan (POLYID 5–16, 25–30, 31–39). Dampaknya pada I dan C dilaporkan.
-* **Tabel justifikasi dan risiko** untuk tiap keluarga bobot (Queen/Rook/KNN/distance band/IDW, B vs W).
-* **Satuan jarak:** invariansi terhadap skala terbukti numerik (~1e-15). Pilihan titik pusat (centroid geometri vs titik X/Y Anselin) terbukti tidak netral untuk KNN (88–94% tetangga sama).
+- **Ringkasan:** Menambahkan pengalih kolom simulasi (Moran's I / Geary's C) pada tabel 32 matriks sambil mempertahankan urutan aktif dan unduhan CSV lengkap, memperbarui `dashboard_html/template.html` dan `index.html`, menambah 32 pemeriksaan pada `tests/test_html_dashboard.py` (total 458), dan memperbarui kedua catatan perubahan.
+- **Berkas berubah (5):**
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `M` `tests/test_html_dashboard.py`
 
-## 4. Pembahasan
+## `808bbb5` · 2026-12-04 — Menambahkan CSV kamus data dwibahasa dan menautkannya dari README serta dashboard
 
-Ditulis ulang dengan koreksi terbuka atas temuan CRIME dari v1, perbandingan sensitivitas Moran's I vs Geary's C, pengaruh wilayah (jackknife dan transformasi peringkat), serta implikasi metodologis baru (periksa default perangkat lunak, laporkan ketidakpastian Monte Carlo).
+- **Ringkasan:** Menambahkan `data/geoda_sal/data_dictionary.csv` (22 baris mencakup 20 variabel, shapefile, dan berkas GAL) serta menautkannya dari `dashboard_html/template.html`, `dashboard_html/index.html`, `README.md`, `README.id.md`, `data/geoda_sal/README*.md`, dan kedua catatan perubahan.
+- **Berkas berubah (9):**
+  - `M` `README.id.md`
+  - `M` `README.md`
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `data/geoda_sal/README.id.md`
+  - `M` `data/geoda_sal/README.md`
+  - `A` `data/geoda_sal/data_dictionary.csv`
+  - `M` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
 
-## 5. Dashboard
+## `853b21d` · 2026-12-04 — Menampilkan tautan slide berwarna hitam dan mencantumkan alamat dashboard serta repositori
 
-* **Fitur v1 dipertahankan:** filter, peta, kurva, heatmap, tabel, dan ekspor.
-* **Kartu hasil** kini menampilkan effect size, IK 95% Monte Carlo p, dan penanda batas α.
-* **Ringkasan sensitivitas** diganti empat tabel: numerik, inferensial, outlier/standardisasi, dan perbandingan per dimensi.
-* **Perbaikan Shiny:** pembuatan tabel ringkasan (bug yang ditemukan uji).
+- **Ringkasan:** Mengatur warna tautan menjadi hitam bergaris bawah pada `slides/Columbus_Spatial_Weights.en.pptx` dan `.id.pptx`, mencantumkan URL langsung dashboard dan repositori pada slide Sumber, serta memperbarui kedua catatan perubahan.
+- **Berkas berubah (4):**
+  - `M` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `M` `slides/Columbus_Spatial_Weights.en.pptx`
+  - `M` `slides/Columbus_Spatial_Weights.id.pptx`
 
-## 6. Hasil pengujian (semua dijalankan pada keluaran final)
+## `46be463` · 2026-12-04 — Memindahkan pengalih bahasa ke bilah tab lengket, menambah animasi muncul dan tautan matriks, serta memperluas slide
 
-| Uji | Hasil |
-|---|---|
-| Knit Rmd dari folder keluaran kosong | Berhasil, seluruh CSV, PNG, RDS, JSON, laporan HTML |
-| Reproduksibilitas: knit kedua yang independen, dibandingkan dengan yang pertama | CSV, JSON (di luar stempel waktu), dan PNG identik byte per byte |
-| `tests/validate_outputs.R` | Validasi keluaran lolos tanpa galat |
-| Dashboard HTML (Playwright + Chrome) | OK: pemeriksaan kartu cocok dengan CSV, konsol bersih, mobile tanpa overflow, target sentuh >= 44px |
-| Audit LISA: mean(Iᵢ) = I global | 1.11e-16 |
-| Audit LISA: conditional permutation sendiri vs spdep | Klasifikasi signifikan p mentah sama di seluruh wilayah CRIME |
+- **Ringkasan:** Menempatkan pengalih EN/ID pada bilah tab lengket (menyimpan state `?lang=` dan `&w=` di URL), menambahkan animasi kemunculan beserta dukungan reduced-motion di `dashboard_html/`, menambahkan dua slide simulasi (total 16 slide) pada `.pptx`, serta memperbarui README dan catatan perubahan.
+- **Berkas berubah (9):**
+  - `M` `README.id.md`
+  - `M` `README.md`
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `M` `slides/Columbus_Spatial_Weights.en.pptx`
+  - `M` `slides/Columbus_Spatial_Weights.id.pptx`
+  - `M` `tests/test_html_dashboard.py`
 
-Log lengkap ada di `tests/logs/`.
+## `628b41e` · 2026-12-04 — Menyeragamkan istilah teknis bahasa Inggris pada teks Indonesia, menambah panel referensi, dokumen, dan slide dwibahasa
 
-## Revisi dosen (17 November 2026): simulasi robustness matriks bobot untuk CRIME
+- **Ringkasan:** Menyelaraskan istilah teknis pada teks Indonesia di dashboard, laporan (`Columbus_Spatial_Analysis.Rmd`, `analysis/report_helpers.R`, HTML hasil knit), dan dokumentasi; menambahkan panel Glosarium, Kamus data, dan Referensi; menyusun pasangan dokumen dwibahasa (`docs/AI_USE.*.md`, `docs/DEPLOYMENT.*.md`, `docs/CHANGELOG.en.md`, `data/geoda_sal/README.id.md`) dan slide `.pptx` dwibahasa; serta memperbarui `tests/test_html_dashboard.py`.
+- **Berkas berubah (18):**
+  - `M` `Columbus_Spatial_Analysis.Rmd`
+  - `M` `README.id.md`
+  - `M` `README.md`
+  - `M` `analysis/report_helpers.R`
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `A` `data/geoda_sal/README.id.md`
+  - `M` `data/geoda_sal/README.md`
+  - `R` `docs/AI_USE.md` -> `docs/AI_USE.en.md`
+  - `A` `docs/AI_USE.id.md`
+  - `A` `docs/CHANGELOG.en.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `R` `docs/DEPLOYMENT.md` -> `docs/DEPLOYMENT.en.md`
+  - `A` `docs/DEPLOYMENT.id.md`
+  - `M` `reports/Columbus_Spatial_Analysis.html`
+  - `A` `slides/Columbus_Spatial_Weights.en.pptx`
+  - `A` `slides/Columbus_Spatial_Weights.id.pptx`
+  - `M` `tests/test_html_dashboard.py`
 
-Bab baru **10** di laporan, kode di `sim_crime_child.Rmd` (dipanggil Rmd utama sebagai *child*), hasil di `output/simulasi/`. Seluruh CSV CRIME tetap identik byte per byte setelah render ulang.
+## `253dadf` · 2026-12-04 — Menyeragamkan istilah simulasi bahasa Inggris pada dashboard Indonesia
 
-**Diagonal atau letak (uji komputasi, `S01`).**
+- **Ringkasan:** Memperbarui label bahasa Indonesia pada `dashboard_html/template.html`, `dashboard_html/index.html`, `README.id.md`, dan `docs/CHANGELOG.id.md` agar memakai istilah simulasi standar (`maximum regret`, `power`, `test size`, `Robust`, `Intermediate`, `Sensitive`).
+- **Berkas berubah (4):**
+  - `M` `README.id.md`
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `docs/CHANGELOG.id.md`
 
-* Label wilayah tidak berpengaruh: x dan W diurutkan ulang bersamaan, selisih maksimum 2,2e-16.
-* Letak menentukan hasil: tetangga Queen diacak (jumlah tetangga tetap), Moran's I CRIME turun dari 0,515 ke rata-rata −0,025, setara E(I).
-* Diagonal harus nol: w_ii = 1 menaikkan Moran's I dari 0,515 ke 0,599. Pembilang Geary tidak berubah, nilainya hanya berubah lewat S0 (0,592 → 0,490).
-* Simetrisasi (W + W')/2 dan skala c·W tidak mengubah hasil.
+## `d2cc4c5` · 2026-12-04 — Menambahkan tabel konteks lokasi cluster High-High, rincian lisensi data, dan pernyataan penggunaan AI
 
-**Desain simulasi.**
+- **Ringkasan:** Menambahkan `analysis/lisa_context.R` yang menghasilkan `output/csv/27_konteks_wilayah_hh.csv`, menambahkan `docs/AI_USE.md`, mendokumentasikan temuan lokasi cluster dan ketentuan lisensi data di kedua README, serta memperbarui `docs/CHANGELOG.id.md`.
+- **Berkas berubah (6):**
+  - `M` `README.id.md`
+  - `M` `README.md`
+  - `A` `analysis/lisa_context.R`
+  - `A` `docs/AI_USE.md`
+  - `M` `docs/CHANGELOG.id.md`
+  - `A` `output/csv/27_konteks_wilayah_hh.csv`
 
-* Nilai CRIME asli disusun ulang menurut 5 pola yang diketahui: SAR Queen, SAR k = 4, SAR pita 1,10, geostatistik eksponensial, dan tren radial.
-* Kekuatan pola dikalibrasi agar power matriks terbaik mencapai 0,30, 0,50, 0,70, dan 0,90.
-* Jumlah ulangan: 5.000 untuk skenario nol dan 1.000 per skenario. Total 1,6 juta uji.
-* Kriteria K1–K5 dan batas klasifikasi (0,15 dan 0,30) ditetapkan sebelum simulasi.
-* Versi awal memakai SAR 1/d · W dan ρ yang sama untuk semua pembangkit. Pembangkit itu hampir tak terdeteksi, sehingga diganti. Batas klasifikasi tidak diubah.
+## `ecbcfd0` · 2026-12-02 — Membatasi seluruh analisis, keluaran, laporan, dashboard, dan dokumentasi khusus pada variabel CRIME
 
-**Uji komputasi simulasi (`S03`, `S04`).**
+- **Ringkasan:** Memfokuskan `analysis/core.Rmd`, seluruh keluaran CSV/PNG/JSON/RDS, `Columbus_Spatial_Analysis.Rmd`, laporan HTML, dashboard HTML/template, README, catatan perubahan, dan uji validasi (`tests/validate_outputs.R`) khusus pada variabel `CRIME` dengan tetap mempertahankan data mentah `data/geoda_sal/` secara utuh.
+<details>
+<summary>Berkas berubah (78)</summary>
 
-* Sebaran data simulasi sama persis dengan CRIME.
-* Rata-rata I naik monoton terhadap kekuatan pola.
-* Hasil identik bila dijalankan ulang dengan seed yang sama.
-* Keputusan uji analitik sama dengan permutation test 999 kali pada 98% kasus (median).
-* Test size ke-32 matriks berada di 0,044–0,056.
+- `M` `Columbus_Spatial_Analysis.Rmd`
+- `M` `README.id.md`
+- `M` `README.md`
+- `M` `analysis/core.Rmd`
+- `M` `analysis/simulation.Rmd`
+- `M` `dashboard_html/index.html`
+- `M` `dashboard_html/template.html`
+- `M` `docs/CHANGELOG.id.md`
+- `M` `output/csv/01_validasi_data.csv`
+- `M` `output/csv/01b_kesetaraan_geoda_spdata.csv`
+- `M` `output/csv/03_statistik_deskriptif.csv`
+- `M` `output/csv/04c_moran_geary_kontiguitas_anselin.csv`
+- `M` `output/csv/04d_uji_satuan_dan_centroid.csv`
+- `M` `output/csv/04e_knn_centroid_vs_titik_anselin.csv`
+- `M` `output/csv/05_global_moran_geary_semua_spesifikasi.csv`
+- `M` `output/csv/05b_audit_metodologi.csv`
+- `M` `output/csv/05c_audit_permutasi_independen.csv`
+- `M` `output/csv/05d_risiko_specification_searching.csv`
+- `M` `output/csv/06_sensitivitas_numerik.csv`
+- `M` `output/csv/07_sensitivitas_inferensial.csv`
+- `M` `output/csv/07b_sensitivitas_per_keluarga.csv`
+- `M` `output/csv/08b_kemiringan_respons_k_dan_jarak.csv`
+- `M` `output/csv/09_efek_standardisasi_pasangan.csv`
+- `M` `output/csv/10_efek_standardisasi_ringkasan.csv`
+- `M` `output/csv/10b_efek_standardisasi_vs_keragaman_tetangga.csv`
+- `M` `output/csv/11_kesepakatan_moran_geary.csv`
+- `M` `output/csv/12_kesepakatan_ringkasan.csv`
+- `M` `output/csv/13_jackknife_detail.csv`
+- `M` `output/csv/14_jackknife_ringkasan.csv`
+- `M` `output/csv/15_transformasi_peringkat_detail.csv`
+- `M` `output/csv/16_transformasi_peringkat_ringkasan.csv`
+- `M` `output/csv/17_perbandingan_sensitivitas_moran_geary.csv`
+- `M` `output/csv/18_perbandingan_sensitivitas_hitungan.csv`
+- `M` `output/csv/19_lisa_semua_spesifikasi.csv`
+- `M` `output/csv/19b_audit_lisa.csv`
+- `M` `output/csv/19c_audit_lisa_detail.csv`
+- `M` `output/csv/19f_lisa_permutasi_v1_vs_v2.csv`
+- `M` `output/csv/20_lisa_ringkasan_per_spesifikasi.csv`
+- `M` `output/csv/20b_sensitivitas_lokal.csv`
+- `M` `output/csv/21_lisa_stabilitas_per_wilayah.csv`
+- `M` `output/csv/22_local_geary_dan_gistar_queen.csv`
+- `M` `output/csv/23_perbandingan_lisa_gistar_localgeary.csv`
+- `M` `output/csv/24_konsistensi_global_lokal.csv`
+- `M` `output/csv/25_konsistensi_global_lokal_ringkasan.csv`
+- `D` `output/csv/26_dekomposisi_kontribusi_outlier.csv`
+- `M` `output/json/columbus_results.json`
+- `D` `output/png/01_choropleth_6_variabel.png`
+- `A` `output/png/01_choropleth_crime.png`
+- `D` `output/png/02_histogram_6_variabel.png`
+- `A` `output/png/02_histogram_crime.png`
+- `M` `output/png/03_graf_ketetanggaan.png`
+- `M` `output/png/04_kepadatan_ketetanggaan.png`
+- `M` `output/png/05_matriks_bobot_heatmap.png`
+- `M` `output/png/06_global_z_semua_spesifikasi.png`
+- `M` `output/png/07_kurva_sensitivitas_z.png`
+- `M` `output/png/08_kurva_sensitivitas_ukuran_efek.png`
+- `M` `output/png/09_agreement_heatmap.png`
+- `M` `output/png/10_scatter_z_moran_vs_geary.png`
+- `M` `output/png/11_jackknife_influence.png`
+- `M` `output/png/12_perbandingan_sensitivitas_moran_geary.png`
+- `M` `output/png/13_lisa_cluster_map_acuan_fdr.png`
+- `M` `output/png/14_lisa_cluster_map_acuan_pmentah.png`
+- `M` `output/png/15_lisa_significance_map_acuan.png`
+- `M` `output/png/16_lisa_stabilitas_vs_acuan.png`
+- `M` `output/png/17_lisa_kelas_per_wilayah_CRIME.png`
+- `M` `output/png/18_getis_ord_gistar_queen.png`
+- `M` `output/png/19_local_geary_queen.png`
+- `M` `output/png/20_moran_scatterplot_acuan.png`
+- `M` `output/rds/columbus_results.rds`
+- `M` `output/rds/simulasi_crime.rds`
+- `M` `output/rds/weights_listw.rds`
+- `M` `output/simulasi/S02_hasil_simulasi_lengkap.csv`
+- `M` `output/simulasi/S05_ukuran_uji.png`
+- `M` `output/simulasi/S07_daya_tingkat050.png`
+- `M` `output/simulasi/S08_kurva_daya.png`
+- `M` `output/simulasi/simulasi_crime.json`
+- `M` `reports/Columbus_Spatial_Analysis.html`
+- `M` `tests/validate_outputs.R`
 
-**Hasil (Moran's I).**
+</details>
 
-* Robust: 1/d · W dan 1/d · mentah.
-* Sensitif: k = 2 (B/W), d ≤ 1,35 · B, d ≤ 1,65 (B/W), dan 1/d² · mentah.
-* 24 matriks lainnya menengah, termasuk Queen · W (maximum regret 0,228).
-* Rekomendasi bila tidak ada informasi: **1/d · W** (maximum regret 0,122).
-* Untuk Geary's C: k = 6. Untuk kedua indeks sekaligus, tiga teratas hampir setara: 1/d · W, d ≤ 0,90 · W, dan k = 6 · B.
+## `2d1e908` · 2026-11-30 — Membersihkan kode CSS/JS/R tak terpakai, menerjemahkan komentar internal ke Inggris, dan menyelaraskan aset dashboard/laporan
 
-**Pengujian ulang.** `tests/validate_outputs.R`: 100 lolos, 0 gagal. Hasil simulasi dari render utama identik dengan render bab secara terpisah.
+- **Ringkasan:** Menghapus kode CSS, JS, dan R yang tidak terpakai, menerjemahkan komentar R internal ke bahasa Inggris pada `analysis/`, `Columbus_Spatial_Analysis.Rmd`, `dashboard_html/`, `report_assets/`, dan `tests/`, serta memperbarui `docs/DEPLOYMENT.md` dan `README*.md`.
+- **Berkas berubah (12):**
+  - `M` `Columbus_Spatial_Analysis.Rmd`
+  - `M` `analysis/core.Rmd`
+  - `M` `analysis/report_helpers.R`
+  - `M` `analysis/simulation.Rmd`
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `docs/DEPLOYMENT.md`
+  - `M` `report_assets/report.css`
+  - `M` `reports/Columbus_Spatial_Analysis.html`
+  - `M` `tests/check_reproducibility.R`
+  - `M` `tests/test_html_dashboard.py`
+  - `M` `tests/validate_outputs.R`
 
-## Dashboard revisi (17 November 2026, malam)
+## `750b864` · 2026-11-26 — Memperluas panduan tab dashboard dan menambahkan petunjuk server lokal di README
 
-* **Kedua dashboard kini punya dua tampilan:** *Analisis utama* (semua fitur sebelumnya, tidak ada yang dihapus) dan *Revisi: simulasi CRIME*.
-* **Isi tampilan revisi:**
-  * rekomendasi matriks bila tidak ada informasi (1/d · W) beserta test size, power, dan regretnya;
-  * pilihan terbaik untuk Geary dan untuk kedua indeks;
-  * posisi Queen · W;
-  * histogram uji "letak" dan daftar uji komputasi U1–U7;
-  * papan klasifikasi robust/menengah/sensitif untuk Moran dan Geary;
-  * grafik maximum regret dengan batas 0,15 dan 0,30;
-  * rincian kriteria per matriks;
-  * heatmap power 32 matriks × 5 pola per tingkat kekuatan;
-  * kurva power matriks terpilih dibanding matriks terbaik;
-  * tabel desain, kriteria, kalibrasi, pemeriksaan mesin simulasi, dan kepekaan aturan.
-* **Sumber data dashboard:** bab revisi kini mengekspor `output/rds/simulasi_crime.rds` dan `output/simulasi/simulasi_crime.json`, lalu menyematkan JSON itu ke `dashboard_html/index.html`. Dashboard tidak menghitung ulang apa pun.
-* **Gaya visual baru untuk keduanya:**
-  * font Inter (SIL OFL) dengan angka tabular;
-  * latar abu-abu terang dan panel putih dengan radius bertingkat;
-  * satu aksen biru untuk pilihan dan fokus;
-  * tab tampilan dengan pola ARIA (panah kiri/kanan);
-  * heatmap power dengan kontras teks minimal 4,78:1;
-  * target sentuh minimal 44 px.
-* **Pengujian:**
-  * `tests/test_html_dashboard.py` kini juga memeriksa tampilan revisi: 64 nilai regret dan 320 sel power dicocokkan dengan CSV simulasi, klasifikasi, keyboard, dan layar 390 px;
-  * `tests/test_shiny_browser.py` memeriksa tab revisi;
-  * `tests/test_shiny.R` tetap lolos (192 konfigurasi).
+- **Ringkasan:** Menambahkan panduan membaca tiap tab dashboard dan langkah menjalankan server HTTP lokal pada `README.md` dan `README.id.md`.
+- **Berkas berubah (2):**
+  - `M` `README.id.md`
+  - `M` `README.md`
 
-## Dashboard satu halaman khusus CRIME (17 November 2026, malam)
+## `70b57eb` · 2026-11-21 — Memperbaiki event klik ganda pada tombol matriks rekomendasi dan penyesuaian animasi pada pengujian
 
-* **Satu halaman, tanpa tab.** Analisis data asli dan simulasi kini satu alur:
-  1. matriks yang disarankan;
-  2. hasil matriks terpilih;
-  3. peta CRIME dan cluster lokal;
-  4. sensitivitas pada data asli;
-  5. matriks robust dan sensitif;
-  6. power menurut pola;
-  7. diagonal atau letak;
-  8. tabel 32 matriks;
-  9. ringkasan;
-  10. desain simulasi.
-* **Khusus CRIME.** Dashboard berfokus pada satu variabel (`CRIME`).
-* **Satu pilihan matriks untuk semuanya.** Toolbar mengendalikan kartu hasil, peta, sorotan di grafik simulasi, dan rincian kriteria. Klik matriks di bagian simulasi atau di tabel juga mengubah toolbar. Tombol baru di toolbar menampilkan matriks yang disarankan (1/d · W).
-* **Data asli dan simulasi saling melengkapi.** Kartu hasil menampilkan kelas robustness dan regret matriks terpilih. Tabel 32 matriks punya kolom kelas simulasi dan regret.
-* **Tema gelap ala ruang kendali.**
-  * satu aksen kuning garis polisi untuk pilihan dan fokus;
-  * pita "POLICE LINE · DILARANG MELINTAS";
-  * header berupa barisan foto tahanan dengan bagan tinggi badan, papan nama berisi POLYID dan nilai CRIME dari 4 hot spot LISA (Queen · W, FDR 5%);
-  * garis kapur TKP;
-  * siluet detektif, garis kapur, dan kaca pembesar yang tersebar acak di latar setiap kali halaman dibuka.
-  Semua siluet digambar sendiri dalam SVG; gambar contoh bertanda air stok tidak dipakai. Kontras teks minimal 4,72:1 (WCAG AA).
-* **Pengujian:**
-  * `tests/test_html_dashboard.py`: 426 pemeriksaan angka cocok dengan CSV, termasuk barisan hot spot dan sinkronisasi pilihan;
-  * `tests/test_shiny.R`: 32 konfigurasi CRIME, termasuk panel dan kolom simulasi;
-  * `tests/test_shiny_browser.py`: lolos;
-  * `tests/validate_outputs.R`: 102 lolos.
+- **Ringkasan:** Menghapus event listener klik ganda pada tombol matriks rekomendasi di `dashboard_html/template.html` dan `dashboard_html/index.html`, serta memastikan animasi selesai sebelum verifikasi di `tests/test_html_dashboard.py`.
+- **Berkas berubah (3):**
+  - `M` `dashboard_html/index.html`
+  - `M` `dashboard_html/template.html`
+  - `M` `tests/test_html_dashboard.py`
 
-## Versi 3: repositori untuk GitHub
+## `60e5c78` · 2026-11-21 — Mendesain ulang dashboard dan laporan dengan ilustrasi sampul serta tema arsip statistik
 
-- Shiny dihapus. Hasil yang dipakai adalah HTML hasil knit Rmd dan dashboard HTML.
-- `Columbus_Spatial_Analysis.Rmd` kini menjadi laporan dua bahasa (Inggris bawaan, tombol EN/ID, `?lang=id`) yang hanya menampilkan CRIME, dengan tema gelap yang sama dengan dashboard. Sekali knit langsung menulis `reports/Columbus_Spatial_Analysis.html`.
-- Komputasi dipindah ke `analysis/core.Rmd` (CRIME × 32 W) dan `analysis/simulation.Rmd` (simulasi CRIME), dipanggil sebagai child dengan `include = FALSE`.
-- Perbaikan: pemeriksaan "rata-rata I naik monoton" pada simulasi sebelumnya membaca kolom yang salah (selalu bernilai benar); kini membaca kolom `Monoton naik`. Hasilnya tetap lolos.
-- README Inggris (utama) dan Indonesia; uji `validate_outputs.R` disesuaikan (106 lolos), uji dashboard 426 pemeriksaan lolos.
+- **Ringkasan:** Menerapkan ilustrasi sampul (`assets/cover/`), tipografi gaya arsip statistik (`assets/fonts/`, `analysis/style.R`), memperbarui skrip `analysis/`, menghasilkan ulang gambar PNG, laporan (`reports/Columbus_Spatial_Analysis.html`), halaman depan (`index.html`), dashboard (`dashboard_html/`), pengujian, dan dokumentasi.
+<details>
+<summary>Berkas berubah (46)</summary>
 
-## Versi 3.1: siap GitHub Pages
+- `M` `Columbus_Spatial_Analysis.Rmd`
+- `M` `README.id.md`
+- `M` `README.md`
+- `M` `analysis/core.Rmd`
+- `M` `analysis/report_helpers.R`
+- `M` `analysis/simulation.Rmd`
+- `A` `analysis/style.R`
+- `A` `assets/cover/rumah-dan-kendaraan-1200.webp`
+- `A` `assets/cover/rumah-dan-kendaraan-800.webp`
+- `A` `assets/fonts/OFL-SourceSerif4.txt`
+- `A` `assets/fonts/source-serif-4-latin-600-normal.woff2`
+- `M` `dashboard_html/index.html`
+- `M` `dashboard_html/template.html`
+- `M` `docs/CHANGELOG.id.md`
+- `M` `index.html`
+- `M` `output/json/columbus_results.json`
+- `M` `output/png/01_choropleth_6_variabel.png`
+- `M` `output/png/02_histogram_6_variabel.png`
+- `M` `output/png/03_graf_ketetanggaan.png`
+- `M` `output/png/04_kepadatan_ketetanggaan.png`
+- `M` `output/png/05_matriks_bobot_heatmap.png`
+- `M` `output/png/06_global_z_semua_spesifikasi.png`
+- `M` `output/png/07_kurva_sensitivitas_z.png`
+- `M` `output/png/08_kurva_sensitivitas_ukuran_efek.png`
+- `M` `output/png/09_agreement_heatmap.png`
+- `M` `output/png/10_scatter_z_moran_vs_geary.png`
+- `M` `output/png/11_jackknife_influence.png`
+- `M` `output/png/12_perbandingan_sensitivitas_moran_geary.png`
+- `M` `output/png/13_lisa_cluster_map_acuan_fdr.png`
+- `M` `output/png/14_lisa_cluster_map_acuan_pmentah.png`
+- `M` `output/png/15_lisa_significance_map_acuan.png`
+- `M` `output/png/16_lisa_stabilitas_vs_acuan.png`
+- `M` `output/png/17_lisa_kelas_per_wilayah_CRIME.png`
+- `M` `output/png/18_getis_ord_gistar_queen.png`
+- `M` `output/png/19_local_geary_queen.png`
+- `M` `output/png/20_moran_scatterplot_acuan.png`
+- `M` `output/rds/columbus_results.rds`
+- `M` `output/simulasi/S05_ukuran_uji.png`
+- `M` `output/simulasi/S07_daya_tingkat050.png`
+- `M` `output/simulasi/S08_kurva_daya.png`
+- `M` `report_assets/report.css`
+- `M` `report_assets/report.js`
+- `M` `report_assets/template.html`
+- `M` `reports/Columbus_Spatial_Analysis.html`
+- `M` `tests/check_site.py`
+- `M` `tests/test_html_dashboard.py`
 
-- Halaman depan `index.html`, workflow `.github/workflows/pages.yml` (uji dashboard dan uji tautan dulu, lalu deploy), dan `tests/check_site.py` (merakit `_site/` serta memeriksa semua tautan dan aset dengan situs disajikan di bawah subpath repositori).
-- Navigasi antarhalaman: dashboard kini punya tautan ke laporan, dan tautan laporan ke dashboard serta tautan dari halaman depan membawa bahasa yang sedang aktif (`?lang=`). Semua tautan relatif.
-- Favicon inline di ketiga halaman; path panjang dalam teks laporan kini bisa terlipat di layar ponsel.
-- `renv.lock` (R 4.3.3, 75 paket), `requirements-test.txt` (Playwright 1.63.0), `docs/DEPLOYMENT.md`.
-- `data/geoda_sal/README.md` disesuaikan dengan berkas yang benar-benar ada (`columbus.json` tidak disertakan dan tidak dipakai).
-- Hasil komputasi tidak berubah: ke-42 CSV, 20 PNG, dan berkas simulasi identik byte per byte dengan knit sebelumnya.
+</details>
 
-## Versi 3.2: tampilan A+C (21 November 2026)
+## `4dd6488` · 2026-11-21 — Memperbarui tautan dan deskripsi pada README dwibahasa
 
-Pilihan Febri: **A** (ilustrasi rumah dan sedan) untuk halaman depan dan sampul laporan, **C** (gaya arsip statistik) untuk isi laporan, dashboard, peta, dan grafik. Tema gelap bernuansa TKP dari versi sebelumnya dihapus.
+- **Ringkasan:** Memperbarui tautan proyek dan ringkasan isi pada `README.md` serta `README.id.md`.
+- **Berkas berubah (2):**
+  - `M` `README.id.md`
+  - `M` `README.md`
 
-- **Dihapus dari sumber dan halaman terbitan:** pita "POLICE LINE", barisan foto tahanan, garis kapur, penanda barang bukti, dan siluet acak di latar (`report_assets/report.js`). Label "Exhibit/Bukti" menjadi "Figure/Gambar", "Berkas perkara" menjadi "Daftar isi".
-- **Sampul (A):** `assets/cover/` berisi ilustrasi dalam dua ukuran WebP. Halaman depan memakai `srcset`, laporan menyematkan versi 800 px. Judul, satuan, dan sumber tetap teks dua bahasa.
-- **Gaya arsip (C):** kertas terang, garis register biru, margin marun, judul serif (Source Serif 4, SIL OFL, `assets/fonts/`), angka tabular. Bidang data berlatar polos tanpa kisi. Temuan utama laporan ditulis sebagai register bernomor.
-- **Satu palet untuk semua keluaran:** `analysis/style.R` dipakai `core.Rmd`, `simulation.Rmd`, dan `report_helpers.R`; dashboard memakai nilai yang sama. HH/LL jenuh, HL/LH muda, tidak signifikan abu-abu hangat; Gi* dan Local Geary memakai warna HH/LL untuk arti yang sama. Local Geary kini membedakan "Other Positive" (kuning tua) dari "Negative" (ungu). Peta signifikansi: p FDR terkecil paling gelap (urutan warna sebelumnya terbalik di dashboard). Nilai CRIME memakai ramp biru tinta lima kelas dengan satuan di legenda.
-- **Pembeda selain warna:** Moran = lingkaran, Geary = segitiga, kosong = tidak signifikan, di PNG, figur laporan, dan grafik dashboard. Kurva power memakai warna, bentuk, dan jenis garis. Teks di atas heatmap memilih tinta atau putih menurut kontras WCAG.
-- **Peta baru:** laporan bab 7 punya Gambar "Seberapa kuat, dan seberapa stabil" (peta signifikansi p FDR pada Queen · W dan peta stabilitas: signifikan pada berapa dari 32 matriks). Dashboard punya lapisan "Stabilitas LISA di 32 matriks".
-- **Penutup laporan:** bab 9 diakhiri dengan arti hasil bagi pencurian rumah dan kendaraan gabungan per 1.000 rumah tangga, dari angka hasil knit. Tiga hitungan dipisahkan: wilayah dengan LISA signifikan setelah FDR 5%, cluster (wilayah High-High atau Low-Low; kelompok cluster = wilayah berkelas sama yang tersambung lewat ketetanggaan Queen), dan spatial outlier (High-Low, Low-High), yang bukan anggota cluster. Tidak satu pun menyatakan jumlah kejadian. Contoh: pada 1/d · W ada 21 wilayah signifikan, yaitu 18 High-High dalam satu kelompok dan 3 outlier Low-High (POLYID 7, 9, 22).
-- **Rentang 0–30 dibaca dengan benar:** di halaman depan, kedua README, ringkasan dashboard, dan register laporan, angka itu disebut "wilayah dengan LISA signifikan setelah FDR 5%" (cluster dan outlier digabung), bukan "wilayah dalam cluster". High-High saja berkisar 0–22. Dashboard menampilkan rincian cluster/outlier untuk kedua peta perbandingan, dan judul peta kelas LISA kini "cluster dan outlier".
-- Perbandingan LISA, sorotan POLYID di kedua peta, dan transisi warna 260 ms dengan dukungan *reduced motion* dari desain atlas dipertahankan.
-- Hasil komputasi tidak berubah: ke-42 CSV dan JSON hasil identik byte per byte dengan knit sebelumnya (`tests/check_reproducibility.R`, di luar stempel waktu); berkas simulasi juga identik. Yang berubah hanya 20 PNG di `output/png/` dan 3 PNG simulasi, karena tampilannya. `tests/validate_outputs.R` 106 lolos, `tests/test_html_dashboard.py` 426 pemeriksaan lolos, `tests/check_site.py` 0 masalah (26 tautan dan aset, 20 langkah navigasi).
+## `b41d14b` · 2026-11-18 — Unggahan awal analisis kritik sensitivitas matriks bobot spasial Columbus, laporan, simulasi, dan dashboard
 
-## 21 November 2026 · Navigasi dashboard dan peta lokal
+- **Ringkasan:** Mengunggah analisis R Markdown lengkap (`Columbus_Spatial_Analysis.Rmd`, `analysis/`), dataset Columbus GeoDa/SAL (`data/geoda_sal/`), keluaran CSV/PNG/JSON/RDS dan simulasi (`output/`), laporan HTML dwibahasa (`reports/`), halaman pembuka (`index.html`), dashboard dwibahasa (`dashboard_html/`), workflow GitHub Pages (`.github/workflows/pages.yml`), `renv.lock`, dokumentasi, serta rangkaian uji otomatis (`tests/`).
+<details>
+<summary>Berkas berubah (112)</summary>
 
-- Dashboard dibagi menjadi tujuh tab. Perbandingan LISA membuka dashboard, dan tombol analisis membawa matriks pembanding ke tab Hasil matriks. Tautan langsung, tombol Kembali, dan pergantian EN/ID mengenali tab aktif.
-- Peta tingkat pencurian dan keenam lapisan analisis lokal memakai bingkai, skala tampilan, serta tipografi peta perbandingan. Legenda tetap mengikuti satuan atau kelas masing-masing lapisan.
-- Nama Spatial Weights Critique di kiri atas membawa pembaca ke beranda dalam bahasa aktif. Pilihan bahasa disingkat EN dan ID.
-- Tombol beranda menjadi “Buka Dashboard” dan “Open Dashboard”. Keterangan di bawah ilustrasi sampul dihapus pada kedua bahasa.
+- `A` `.github/workflows/pages.yml`
+- `A` `.gitignore`
+- `A` `Columbus_Spatial_Analysis.Rmd`
+- `A` `README.id.md`
+- `A` `README.md`
+- `A` `analysis/core.Rmd`
+- `A` `analysis/report_helpers.R`
+- `A` `analysis/simulation.Rmd`
+- `A` `assets/fonts/OFL-Inter.txt`
+- `A` `assets/fonts/inter-latin-400-normal.woff2`
+- `A` `assets/fonts/inter-latin-500-normal.woff2`
+- `A` `assets/fonts/inter-latin-600-normal.woff2`
+- `A` `assets/fonts/inter-latin-700-normal.woff2`
+- `A` `dashboard_html/index.html`
+- `A` `dashboard_html/template.html`
+- `A` `data/geoda_sal/README.md`
+- `A` `data/geoda_sal/columbus.dbf`
+- `A` `data/geoda_sal/columbus.gal`
+- `A` `data/geoda_sal/columbus.html`
+- `A` `data/geoda_sal/columbus.shp`
+- `A` `data/geoda_sal/columbus.shx`
+- `A` `docs/CHANGELOG.id.md`
+- `A` `docs/DEPLOYMENT.md`
+- `A` `index.html`
+- `A` `output/csv/01_validasi_data.csv`
+- `A` `output/csv/01b_kesetaraan_geoda_spdata.csv`
+- `A` `output/csv/02_cek_skala_koordinat.csv`
+- `A` `output/csv/03_statistik_deskriptif.csv`
+- `A` `output/csv/04_matriks_bobot_ringkasan.csv`
+- `A` `output/csv/04b_validasi_kontiguitas.csv`
+- `A` `output/csv/04c_moran_geary_kontiguitas_anselin.csv`
+- `A` `output/csv/04d_uji_satuan_dan_centroid.csv`
+- `A` `output/csv/04e_knn_centroid_vs_titik_anselin.csv`
+- `A` `output/csv/05_global_moran_geary_semua_spesifikasi.csv`
+- `A` `output/csv/05b_audit_metodologi.csv`
+- `A` `output/csv/05c_audit_permutasi_independen.csv`
+- `A` `output/csv/05d_risiko_specification_searching.csv`
+- `A` `output/csv/06_sensitivitas_numerik.csv`
+- `A` `output/csv/07_sensitivitas_inferensial.csv`
+- `A` `output/csv/07b_sensitivitas_per_keluarga.csv`
+- `A` `output/csv/08b_kemiringan_respons_k_dan_jarak.csv`
+- `A` `output/csv/09_efek_standardisasi_pasangan.csv`
+- `A` `output/csv/10_efek_standardisasi_ringkasan.csv`
+- `A` `output/csv/10b_efek_standardisasi_vs_keragaman_tetangga.csv`
+- `A` `output/csv/11_kesepakatan_moran_geary.csv`
+- `A` `output/csv/12_kesepakatan_ringkasan.csv`
+- `A` `output/csv/13_jackknife_detail.csv`
+- `A` `output/csv/14_jackknife_ringkasan.csv`
+- `A` `output/csv/15_transformasi_peringkat_detail.csv`
+- `A` `output/csv/16_transformasi_peringkat_ringkasan.csv`
+- `A` `output/csv/17_perbandingan_sensitivitas_moran_geary.csv`
+- `A` `output/csv/18_perbandingan_sensitivitas_hitungan.csv`
+- `A` `output/csv/19_lisa_semua_spesifikasi.csv`
+- `A` `output/csv/19b_audit_lisa.csv`
+- `A` `output/csv/19c_audit_lisa_detail.csv`
+- `A` `output/csv/19d_crime_global_vs_fdr.csv`
+- `A` `output/csv/19e_crime_lisa_queenW_urut_p.csv`
+- `A` `output/csv/19f_lisa_permutasi_v1_vs_v2.csv`
+- `A` `output/csv/20_lisa_ringkasan_per_spesifikasi.csv`
+- `A` `output/csv/20b_sensitivitas_lokal.csv`
+- `A` `output/csv/21_lisa_stabilitas_per_wilayah.csv`
+- `A` `output/csv/22_local_geary_dan_gistar_queen.csv`
+- `A` `output/csv/23_perbandingan_lisa_gistar_localgeary.csv`
+- `A` `output/csv/24_konsistensi_global_lokal.csv`
+- `A` `output/csv/25_konsistensi_global_lokal_ringkasan.csv`
+- `A` `output/csv/26_dekomposisi_kontribusi_outlier.csv`
+- `A` `output/json/columbus_results.json`
+- `A` `output/png/01_choropleth_6_variabel.png`
+- `A` `output/png/02_histogram_6_variabel.png`
+- `A` `output/png/03_graf_ketetanggaan.png`
+- `A` `output/png/04_kepadatan_ketetanggaan.png`
+- `A` `output/png/05_matriks_bobot_heatmap.png`
+- `A` `output/png/06_global_z_semua_spesifikasi.png`
+- `A` `output/png/07_kurva_sensitivitas_z.png`
+- `A` `output/png/08_kurva_sensitivitas_ukuran_efek.png`
+- `A` `output/png/09_agreement_heatmap.png`
+- `A` `output/png/10_scatter_z_moran_vs_geary.png`
+- `A` `output/png/11_jackknife_influence.png`
+- `A` `output/png/12_perbandingan_sensitivitas_moran_geary.png`
+- `A` `output/png/13_lisa_cluster_map_acuan_fdr.png`
+- `A` `output/png/14_lisa_cluster_map_acuan_pmentah.png`
+- `A` `output/png/15_lisa_significance_map_acuan.png`
+- `A` `output/png/16_lisa_stabilitas_vs_acuan.png`
+- `A` `output/png/17_lisa_kelas_per_wilayah_CRIME.png`
+- `A` `output/png/18_getis_ord_gistar_queen.png`
+- `A` `output/png/19_local_geary_queen.png`
+- `A` `output/png/20_moran_scatterplot_acuan.png`
+- `A` `output/rds/columbus_results.rds`
+- `A` `output/rds/simulasi_crime.rds`
+- `A` `output/rds/weights_listw.rds`
+- `A` `output/simulasi/S01_uji_komputasi.csv`
+- `A` `output/simulasi/S02_hasil_simulasi_lengkap.csv`
+- `A` `output/simulasi/S02a_kalibrasi_kekuatan.csv`
+- `A` `output/simulasi/S02b_grid_kalibrasi.csv`
+- `A` `output/simulasi/S03_uji_komputasi_simulasi.csv`
+- `A` `output/simulasi/S04_analitik_vs_permutasi.csv`
+- `A` `output/simulasi/S05_ukuran_uji.png`
+- `A` `output/simulasi/S06_kriteria_per_matriks.csv`
+- `A` `output/simulasi/S07_daya_tingkat050.png`
+- `A` `output/simulasi/S08_kurva_daya.png`
+- `A` `output/simulasi/S09_kepekaan_aturan.csv`
+- `A` `output/simulasi/simulasi_crime.json`
+- `A` `renv.lock`
+- `A` `report_assets/report.css`
+- `A` `report_assets/report.js`
+- `A` `report_assets/template.html`
+- `A` `reports/Columbus_Spatial_Analysis.html`
+- `A` `requirements-test.txt`
+- `A` `tests/check_reproducibility.R`
+- `A` `tests/check_site.py`
+- `A` `tests/test_html_dashboard.py`
+- `A` `tests/validate_outputs.R`
 
-## 21 November 2026 · Kontrol dan transisi peta
-
-- Pada tab Peta lokal, pemilih keluarga bobot, parameter, dan skema bobot tetap terjangkau saat menggulir. Di ponsel, tombol matriks membuka kontrol di atas peta tanpa menggeser wilayah yang sedang dibaca.
-- Warna wilayah bertransisi selama 460 ms ketika kelas berubah pada peta lokal dan perbandingan LISA. Batas wilayah tetap di tempat. Garis ketetanggaan yang ditampilkan muncul selama 320 ms. Pengaturan kurangi gerakan menampilkan pembaruan langsung.
-- Keterangan “Illustration…” dan “Ilustrasi…” di bawah gambar sampul laporan dihapus dari sumber Rmd dan HTML terbitan.
-- Nama proyek di kiri atas laporan membuka beranda situs dalam bahasa aktif, termasuk ketika pembaca datang dari tengah bab.
-
-## 21 November 2026 · Satu pemilih matriks dan pengurutan tabel
-
-- Kontrol keluarga bobot, parameter, dan skema mengikuti guliran di ketujuh tab. Pilihan aktif mengatur semua tampilan, termasuk peta pembanding LISA. Acuan Queen · W tetap menjadi peta pembanding tetap di kiri.
-- Simulasi merangkum jumlah matriks per kelas. Grafik dan tabel power menyorot matriks yang dipilih lewat kontrol bobot.
-- Klik judul kolom di Tabel & unduhan untuk mengurutkan naik atau turun. Matriks terpilih menempati baris pertama. Saat pilihan berpindah, matriks sebelumnya kembali mengikuti urutan kolom. CSV selalu memakai urutan bawaan 32 matriks dan menyimpan nilai presisi penuh, termasuk ketika tabel sedang diurutkan dan baris terpilih berada di atas.
-
-## 21 November 2026 · Sorotan pilihan dan pergerakan baris
-
-- Penanda tab, kontrol bobot, dan pilihan simulasi bergerak ke posisi baru. Grafik sensitivitas, wilayah pilihan LISA, hasil matriks, serta peta power menandai perubahan yang relevan.
-- Saat pilihan matriks berganti, baris terpilih bergerak ke atas dan baris sebelumnya kembali ke urutan kolom. CSV tetap mengikuti urutan sumber. Preferensi kurangi gerakan menampilkan hasil akhir langsung.
-- Tab Metode berisi penjelasan tetap sehingga pemilih bobot disembunyikan di sana. Pilihan tetap tersimpan ketika kembali ke tab analisis.
-
-## 2 Desember 2026 · Pembersihan penuh khusus CRIME
-
-- Seluruh pipeline (`analysis/core.Rmd`), keluaran (`output/csv/`, `output/png/`, `output/json/`, `output/rds/`), laporan (`Columbus_Spatial_Analysis.Rmd` dan HTML terbitan), dashboard (`dashboard_html/template.html` dan `index.html`), dokumentasi (`README.md`, `README.id.md`, `docs/CHANGELOG.id.md`), dan uji validasi (`tests/validate_outputs.R`) kini khusus membahas variabel `CRIME` tanpa variabel lain, sambil mempertahankan berkas data asli `data/geoda_sal/` secara utuh.
-- Offset seed permutasi `CRIME` dipertahankan sehingga seluruh angka utama `CRIME` (Moran's I, Geary's C, p-value permutasi, LISA FDR 0–30, acuan Queen · W = 4) dan hasil simulasi 1,6 juta uji tetap konsisten.
-- Berkas `output/csv/26_dekomposisi_kontribusi_outlier.csv` dihapus (karena `CRIME` tidak memiliki outlier 1,5·IQR), sehingga total tabel menjadi 41 CSV; `01_choropleth_6_variabel.png` dan `02_histogram_6_variabel.png` diganti menjadi `01_choropleth_crime.png` dan `02_histogram_crime.png`.
-
-## 4 Desember 2026 · Konteks lokasi cluster, lisensi data, dan pernyataan AI
-
-- Skrip baru `analysis/lisa_context.R` menulis `output/csv/27_konteks_wilayah_hh.csv`: status inti/pinggiran (CP), jarak ke pusat bisnis (DISCBD), dan jumlah matriks (dari 32) yang menandai setiap wilayah sebagai High-High setelah FDR 5%. Keempat wilayah High-High pada Queen · W berada di kawasan inti; POLYID 16, 24, dan 29 tetap High-High pada 26 dari 32 matriks. Total tabel menjadi 42 CSV dan `tests/validate_outputs.R` menjadi 108 pemeriksaan.
-- README (EN dan ID) kini memuat temuan lokasi cluster, rekomendasi untuk Geary's C (k = 6), ketentuan data (GeoDa "as is", spData CC0) beserta sitasinya, tautan ke `docs/AI_USE.md`, dan afiliasi seluruh penulis.
-- `docs/AI_USE.md` mencatat peran alat bantu AI dan cara keluarannya diverifikasi.
-- Istilah simulasi di dashboard versi Indonesia kini memakai istilah Inggris seperti di naskah: maximum regret, regret, power, test size, decision agreement, serta kelas Robust, Intermediate, dan Sensitive. Rentang size ditulis 0,025–0,075 (α ± α/2). Perubahan diterapkan sama pada `dashboard_html/template.html` dan `index.html`; README versi Indonesia mengikuti label yang sama.
-
-## 4 Desember 2026 · Istilah Inggris, panel referensi, dokumen dan slide dua bahasa
-
-- Teks berbahasa Indonesia di dashboard, laporan (`Columbus_Spatial_Analysis.Rmd`, `analysis/report_helpers.R`, dan HTML terbitan), README, dan changelog memakai istilah teknis berbahasa Inggris (spatial weights matrix, contiguity, k-nearest neighbours, distance band, inverse distance, row standardisation, cluster, outlier, High-High, effect size, power, test size, maximum regret, conditional permutation). Nama file dan kolom CSV tidak berubah. Laporan tidak di-knit ulang, sehingga label di dalam gambar PNG baru berubah pada knit berikutnya.
-- Dashboard: tab Metode kini memuat panel buka-tutup Glosarium istilah, Kamus data, dan Referensi (17 rujukan dengan DOI), dan tabel desain simulasi dikelompokkan ke tiga panel yang sama. `tests/test_html_dashboard.py` mengikuti label tombol baru.
-- Dokumen berpasangan: `docs/CHANGELOG.en.md`, `docs/DEPLOYMENT.en.md` dan `.id.md`, `docs/AI_USE.en.md` dan `.id.md`, `data/geoda_sal/README.id.md`.
-- `slides/Columbus_Spatial_Weights.id.pptx` dan `.en.pptx`: slide presentasi dua bahasa, dengan tautan dari setiap sumber di footer ke berkas di repositori dan ke dashboard.
-
-## 4 Desember 2026 · Tombol bahasa mengambang, animasi, dan tautan matriks
-
-- Tombol EN / ID di dashboard kini berada di ujung kanan bilah tab yang menempel saat menggulir; di ponsel tombol itu mengambang di kanan bawah. Urutan keyboard: judul, Laporan penelitian, tab, lalu EN dan ID.
-- Animasi saat tab dibuka, mengikuti dashboard biomass-paradox: peta terisi dari pusat kota ke luar, garis dan titik grafik sensitivitas serta kurva power tersapu dari kiri ke kanan, batang maximum regret tumbuh, sel heatmap power dan baris tabel muncul berurutan. Semua animasi mati bila preferensi kurangi gerakan aktif.
-- Alamat dashboard menyimpan matriks terpilih (`&w=`), termasuk pada tautan EN / ID, sehingga tautan yang disalin membuka tampilan yang sama. Matriks bawaan tidak menambah parameter.
-- Slide ID dan EN mendapat dua slide baru setelah slide Simulasi: "Lima cara membangkitkan pola" (rumus G1–G5 dan parameter kekuatan hasil kalibrasi dari `output/simulasi/S02a_kalibrasi_kekuatan.csv`, serta penempatan nilai CRIME menurut peringkat) dan "Dari kalibrasi sampai maximum regret" (kalibrasi, replikasi, pengujian, dan ukuran). Total 16 slide.
-- Slide: semua tautan berwarna hitam dengan garis bawah (warna tautan di tema juga hitam, sehingga PowerPoint menampilkannya sama). Slide Sumber kini mencantumkan alamat dashboard dan repositori secara langsung, tanpa kalimat penjelasan.
-
-## 4 Desember 2026 · Kamus data CSV
-
-- Berkas baru `data/geoda_sal/data_dictionary.csv`: kamus data dua bahasa untuk ke-20 variabel Columbus, shapefile, dan berkas GAL (tipe, rentang nilai, satuan, deskripsi dari metadata SAL, dan tempat setiap variabel dipakai dalam analisis). Ditautkan dari kedua README, kedua README data, dan tombol "Kamus data lengkap (CSV, 22 baris)" di panel Kamus data dashboard. Panel dashboard tetap hanya menampilkan variabel yang dipakai.
-
-## 4 Desember 2026 · Kolom simulasi Moran atau Geary di tabel
-
-- Tabel 32 matriks di tab Tabel & unduhan mendapat pilihan "Kolom simulasi" (Moran's I / Geary's C). Dua kolom paling kanan, kelas simulasi dan max regret, kini bisa menampilkan hasil Moran's I atau Geary's C; urutan tabel tetap berlaku saat indeks diganti. Unduhan CSV tetap memuat keduanya. Uji dashboard menambah 32 pemeriksaan max regret Geary terhadap `output/simulasi/S06_kriteria_per_matriks.csv` (total 458).
-
-## 4 Desember 2026 · Tampilan regret di heatmap simulasi
-
-- Bagian "Power menurut pola spasial" di tab Simulasi mendapat dua pilihan baru: Indeks (Moran's I / Geary's C, tersinkron dengan pilihan indeks di atasnya) dan Tampilkan (Power / Regret). Mode Regret menampilkan power terbaik untuk pola itu dikurangi power tiap matriks pada tingkat yang dipilih, ditambah kolom Maks (20 skenario) yang sama dengan maximum regret di `output/simulasi/S06_kriteria_per_matriks.csv`. Judul bagian mengikuti indeks dan ukuran yang dipilih.
-- Kotak penanda matriks terbaik untuk tiap pola dipertebal (garis 4 px) agar mudah terlihat.
-- Uji dashboard menambah 192 pemeriksaan regret Geary pada tingkat 0,70 dan kolom Maks terhadap CSV (total 650).
+</details>
