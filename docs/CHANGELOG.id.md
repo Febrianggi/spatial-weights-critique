@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-07 — Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan](#2026-12-07-menyeragamkan-pil-pengalih-en-dan-id-serta-memperluas-catatan-perubahan)
+- [2026-12-08 — Menambahkan kursor grid queen](#2026-12-08-menambahkan-kursor-grid-queen)
+- [`425dd55` · 2026-12-07 — Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan](#425dd55-2026-12-07-menyeragamkan-pil-pengalih-en-dan-id-serta-memperluas-catatan-perubahan)
 - [`584d4c5` · 2026-12-06 — Mengganti catatan perubahan docs dengan riwayat per commit dan daftar berkas](#584d4c5-2026-12-06-mengganti-catatan-perubahan-docs-dengan-riwayat-per-commit-dan-daftar-berkas)
 - [`5a856ed` · 2026-12-04 — Menambahkan tampilan regret dengan pengalih Moran dan Geary pada heatmap simulasi](#5a856ed-2026-12-04-menambahkan-tampilan-regret-dengan-pengalih-moran-dan-geary-pada-heatmap-simulasi)
 - [`92e8de0` · 2026-12-04 — Menambahkan pilihan kolom simulasi Moran's I atau Geary's C pada tabel matriks](#92e8de0-2026-12-04-menambahkan-pilihan-kolom-simulasi-morans-i-atau-gearys-c-pada-tabel-matriks)
@@ -28,7 +29,28 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-07: Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan
+## 2026-12-08: Menambahkan kursor grid queen
+
+Memberi halaman depan, dasbor, dan laporan kursor yang sama: panah dengan grid ketetanggaan queen 3 kali 3 yang sel tetangganya terisi di atas elemen yang bisa diklik.
+
+### Ringkasan perubahan
+
+- **Kursor kustom (`index.html`, `dashboard_html/template.html`, `report_assets/report.css`):** kursor SVG data-URI dengan varian hover untuk tautan dan tombol; kolom teks tetap memakai kursor teks dan layar sentuh tidak menampilkannya. `dashboard_html/index.html` hasil build dan laporan hasil knit memuat CSS yang sama, jadi build ulang menghasilkan hal yang sama.
+- **Pemeriksaan:** `tests/test_html_dashboard.py` (650 pemeriksaan angka) dan `tests/check_site.py` lolos.
+
+### Berkas berubah (7)
+
+- `M` `dashboard_html/index.html` — Dasbor hasil build dengan CSS kursor
+- `M` `dashboard_html/template.html` — CSS kursor (sumber)
+- `M` `docs/CHANGELOG.en.md` — Mengisi hash commit sebelumnya dan menambahkan entri ini
+- `M` `docs/CHANGELOG.id.md` — Mengisi hash commit sebelumnya dan menambahkan entri ini (bahasa Indonesia)
+- `M` `index.html` — CSS kursor di halaman depan
+- `M` `report_assets/report.css` — CSS kursor untuk laporan
+- `M` `reports/Columbus_Spatial_Analysis.html` — Laporan hasil knit dengan CSS kursor yang sama
+
+---
+
+## `425dd55` (2026-12-07): Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan
 
 Menata ulang pengalih bahasa EN/ID di halaman pembuka, dashboard interaktif, dan laporan hasil knit menjadi pil membulat minimalis yang seragam, serta merombak kedua catatan perubahan di `docs/` dengan daftar isi dapat diklik, ringkasan terstruktur, dan keterangan per berkas.
 

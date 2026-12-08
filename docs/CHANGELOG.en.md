@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-07 — Standardize EN and ID pill switcher and expand changelogs](#2026-12-07-standardize-en-and-id-pill-switcher-and-expand-changelogs)
+- [2026-12-08 — Add queen-grid cursor](#2026-12-08-add-queen-grid-cursor)
+- [`425dd55` · 2026-12-07 — Standardize EN and ID pill switcher and expand changelogs](#425dd55-2026-12-07-standardize-en-and-id-pill-switcher-and-expand-changelogs)
 - [`584d4c5` · 2026-12-06 — Replace docs changelogs with per-commit history and file lists](#584d4c5-2026-12-06-replace-docs-changelogs-with-per-commit-history-and-file-lists)
 - [`5a856ed` · 2026-12-04 — Add regret view with Moran and Geary switches to simulation heatmap](#5a856ed-2026-12-04-add-regret-view-with-moran-and-geary-switches-to-simulation-heatmap)
 - [`92e8de0` · 2026-12-04 — Let table simulation columns switch between Moran's I and Geary's C](#92e8de0-2026-12-04-let-table-simulation-columns-switch-between-morans-i-and-gearys-c)
@@ -28,7 +29,28 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-07: Standardize EN and ID pill switcher and expand changelogs
+## 2026-12-08: Add queen-grid cursor
+
+Gave the landing page, dashboard and report a shared cursor: an arrow with a 3 by 3 queen-contiguity grid whose neighbours fill in over clickable items.
+
+### What changed
+
+- **Custom cursor (`index.html`, `dashboard_html/template.html`, `report_assets/report.css`):** SVG data-URI cursor with a hover variant for links and buttons; text fields keep the text cursor and touch screens never show it. The built `dashboard_html/index.html` and the knitted report carry the same CSS, so re-running the build reproduces them.
+- **Checks:** `tests/test_html_dashboard.py` (650 number checks) and `tests/check_site.py` pass.
+
+### Changed files (7)
+
+- `M` `dashboard_html/index.html` — Built dashboard with the cursor CSS
+- `M` `dashboard_html/template.html` — Cursor CSS (source)
+- `M` `docs/CHANGELOG.en.md` — Backfilled the previous commit hash and added this entry
+- `M` `docs/CHANGELOG.id.md` — Backfilled the previous commit hash and added this entry (Indonesian)
+- `M` `index.html` — Cursor CSS on the landing page
+- `M` `report_assets/report.css` — Cursor CSS for the report
+- `M` `reports/Columbus_Spatial_Analysis.html` — Knitted report with the same cursor CSS
+
+---
+
+## `425dd55` (2026-12-07): Standardize EN and ID pill switcher and expand changelogs
 
 Restyled the EN/ID language switchers across the landing page, interactive dashboard, and knitted report into a unified minimalist rounded pill, and overhauled both `docs/` changelogs with a clickable table of contents, structured summaries, and per-file notes.
 
