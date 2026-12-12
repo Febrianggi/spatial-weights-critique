@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-08 — Menambahkan kursor grid queen](#2026-12-08-menambahkan-kursor-grid-queen)
+- [2026-12-12: Menjelaskan kelompok uji LISA per matriks bobot](#2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
+- [`bb99c58` · 2026-12-08 — Menambahkan kursor grid queen](#bb99c58-2026-12-08-menambahkan-kursor-grid-queen)
 - [`425dd55` · 2026-12-07 — Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan](#425dd55-2026-12-07-menyeragamkan-pil-pengalih-en-dan-id-serta-memperluas-catatan-perubahan)
 - [`584d4c5` · 2026-12-06 — Mengganti catatan perubahan docs dengan riwayat per commit dan daftar berkas](#584d4c5-2026-12-06-mengganti-catatan-perubahan-docs-dengan-riwayat-per-commit-dan-daftar-berkas)
 - [`5a856ed` · 2026-12-04 — Menambahkan tampilan regret dengan pengalih Moran dan Geary pada heatmap simulasi](#5a856ed-2026-12-04-menambahkan-tampilan-regret-dengan-pengalih-moran-dan-geary-pada-heatmap-simulasi)
@@ -29,7 +30,30 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-08: Menambahkan kursor grid queen
+## 2026-12-12: Menjelaskan kelompok uji LISA per matriks bobot
+
+Setiap koreksi mencakup 49 wilayah dalam satu matriks. Queen W tetap menjadi acuan yang ditetapkan sejak awal.
+
+### Ringkasan perubahan
+
+- **Metode (`Columbus_Spatial_Analysis.Rmd`)** Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+- **Interpretasi (`README.id.md`)** Membedakan sensitivitas lokal dari simulasi global Moran dan Geary.
+
+<details><summary>Berkas berubah (9)</summary>
+
+- `M` `Columbus_Spatial_Analysis.Rmd` — Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+- `M` `README.id.md` — Membedakan sensitivitas lokal dari simulasi global Moran dan Geary.
+- `M` `README.md` — Membedakan sensitivitas lokal dari simulasi global Moran dan Geary.
+- `M` `dashboard_html/index.html` — Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+- `M` `dashboard_html/template.html` — Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+- `M` `docs/CHANGELOG.en.md` — Mencatat revisi ini dan menautkan commit sebelumnya.
+- `M` `docs/CHANGELOG.id.md` — Mencatat revisi ini dan menautkan commit sebelumnya.
+- `M` `index.html` — Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+- `M` `reports/Columbus_Spatial_Analysis.html` — Meletakkan ukuran kelompok uji di samping rentang dari 32 matriks.
+
+</details>
+
+## `bb99c58` (2026-12-08): Menambahkan kursor grid queen
 
 Memberi halaman depan, dasbor, dan laporan kursor yang sama: panah dengan grid ketetanggaan queen 3 kali 3 yang sel tetangganya terisi di atas elemen yang bisa diklik.
 

@@ -14,7 +14,7 @@ This project measures how far the results move when only the definition of neigh
 
 | Finding | Evidence |
 |---|---|
-| Local cluster maps can be cherry-picked | Neighbourhoods with significant local Moran statistics after 5% FDR correction range from **0 to 30** across the 32 matrices (High-High and Low-Low clusters plus High-Low and Low-High outliers; High-High alone **0 to 22**); the Queen · W reference gives **4**, all High-High |
+| Local cluster maps can be cherry-picked | Neighbourhoods with significant local Moran statistics after 5% FDR correction range from **0 to 30** across 32 matrices. Each matrix has its own family of 49 tests. The correction does not cover selection across matrices. Queen · W was specified in advance (High-High and Low-Low clusters plus High-Low and Low-High outliers; High-High alone **0 to 22**); the Queen · W reference gives **4**, all High-High |
 | Effect size depends heavily on *W* | Moran's I ranges from **0.153 to 0.607** for the same data (Geary's C: 0.325 to 0.846) |
 | The direction is stable | CRIME is significantly clustered under all 32 matrices; no matrix flips the sign |
 | The stable clusters sit in the urban core | The four Queen · W High-High neighbourhoods (POLYID 16, 24, 25, 29) are all in the core (CP = 1), 0.42 to 1.10 map units from the CBD against a median of 2.67; 16, 24 and 29 stay High-High under **26 of 32** matrices |
@@ -84,7 +84,7 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 - **32 weights matrices:** Queen and Rook contiguity; k-nearest neighbours (k = 2, 3, 4, 5, 6, 8); six distance bands; inverse distance 1/d and 1/d². Each in binary or raw form and row-standardized.
 - **Global tests:** Moran's I and Geary's C with 9,999 permutations, two-sided p-values with Monte Carlo confidence intervals, oriented z-scores and effect sizes.
 - **Local tests:** LISA with conditional permutation without replacement (Anselin, 1995) and Benjamini–Hochberg FDR correction; Local Geary and Getis–Ord Gi* as support.
-- **Robustness simulation:** the real CRIME values are rearranged on the map following five known processes (SAR on Queen, k = 4 and a distance band; a geostatistical process; a radial trend). Pattern strength is calibrated so that the best matrix reaches the same power for every process. 25,000 datasets × 32 matrices × 2 indices = 1.6 million tests. Criteria (test size, mean power, maximum regret, worst-case power, Moran–Geary agreement) and class thresholds were fixed before running the simulation.
+- **Robustness simulation:** the real CRIME values are rearranged on the map following five known processes (SAR on Queen, k = 4 and a distance band; a geostatistical process; a radial trend). Pattern strength is calibrated so that the best matrix reaches the same power for every process. 25,000 datasets × 32 matrices × 2 global indices (Moran’s I and Geary’s C) = 1.6 million tests. Criteria (test size, mean power, maximum regret, worst-case power, Moran–Geary agreement) and class thresholds were fixed before running the simulation.
 - **Diagonal vs placement:** computational tests show the results depend on *which* regions are neighbours, not on region labels; the diagonal must be zero (a non-zero diagonal inflates Moran's I).
 
 ## How to run locally and reproduce

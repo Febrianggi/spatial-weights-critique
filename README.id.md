@@ -14,7 +14,7 @@ Proyek ini mengukur seberapa jauh hasil bergeser bila yang diganti hanya definis
 
 | Temuan | Bukti |
 |---|---|
-| Peta cluster lokal bisa dipilih sesuka hati | Jumlah wilayah dengan LISA signifikan setelah FDR 5% berkisar **0 sampai 30** di antara 32 matriks (cluster High-High dan Low-Low ditambah outlier High-Low dan Low-High; High-High saja **0 sampai 22**); acuan Queen · W memberi **4**, semuanya High-High |
+| Peta cluster lokal bisa dipilih sesuka hati | Jumlah wilayah dengan LISA signifikan setelah FDR 5% berkisar **0 sampai 30** pada 32 matriks. Koreksi berlaku terpisah untuk 49 uji per matriks. Pemilihan lintas matriks tidak tercakup. Queen · W ditetapkan sejak awal (cluster High-High dan Low-Low ditambah outlier High-Low dan Low-High; High-High saja **0 sampai 22**); acuan Queen · W memberi **4**, semuanya High-High |
 | Besar efek sangat bergantung pada *W* | Moran's I berkisar **0,153 sampai 0,607** untuk data yang sama (Geary's C: 0,325 sampai 0,846) |
 | Arahnya stabil | CRIME mengelompok secara signifikan pada ke-32 matriks; tidak ada matriks yang membalik tandanya |
 | Cluster yang stabil berada di kawasan inti kota | Keempat wilayah High-High pada Queen · W (POLYID 16, 24, 25, 29) berada di kawasan inti (CP = 1), 0,42 sampai 1,10 satuan peta dari pusat bisnis, sedangkan mediannya 2,67; wilayah 16, 24, dan 29 tetap High-High pada **26 dari 32** matriks |
@@ -84,7 +84,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 - **32 matriks bobot:** contiguity Queen dan Rook; k-nearest neighbours (k = 2, 3, 4, 5, 6, 8); enam distance band; inverse distance 1/d dan 1/d². Masing-masing dalam bentuk biner atau mentah dan bentuk row standardisation.
 - **Uji global:** Moran's I dan Geary's C dengan 9.999 permutasi, p-value dua sisi dengan selang kepercayaan Monte Carlo, skor-z berorientasi, dan effect size.
 - **Uji lokal:** LISA dengan conditional permutation tanpa pengembalian (Anselin, 1995) dan koreksi FDR Benjamini–Hochberg; Local Geary dan Getis–Ord Gi* sebagai pendukung.
-- **Simulasi robustness:** nilai CRIME yang asli disusun ulang di peta mengikuti lima proses yang diketahui (SAR dengan Queen, k = 4, dan distance band; proses geostatistik; tren radial). Kekuatan pola dikalibrasi agar matriks terbaik mencapai power yang sama untuk setiap proses. 25.000 kumpulan data × 32 matriks × 2 indeks = 1,6 juta uji. Kriteria (test size, mean power, maximum regret, worst-case power, decision agreement Moran–Geary) dan batas kelas ditetapkan sebelum simulasi dijalankan.
+- **Simulasi robustness:** nilai CRIME yang asli disusun ulang di peta mengikuti lima proses yang diketahui (SAR dengan Queen, k = 4, dan distance band; proses geostatistik; tren radial). Kekuatan pola dikalibrasi agar matriks terbaik mencapai power yang sama untuk setiap proses. 25.000 kumpulan data × 32 matriks × 2 indeks global (Moran’s I dan Geary’s C) = 1,6 juta uji. Kriteria (test size, mean power, maximum regret, worst-case power, decision agreement Moran–Geary) dan batas kelas ditetapkan sebelum simulasi dijalankan.
 - **Diagonal vs letak:** uji komputasi menunjukkan hasil bergantung pada wilayah *mana* yang bertetangga, bukan pada label wilayah; diagonal wajib nol (diagonal yang tidak nol menggelembungkan Moran's I).
 
 ## Cara menjalankan di lokal dan reproduksi

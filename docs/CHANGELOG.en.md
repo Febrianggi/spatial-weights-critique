@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-08 — Add queen-grid cursor](#2026-12-08-add-queen-grid-cursor)
+- [2026-12-12: Define the LISA test family per weights matrix](#2026-12-12-define-the-lisa-test-family-per-weights-matrix)
+- [`bb99c58` · 2026-12-08 — Add queen-grid cursor](#bb99c58-2026-12-08-add-queen-grid-cursor)
 - [`425dd55` · 2026-12-07 — Standardize EN and ID pill switcher and expand changelogs](#425dd55-2026-12-07-standardize-en-and-id-pill-switcher-and-expand-changelogs)
 - [`584d4c5` · 2026-12-06 — Replace docs changelogs with per-commit history and file lists](#584d4c5-2026-12-06-replace-docs-changelogs-with-per-commit-history-and-file-lists)
 - [`5a856ed` · 2026-12-04 — Add regret view with Moran and Geary switches to simulation heatmap](#5a856ed-2026-12-04-add-regret-view-with-moran-and-geary-switches-to-simulation-heatmap)
@@ -29,7 +30,30 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-08: Add queen-grid cursor
+## 2026-12-12: Define the LISA test family per weights matrix
+
+Each correction covers 49 neighbourhoods within one matrix. Queen W remains the pre-stated reference.
+
+### What changed
+
+- **Method (`Columbus_Spatial_Analysis.Rmd`)** Place the family size beside the range over 32 matrices.
+- **Interpretation (`README.md`)** Distinguish the local sensitivity analysis from the global Moran and Geary simulation.
+
+<details><summary>Changed files (9)</summary>
+
+- `M` `Columbus_Spatial_Analysis.Rmd` — Place the family size beside the range over 32 matrices.
+- `M` `README.id.md` — Distinguish the local sensitivity analysis from the global Moran and Geary simulation.
+- `M` `README.md` — Distinguish the local sensitivity analysis from the global Moran and Geary simulation.
+- `M` `dashboard_html/index.html` — Place the family size beside the range over 32 matrices.
+- `M` `dashboard_html/template.html` — Place the family size beside the range over 32 matrices.
+- `M` `docs/CHANGELOG.en.md` — Record this revision and link the preceding commit.
+- `M` `docs/CHANGELOG.id.md` — Record this revision and link the preceding commit.
+- `M` `index.html` — Place the family size beside the range over 32 matrices.
+- `M` `reports/Columbus_Spatial_Analysis.html` — Place the family size beside the range over 32 matrices.
+
+</details>
+
+## `bb99c58` (2026-12-08): Add queen-grid cursor
 
 Gave the landing page, dashboard and report a shared cursor: an arrow with a 3 by 3 queen-contiguity grid whose neighbours fill in over clickable items.
 
