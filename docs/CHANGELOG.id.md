@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-12: Menjelaskan kelompok uji LISA per matriks bobot](#2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
+- [2026-12-14: Menambahkan Lisensi MIT](#2026-12-14-menambahkan-lisensi-mit)
+- [`4953ebc` (2026-12-12): Menjelaskan kelompok uji LISA per matriks bobot](#4953ebc-2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
 - [`bb99c58` · 2026-12-08 — Menambahkan kursor grid queen](#bb99c58-2026-12-08-menambahkan-kursor-grid-queen)
 - [`425dd55` · 2026-12-07 — Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan](#425dd55-2026-12-07-menyeragamkan-pil-pengalih-en-dan-id-serta-memperluas-catatan-perubahan)
 - [`584d4c5` · 2026-12-06 — Mengganti catatan perubahan docs dengan riwayat per commit dan daftar berkas](#584d4c5-2026-12-06-mengganti-catatan-perubahan-docs-dengan-riwayat-per-commit-dan-daftar-berkas)
@@ -30,7 +31,21 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-12: Menjelaskan kelompok uji LISA per matriks bobot
+## 2026-12-14: Menambahkan Lisensi MIT
+
+Menambahkan Lisensi MIT untuk kode, sehingga orang lain boleh memakainya ulang asalkan pemberitahuan hak cipta tetap disertakan. Kedua README kini punya bagian Lisensi, yang juga menyebutkan bahwa data, gambar, dan pustaka dari sumber lain tetap mengikuti ketentuan masing-masing.
+
+### Berkas berubah (5)
+
+- `A` `LICENSE` — Teks Lisensi MIT beserta pemegang hak cipta
+- `M` `README.md` — Menambahkan bagian License dan mencantumkan `LICENSE` di struktur repositori
+- `M` `README.id.md` — Perubahan yang sama dalam bahasa Indonesia
+- `M` `docs/CHANGELOG.en.md` — Mengisi hash commit sebelumnya dan menambahkan entri ini
+- `M` `docs/CHANGELOG.id.md` — Perubahan yang sama dalam bahasa Indonesia
+
+---
+
+## `4953ebc` (2026-12-12): Menjelaskan kelompok uji LISA per matriks bobot
 
 Setiap koreksi mencakup 49 wilayah dalam satu matriks. Queen W tetap menjadi acuan yang ditetapkan sejak awal.
 

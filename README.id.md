@@ -74,6 +74,7 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `assets/cover/` | Ilustrasi sampul (rumah dan sedan) untuk halaman depan dan laporan |
 | `tests/` | Validasi keluaran, cek reprodusibilitas, uji dashboard di browser |
 | [`docs/CHANGELOG.id.md`](docs/CHANGELOG.id.md) ([English](docs/CHANGELOG.en.md)) | Catatan perubahan (Bahasa Indonesia, English) |
+| [`LICENSE`](LICENSE) | Lisensi MIT untuk kode |
 | [`docs/DEPLOYMENT.id.md`](docs/DEPLOYMENT.id.md) ([English](docs/DEPLOYMENT.en.md)) | Publikasi, paket R, dan pengujian |
 | [`docs/AI_USE.id.md`](docs/AI_USE.id.md) ([English](docs/AI_USE.en.md)) | Pernyataan penggunaan AI dan log verifikasi |
 | [`slides/Columbus_Spatial_Weights.id.pptx`](slides/Columbus_Spatial_Weights.id.pptx) ([English](slides/Columbus_Spatial_Weights.en.pptx)) | Slide presentasi (Bahasa Indonesia, English), dengan tautan ke berkas di repositori ini |
@@ -158,3 +159,7 @@ Departemen Statistika, Universitas Padjadjaran:
 - Rayyan Ilyas Fadani
 - Bijan Ramadhan Aditri
 - Gregorius Adiyatma Pradana
+
+## Lisensi
+
+Kode di repositori ini dirilis dengan [Lisensi MIT](LICENSE). Data, gambar, dan pustaka dari sumber lain tetap mengikuti lisensi dan ketentuan masing-masing.

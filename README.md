@@ -74,6 +74,7 @@ Open `dashboard_html/index.html` (or serve the repository root locally; see **Ho
 | `assets/cover/` | Cover illustration (house and sedan) used on the landing page and the report |
 | `tests/` | Output validation, reproducibility check, dashboard browser test |
 | [`docs/CHANGELOG.en.md`](docs/CHANGELOG.en.md) ([Bahasa Indonesia](docs/CHANGELOG.id.md)) | Change log (English, Bahasa Indonesia) |
+| [`LICENSE`](LICENSE) | MIT License for the code |
 | [`docs/DEPLOYMENT.en.md`](docs/DEPLOYMENT.en.md) ([Bahasa Indonesia](docs/DEPLOYMENT.id.md)) | Publishing, R packages, and tests |
 | [`docs/AI_USE.en.md`](docs/AI_USE.en.md) ([Bahasa Indonesia](docs/AI_USE.id.md)) | AI use statement and verification log |
 | [`slides/Columbus_Spatial_Weights.en.pptx`](slides/Columbus_Spatial_Weights.en.pptx) ([Bahasa Indonesia](slides/Columbus_Spatial_Weights.id.pptx)) | Presentation slides (English, Bahasa Indonesia), with links to the files in this repository |
@@ -158,3 +159,7 @@ Department of Statistics, Universitas Padjadjaran:
 - Rayyan Ilyas Fadani
 - Bijan Ramadhan Aditri
 - Gregorius Adiyatma Pradana
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). Data, images, and libraries from other sources keep their own licenses and terms.
