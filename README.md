@@ -2,7 +2,7 @@
 
 **A critique of Moran's I, Geary's C and LISA through weights-matrix sensitivity, using the Columbus (Ohio, 1980) crime data.**
 
-[Bahasa Indonesia](README.id.md)
+[Bahasa Indonesia](docs/README.id.md)
 
 ## Why this project exists
 

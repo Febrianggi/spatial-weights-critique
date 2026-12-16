@@ -2,7 +2,7 @@
 
 **Kritik terhadap Moran's I, Geary's C, dan LISA melalui uji sensitivitas matriks bobot, dengan data kejahatan Columbus (Ohio, 1980).**
 
-[English](README.md)
+[English](../README.md)
 
 ## Mengapa proyek ini dibuat
 
@@ -73,11 +73,11 @@ Buka `dashboard_html/index.html` (atau jalankan server lokal dari folder utama r
 | `assets/fonts/` | Inter dan Source Serif 4 (SIL Open Font License, disertakan) |
 | `assets/cover/` | Ilustrasi sampul (rumah dan sedan) untuk halaman depan dan laporan |
 | `tests/` | Validasi keluaran, cek reprodusibilitas, uji dashboard di browser |
-| [`docs/CHANGELOG.id.md`](docs/CHANGELOG.id.md) ([English](docs/CHANGELOG.en.md)) | Catatan perubahan (Bahasa Indonesia, English) |
-| [`LICENSE`](LICENSE) | Lisensi MIT untuk kode |
-| [`docs/DEPLOYMENT.id.md`](docs/DEPLOYMENT.id.md) ([English](docs/DEPLOYMENT.en.md)) | Publikasi, paket R, dan pengujian |
-| [`docs/AI_USE.id.md`](docs/AI_USE.id.md) ([English](docs/AI_USE.en.md)) | Pernyataan penggunaan AI dan log verifikasi |
-| [`slides/Columbus_Spatial_Weights.id.pptx`](slides/Columbus_Spatial_Weights.id.pptx) ([English](slides/Columbus_Spatial_Weights.en.pptx)) | Slide presentasi (Bahasa Indonesia, English), dengan tautan ke berkas di repositori ini |
+| [`docs/CHANGELOG.id.md`](CHANGELOG.id.md) ([English](CHANGELOG.en.md)) | Catatan perubahan (Bahasa Indonesia, English) |
+| [`LICENSE`](../LICENSE) | Lisensi MIT untuk kode |
+| [`docs/DEPLOYMENT.id.md`](DEPLOYMENT.id.md) ([English](DEPLOYMENT.en.md)) | Publikasi, paket R, dan pengujian |
+| [`docs/AI_USE.id.md`](AI_USE.id.md) ([English](AI_USE.en.md)) | Pernyataan penggunaan AI dan log verifikasi |
+| [`slides/Columbus_Spatial_Weights.id.pptx`](../slides/Columbus_Spatial_Weights.id.pptx) ([English](../slides/Columbus_Spatial_Weights.en.pptx)) | Slide presentasi (Bahasa Indonesia, English), dengan tautan ke berkas di repositori ini |
 
 ## Ringkasan metode
 
@@ -131,13 +131,13 @@ Atur `CHROME_PATH` untuk memakai Chrome tertentu pada uji browser.
 
 ## Sumber data
 
-Berkas Columbus berasal dari distribusi GeoDa/SAL (rincian berkas: [data/geoda_sal/README.id.md](data/geoda_sal/README.id.md); kamus data ke-20 variabel dalam dua bahasa: [data/geoda_sal/data_dictionary.csv](data/geoda_sal/data_dictionary.csv); metadata identik dengan <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Tabel 12.1). Analisis membuktikan berkas ini sama dengan `spData::columbus.shp` dan tabel ketik-ulang Anselin (`spData::columbus`): ke-20 atribut dan ke-1.196 verteks identik, dan contiguity Queen dari geometri sama dengan `columbus.gal` milik GeoDa (236 link). Koordinat tidak memiliki CRS, sehingga jarak memakai satuan peta; Moran's I dan Geary's C terbukti secara numerik invarian terhadap skala jarak.
+Berkas Columbus berasal dari distribusi GeoDa/SAL (rincian berkas: [data/geoda_sal/README.id.md](../data/geoda_sal/README.id.md); kamus data ke-20 variabel dalam dua bahasa: [data/geoda_sal/data_dictionary.csv](../data/geoda_sal/data_dictionary.csv); metadata identik dengan <https://geodacenter.github.io/data-and-lab/columbus/>; Anselin, 1988, Tabel 12.1). Analisis membuktikan berkas ini sama dengan `spData::columbus.shp` dan tabel ketik-ulang Anselin (`spData::columbus`): ke-20 atribut dan ke-1.196 verteks identik, dan contiguity Queen dari geometri sama dengan `columbus.gal` milik GeoDa (236 link). Koordinat tidak memiliki CRS, sehingga jarak memakai satuan peta; Moran's I dan Geary's C terbukti secara numerik invarian terhadap skala jarak.
 
 Lisensi dan ketentuan: GeoDa Center menyediakan data ini "as is" tanpa jaminan dan tanpa lisensi formal; salinan `spData` yang dipakai untuk pencocokan (versi 2.3.0) dirilis dengan CC0. Sitasi data: Anselin (1988), Tabel 12.1, dan GeoDa Center (2003), *Columbus crime 1980* [Data set], <https://geodacenter.github.io/data-and-lab/columbus/>.
 
 ## Penggunaan AI
 
-Alat bantu AI yang dipakai dalam proyek ini, perannya, dan cara memverifikasi keluarannya tercantum di [docs/AI_USE.id.md](docs/AI_USE.id.md) ([English](docs/AI_USE.en.md)).
+Alat bantu AI yang dipakai dalam proyek ini, perannya, dan cara memverifikasi keluarannya tercantum di [docs/AI_USE.id.md](AI_USE.id.md) ([English](AI_USE.en.md)).
 
 ## Referensi
 
@@ -162,4 +162,4 @@ Departemen Statistika, Universitas Padjadjaran:
 
 ## Lisensi
 
-Kode di repositori ini dirilis dengan [Lisensi MIT](LICENSE). Data, gambar, dan pustaka dari sumber lain tetap mengikuti lisensi dan ketentuan masing-masing.
+Kode di repositori ini dirilis dengan [Lisensi MIT](../LICENSE). Data, gambar, dan pustaka dari sumber lain tetap mengikuti lisensi dan ketentuan masing-masing.

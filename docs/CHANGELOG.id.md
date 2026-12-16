@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-14: Menambahkan Lisensi MIT](#2026-12-14-menambahkan-lisensi-mit)
+- [2026-12-16: Merapikan lokasi berkas](#2026-12-16-merapikan-lokasi-berkas)
+- [`c84ae0d` (2026-12-14): Menambahkan Lisensi MIT](#c84ae0d-2026-12-14-menambahkan-lisensi-mit)
 - [`4953ebc` (2026-12-12): Menjelaskan kelompok uji LISA per matriks bobot](#4953ebc-2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
 - [`bb99c58` · 2026-12-08 — Menambahkan kursor grid queen](#bb99c58-2026-12-08-menambahkan-kursor-grid-queen)
 - [`425dd55` · 2026-12-07 — Menyeragamkan pil pengalih EN dan ID serta memperluas catatan perubahan](#425dd55-2026-12-07-menyeragamkan-pil-pengalih-en-dan-id-serta-memperluas-catatan-perubahan)
@@ -31,7 +32,20 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-14: Menambahkan Lisensi MIT
+## 2026-12-16: Merapikan lokasi berkas
+
+Memindahkan `README.id.md` ke `docs/` bersama berkas dokumentasi lainnya dan memperbarui tautan relatif di `README.md` serta `docs/README.id.md`.
+
+### Berkas berubah (4)
+
+- `M` `README.md` — Memperbarui tautan relatif dan struktur repositori
+- `M` `docs/CHANGELOG.en.md` — Mengisi hash commit sebelumnya dan mencatat penataan lokasi berkas
+- `M` `docs/CHANGELOG.id.md` — Mengisi hash commit sebelumnya dan mencatat penataan lokasi berkas
+- `R` `README.id.md` -> `docs/README.id.md` — Dipindahkan dari `README.id.md` ke `docs/README.id.md`
+
+---
+
+## `c84ae0d` (2026-12-14): Menambahkan Lisensi MIT
 
 Menambahkan Lisensi MIT untuk kode, sehingga orang lain boleh memakainya ulang asalkan pemberitahuan hak cipta tetap disertakan. Kedua README kini punya bagian Lisensi, yang juga menyebutkan bahwa data, gambar, dan pustaka dari sumber lain tetap mengikuti ketentuan masing-masing.
 

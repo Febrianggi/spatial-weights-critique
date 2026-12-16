@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-14: Add MIT License](#2026-12-14-add-mit-license)
+- [2026-12-16: Manage files location](#2026-12-16-manage-files-location)
+- [`c84ae0d` (2026-12-14): Add MIT License](#c84ae0d-2026-12-14-add-mit-license)
 - [`4953ebc` (2026-12-12): Define the LISA test family per weights matrix](#4953ebc-2026-12-12-define-the-lisa-test-family-per-weights-matrix)
 - [`bb99c58` · 2026-12-08 — Add queen-grid cursor](#bb99c58-2026-12-08-add-queen-grid-cursor)
 - [`425dd55` · 2026-12-07 — Standardize EN and ID pill switcher and expand changelogs](#425dd55-2026-12-07-standardize-en-and-id-pill-switcher-and-expand-changelogs)
@@ -31,7 +32,20 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-14: Add MIT License
+## 2026-12-16: Manage files location
+
+Moved `README.id.md` into `docs/` alongside the existing documentation files and updated relative links across `README.md` and `docs/README.id.md`.
+
+### Changed files (4)
+
+- `M` `README.md` — Updated relative links and repository structure
+- `M` `docs/CHANGELOG.en.md` — Backfilled previous commit hash and recorded file reorganization
+- `M` `docs/CHANGELOG.id.md` — Backfilled previous commit hash and recorded file reorganization
+- `R` `README.id.md` -> `docs/README.id.md` — Moved from `README.id.md` to `docs/README.id.md`
+
+---
+
+## `c84ae0d` (2026-12-14): Add MIT License
 
 Added an MIT License for the code, so others may reuse it as long as the copyright notice stays with it. Both READMEs now have a License section, which also says that data, images, and libraries from other sources keep their own terms.
 
