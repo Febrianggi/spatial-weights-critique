@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-16: Merapikan lokasi berkas](#2026-12-16-merapikan-lokasi-berkas)
+- [2026-12-18: Gambar panel analisis spasial sesuai kebutuhan](#2026-12-18-gambar-panel-analisis-spasial-sesuai-kebutuhan)
+- [`c959d9e` (2026-12-16): Merapikan lokasi berkas](#c959d9e-2026-12-16-merapikan-lokasi-berkas)
 - [`c84ae0d` (2026-12-14): Menambahkan Lisensi MIT](#c84ae0d-2026-12-14-menambahkan-lisensi-mit)
 - [`4953ebc` (2026-12-12): Menjelaskan kelompok uji LISA per matriks bobot](#4953ebc-2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
 - [`bb99c58` · 2026-12-08 — Menambahkan kursor grid queen](#bb99c58-2026-12-08-menambahkan-kursor-grid-queen)
@@ -32,7 +33,23 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-16: Merapikan lokasi berkas
+## 2026-12-18: Gambar panel analisis spasial sesuai kebutuhan
+
+Perbandingan LISA tampil pertama secara default. Perubahan matriks menandai panel lain untuk diperbarui saat dibuka.
+
+### Ringkasan perubahan
+
+- **`dashboard_html/template.html`** Tunda peta, grafik sensitivitas, hasil simulasi, dan tabel hingga tab terkait dibuka.
+
+### Berkas berubah (5)
+
+- `M` `dashboard_html/index.html` — Terapkan perubahan templat ke dasbor mandiri.
+- `M` `dashboard_html/template.html` — Tunda peta, grafik sensitivitas, hasil simulasi, dan tabel hingga tab terkait dibuka.
+- `M` `tests/test_html_dashboard.py` — Periksa panel tertunda sebelum memvalidasi angkanya.
+- `M` `docs/CHANGELOG.en.md` — Catat perubahan dan tautkan commit sebelumnya.
+- `M` `docs/CHANGELOG.id.md` — Catat perubahan dan tautkan commit sebelumnya.
+
+## `c959d9e` (2026-12-16): Merapikan lokasi berkas
 
 Memindahkan `README.id.md` ke `docs/` bersama berkas dokumentasi lainnya dan memperbarui tautan relatif di `README.md` serta `docs/README.id.md`.
 

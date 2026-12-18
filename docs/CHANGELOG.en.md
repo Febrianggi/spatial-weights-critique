@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-16: Manage files location](#2026-12-16-manage-files-location)
+- [2026-12-18: Render spatial analysis views on demand](#2026-12-18-render-spatial-analysis-views-on-demand)
+- [`c959d9e` (2026-12-16): Manage files location](#c959d9e-2026-12-16-manage-files-location)
 - [`c84ae0d` (2026-12-14): Add MIT License](#c84ae0d-2026-12-14-add-mit-license)
 - [`4953ebc` (2026-12-12): Define the LISA test family per weights matrix](#4953ebc-2026-12-12-define-the-lisa-test-family-per-weights-matrix)
 - [`bb99c58` · 2026-12-08 — Add queen-grid cursor](#bb99c58-2026-12-08-add-queen-grid-cursor)
@@ -32,7 +33,23 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-16: Manage files location
+## 2026-12-18: Render spatial analysis views on demand
+
+The LISA comparison opens first by default. Matrix changes mark other views for refresh when opened.
+
+### What changed
+
+- **`dashboard_html/template.html`** Defer maps, sensitivity plots, simulation results and tables until their tab opens.
+
+### Changed files (5)
+
+- `M` `dashboard_html/index.html` — Apply the template changes to the standalone dashboard.
+- `M` `dashboard_html/template.html` — Defer maps, sensitivity plots, simulation results and tables until their tab opens.
+- `M` `tests/test_html_dashboard.py` — Check deferred views before verifying their numbers.
+- `M` `docs/CHANGELOG.en.md` — Record the changes and link the previous commit.
+- `M` `docs/CHANGELOG.id.md` — Record the changes and link the previous commit.
+
+## `c959d9e` (2026-12-16): Manage files location
 
 Moved `README.id.md` into `docs/` alongside the existing documentation files and updated relative links across `README.md` and `docs/README.id.md`.
 

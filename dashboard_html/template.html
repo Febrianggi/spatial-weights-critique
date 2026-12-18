@@ -1075,7 +1075,7 @@ function drawDashboard() {
     if (R) {
       const [answer, letak, cls, pow, design, refs] = R;
       $("#hasil").before(purposeSection(), answer); $("#sensitivitas").after(cls, pow, letak); $("#ringkasan").after(design, refs);
-      drawRewire(); revControls();
+      revControls();
       const b = $("#btnRec"); b.textContent = L(`Tampilkan matriks yang disarankan (${LB(RM.rec_label)})`, `Show recommended matrix (${LB(RM.rec_label)})`); b.hidden = false;
       b.onclick = () => selectSpec(RM.rec_id); // drawDashboard runs on every render: onclick keeps one handler
     } else {
@@ -1083,8 +1083,26 @@ function drawDashboard() {
         L("Hasil simulasi belum disematkan. Knit Columbus_Spatial_Analysis.Rmd; bab simulasi menulis hasilnya ke halaman ini.", "Simulation results are not embedded yet. Knit Columbus_Spatial_Analysis.Rmd; the simulation chapter writes them into this page.")));
     }
   }
-  buildToolbar(); refreshComparison(); drawResult(); drawMaps(); drawCurves(); drawDots(); drawTable(); drawSummary();
-  if (SIM) drawRev();
+  buildToolbar();
+  dirtyViews.clear();
+  for (const key of ["compare", "maps", "results", "sensitivity", "tables", "simulation"]) dirtyViews.add(key);
+  const active = document.querySelector("#dashboard-tabs [aria-selected=true]");
+  if (active) renderView(active.dataset.view);
+}
+const dirtyViews = new Set(["methods"]);
+let rewireReady = false;
+function renderView(key) {
+  if (key === "methods" && SIM && !rewireReady) {
+    drawRewire();
+    rewireReady = true;
+  }
+  if (!dirtyViews.delete(key)) return;
+  if (key === "compare") refreshComparison();
+  if (key === "results") drawResult();
+  if (key === "maps") drawMaps();
+  if (key === "sensitivity") { drawCurves(); drawDots(); drawSummary(); }
+  if (key === "tables") drawTable();
+  if (key === "simulation" && SIM) drawRev();
 }
 
 /* ================= ROBUSTNESS SIMULATION (CRIME) ================= */
@@ -1523,7 +1541,7 @@ function openTab(key, updateUrl = true) {
   moveIndicator(tabSelector, previousTab);
   if (updateUrl && list.getBoundingClientRect().top <= 0) window.scrollTo(0, 0);
   hideTip();
-  if (key === "sensitivity") drawCurves();
+  renderView(key);
   revealPanel(document.getElementById("panel-" + key));
   const hash = key === "compare" ? "" : "#" + key;
   if (updateUrl && location.hash !== hash) history.pushState(null, "", location.pathname + location.search + hash);
@@ -1567,7 +1585,10 @@ const refreshComparison = startComparison();
   if (s) Object.assign(state, { fam: s.family, variant: s.variant, style: s.style }); }
 render();
 buildTabs();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCurves, 200); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+  if ($("#tab-sensitivity").getAttribute("aria-selected") === "true") drawCurves();
+  else dirtyViews.add("sensitivity");
+}, 200); });
 </script>
 </body>
 </html>

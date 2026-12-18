@@ -29,6 +29,8 @@ labs = {r["W"]: r["Spesifikasi"] for r in crit}
 C = {r["W"]: r for r in crit}
 
 def check_cards(page, spec):
+    # Validate each view on demand without changing the current URL or control focus.
+    page.evaluate("() => ['results', 'simulation', 'tables'].forEach(renderView)")
     cards = page.locator(".idx")
     for i, ix in enumerate(["Moran's I", "Geary's C"]):
         r = G[(V, spec, ix)]
@@ -54,6 +56,7 @@ with sync_playwright() as p:
     n = 0
     assert page.locator("[role=tabpanel]:visible").count() == 1
     assert page.locator("#panel-compare").is_visible()
+    assert page.locator("#mapLisa svg, #cmp tbody tr, #dotplot svg, #mult svg").count() == 0
     assert page.locator("[role=tab]").count() == 7 and page.locator("#selVar").count() == 0
     classes = {(r["spec_id"], r["POLYID"]): r["class_fdr"] for r in lisa if r["var"] == V}
     assert page.locator("#comp-spec, #board button").count() == 0
@@ -303,8 +306,10 @@ with sync_playwright() as p:
     e.on("pageerror", lambda x: errors.append(str(x)))
     e.goto(base); e.wait_for_selector("[role=tab][aria-selected=true]")
     assert e.evaluate("document.documentElement.lang") == "en"
+    e.click("#tab-results")
     assert e.locator(".idx .big").first.inner_text() == "{:.4f}".format(float(G[(V, "idw1_W", "Moran's I")]["stat"]))
     assert e.inner_text(".hero .pick").strip() == best["Spesifikasi"].replace(",", ".")
+    e.click("#tab-simulation")
     assert e.locator(".classboard .b-Menengah").first.inner_text().strip() == "Intermediate"
     lc = next(r for r in csv.DictReader(open(proj / "output/csv/20b_sensitivitas_lokal.csv", encoding="utf-8")) if r["var"] == V)
     assert f"{lc['Sig. FDR min']}–{lc['Sig. FDR maks']}" in e.inner_text("#tujuan"), e.inner_text("#tujuan")[:200]
