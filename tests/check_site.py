@@ -33,6 +33,8 @@ SITE_FILES = [
     "assets/fonts/OFL-SourceSerif4.txt",
     "assets/cover/rumah-dan-kendaraan-800.webp",
     "assets/cover/rumah-dan-kendaraan-1200.webp",
+    "assets/js/bot.js",
+    "assets/data/bot-data.json",
 ]
 
 

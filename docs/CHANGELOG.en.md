@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-18: Render spatial analysis views on demand](#2026-12-18-render-spatial-analysis-views-on-demand)
+- [2026-12-21: Add hybrid Spatial Assistant and Cloudflare Worker proxy](#2026-12-21-add-hybrid-spatial-assistant-and-cloudflare-worker-proxy)
+- [`4ce0cbc` (2026-12-18): Render spatial analysis views on demand](#4ce0cbc-2026-12-18-render-spatial-analysis-views-on-demand)
 - [`c959d9e` (2026-12-16): Manage files location](#c959d9e-2026-12-16-manage-files-location)
 - [`c84ae0d` (2026-12-14): Add MIT License](#c84ae0d-2026-12-14-add-mit-license)
 - [`4953ebc` (2026-12-12): Define the LISA test family per weights matrix](#4953ebc-2026-12-12-define-the-lisa-test-family-per-weights-matrix)
@@ -33,7 +34,37 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-18: Render spatial analysis views on demand
+## 2026-12-21: Add hybrid Spatial Assistant and Cloudflare Worker proxy
+
+Added a bilingual hybrid data assistant ("Spatial Assistant" / "Asisten Spasial") to both the landing page and the dashboard, backed by an optional Cloudflare Worker proxy (Gemini primary with Groq failover) and an automatic offline local fallback engine.
+
+### What changed
+
+- **Hybrid data assistant (`assets/js/bot.js`, `assets/data/bot-data.json`):** Floating launcher, greeting nudge, bilingual chat dialog, and quick suggestion chips styled in the site's statistical-archive theme. Uses verified metrics for all 32 weights matrices, 49 neighbourhoods, jackknife checks, and simulation criteria. Runs 100% locally when `WORKER_URL` is empty and switches to AI automatically once a Cloudflare Worker URL is configured.
+- **Cloudflare Worker proxy (`worker/worker.js`, `worker/wrangler.toml`):** CORS-restricted, rate-limited Worker forwarding dashboard context and user questions to Gemini (`gemini-3.5-flash-lite` with fallbacks) and Groq (`llama-3.3-70b-versatile`) without exposing API keys.
+- **Page integration and site build (`index.html`, `dashboard_html/template.html`, `dashboard_html/index.html`, `tests/check_site.py`):** Loaded `assets/js/bot.js` on the landing page, dashboard template, and built dashboard, and registered `assets/js/bot.js` and `assets/data/bot-data.json` in `SITE_FILES` for GitHub Pages builds.
+
+### Changed files (10)
+
+<details>
+<summary>Changed files (10)</summary>
+
+- `A` `assets/data/bot-data.json` — Compact verified JSON summary of 32 weights matrices, 49 neighbourhoods, jackknife, and simulation criteria
+- `A` `assets/js/bot.js` — Bilingual hybrid AI + local fallback Spatial Assistant widget
+- `A` `worker/worker.js` — Cloudflare Worker proxy (Gemini primary, Groq failover)
+- `A` `worker/wrangler.toml` — Wrangler deployment config for `spatial-weights-bot`
+- `M` `dashboard_html/index.html` — Load `../assets/js/bot.js`
+- `M` `dashboard_html/template.html` — Load `../assets/js/bot.js` to stay in sync with built dashboard
+- `M` `docs/CHANGELOG.en.md` — Backfill `4ce0cbc` and record this change
+- `M` `docs/CHANGELOG.id.md` — Backfill `4ce0cbc` and record this change in Indonesian
+- `M` `index.html` — Load `assets/js/bot.js` on the landing page
+- `M` `tests/check_site.py` — Include `assets/js/bot.js` and `assets/data/bot-data.json` in `SITE_FILES`
+
+</details>
+
+---
+
+## `4ce0cbc` (2026-12-18): Render spatial analysis views on demand
 
 The LISA comparison opens first by default. Matrix changes mark other views for refresh when opened.
 

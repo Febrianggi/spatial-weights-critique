@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-18: Gambar panel analisis spasial sesuai kebutuhan](#2026-12-18-gambar-panel-analisis-spasial-sesuai-kebutuhan)
+- [2026-12-21: Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy](#2026-12-21-menambahkan-asisten-spasial-hybrid-dan-cloudflare-worker-proxy)
+- [`4ce0cbc` (2026-12-18): Gambar panel analisis spasial sesuai kebutuhan](#4ce0cbc-2026-12-18-gambar-panel-analisis-spasial-sesuai-kebutuhan)
 - [`c959d9e` (2026-12-16): Merapikan lokasi berkas](#c959d9e-2026-12-16-merapikan-lokasi-berkas)
 - [`c84ae0d` (2026-12-14): Menambahkan Lisensi MIT](#c84ae0d-2026-12-14-menambahkan-lisensi-mit)
 - [`4953ebc` (2026-12-12): Menjelaskan kelompok uji LISA per matriks bobot](#4953ebc-2026-12-12-menjelaskan-kelompok-uji-lisa-per-matriks-bobot)
@@ -33,7 +34,37 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-18: Gambar panel analisis spasial sesuai kebutuhan
+## 2026-12-21: Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy
+
+Menambahkan asisten data hybrid dwibahasa ("Asisten Spasial" / "Spatial Assistant") ke halaman depan dan dashboard, lengkap dengan Cloudflare Worker proxy opsional (Gemini sebagai utama, Groq sebagai cadangan) dan fallback mesin lokal otomatis tanpa internet.
+
+### Ringkasan perubahan
+
+- **Asisten data hybrid (`assets/js/bot.js`, `assets/data/bot-data.json`):** Tombol peluncur melayang, notifikasi sapaan, panel chat dwibahasa, dan chip contoh pertanyaan bergaya arsip statistik. Memakai angka terverifikasi untuk seluruh 32 matriks bobot, 49 wilayah, uji jackknife, dan kriteria simulasi. Berjalan 100% lokal saat `WORKER_URL` kosong dan otomatis memakai AI setelah URL Worker diisi.
+- **Cloudflare Worker proxy (`worker/worker.js`, `worker/wrangler.toml`):** Worker dengan pembatasan CORS dan rate limit yang meneruskan konteks dashboard ke Gemini (`gemini-3.5-flash-lite` beserta fallback) dan Groq (`llama-3.3-70b-versatile`) tanpa mengekspos API key.
+- **Integrasi halaman dan build situs (`index.html`, `dashboard_html/template.html`, `dashboard_html/index.html`, `tests/check_site.py`):** Memuat `assets/js/bot.js` di halaman depan, template dashboard, dan dashboard hasil build, serta mendaftarkan `assets/js/bot.js` dan `assets/data/bot-data.json` ke `SITE_FILES` untuk GitHub Pages.
+
+### Berkas berubah (10)
+
+<details>
+<summary>Berkas berubah (10)</summary>
+
+- `A` `assets/data/bot-data.json` — Ringkasan JSON terverifikasi untuk 32 matriks bobot, 49 wilayah, jackknife, dan kriteria simulasi
+- `A` `assets/js/bot.js` — Widget Asisten Spasial hybrid AI + fallback lokal dwibahasa
+- `A` `worker/worker.js` — Cloudflare Worker proxy (Gemini utama, Groq cadangan)
+- `A` `worker/wrangler.toml` — Konfigurasi deploy Wrangler untuk `spatial-weights-bot`
+- `M` `dashboard_html/index.html` — Memuat `../assets/js/bot.js`
+- `M` `dashboard_html/template.html` — Memuat `../assets/js/bot.js` agar sinkron dengan dashboard hasil build
+- `M` `docs/CHANGELOG.en.md` — Mengisi hash `4ce0cbc` dan mencatat perubahan ini dalam bahasa Inggris
+- `M` `docs/CHANGELOG.id.md` — Mengisi hash `4ce0cbc` dan mencatat perubahan ini
+- `M` `index.html` — Memuat `assets/js/bot.js` di halaman depan
+- `M` `tests/check_site.py` — Menambahkan `assets/js/bot.js` dan `assets/data/bot-data.json` ke `SITE_FILES`
+
+</details>
+
+---
+
+## `4ce0cbc` (2026-12-18): Gambar panel analisis spasial sesuai kebutuhan
 
 Perbandingan LISA tampil pertama secara default. Perubahan matriks menandai panel lain untuk diperbarui saat dibuka.
 
