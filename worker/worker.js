@@ -118,7 +118,7 @@ async function callGroq(apiKey, model, systemPrompt, history, question) {
   }
   messages.push({ role: "user", content: question });
 
-  const res = await fetch("https://api.groq.com/openai/chat/completions", {
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -161,7 +161,8 @@ export default {
       return json({ error: "method_not_allowed" }, 405, cors);
     }
 
-    if (origin && !allowed.includes(origin)) {
+    // Browsers always send Origin on this cross-site POST, so a missing one is not the website.
+    if (!allowed.includes(origin)) {
       return json({ error: "origin_not_allowed" }, 403, cors);
     }
 

@@ -8,7 +8,9 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-21: Add hybrid Spatial Assistant and Cloudflare Worker proxy](#2026-12-21-add-hybrid-spatial-assistant-and-cloudflare-worker-proxy)
+- [2026-12-29: Match the dashboard build time to its data and tighten the assistant proxy](#2026-12-29-match-the-dashboard-build-time-to-its-data-and-tighten-the-assistant-proxy)
+- [`6779129` (2026-12-21): Configure Cloudflare Worker URL for assistant](#6779129-2026-12-21-configure-cloudflare-worker-url-for-assistant)
+- [`d595943` (2026-12-21): Add hybrid Spatial Assistant and Cloudflare Worker proxy](#d595943-2026-12-21-add-hybrid-spatial-assistant-and-cloudflare-worker-proxy)
 - [`4ce0cbc` (2026-12-18): Render spatial analysis views on demand](#4ce0cbc-2026-12-18-render-spatial-analysis-views-on-demand)
 - [`c959d9e` (2026-12-16): Manage files location](#c959d9e-2026-12-16-manage-files-location)
 - [`c84ae0d` (2026-12-14): Add MIT License](#c84ae0d-2026-12-14-add-mit-license)
@@ -34,7 +36,37 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-21: Add hybrid Spatial Assistant and Cloudflare Worker proxy
+## 2026-12-29: Match the dashboard build time to its data and tighten the assistant proxy
+
+The dashboard carried a build time of 12 December and the exported JSON 2 December, although all of their data were equal. The assistant proxy also accepted requests that did not come from a website, and its backup provider had a wrong address.
+
+### What changed
+
+- **Build time (`dashboard_html/index.html`):** it now shows the time in `output/json/columbus_results.json` and the RDS file. No figure changed.
+- **New check (`tests/check_site.py`):** the test fails when the data in the dashboard and the exported JSON differ.
+- **Assistant proxy (`worker/worker.js`):** a question without an `Origin` header is refused, and the Groq address has its missing `/v1`. The worker has to be deployed again before this applies.
+
+### Changed files (5)
+
+- `M` `dashboard_html/index.html` — build time of the exported data
+- `M` `tests/check_site.py` — compare the dashboard with the JSON
+- `M` `worker/worker.js` — require an allowed origin, fix the Groq address
+- `M` `docs/CHANGELOG.id.md` — this entry in Indonesian, and the hash of the previous one
+- `M` `docs/CHANGELOG.en.md` — this entry, and the hash of the previous one
+
+---
+
+## `6779129` (2026-12-21): Configure Cloudflare Worker URL for assistant
+
+The dashboard assistant now calls the deployed Cloudflare Worker.
+
+### Changed files (1)
+
+- `M` `assets/js/bot.js` — address of the deployed Worker
+
+---
+
+## `d595943` (2026-12-21): Add hybrid Spatial Assistant and Cloudflare Worker proxy
 
 Added a bilingual hybrid data assistant ("Spatial Assistant" / "Asisten Spasial") to both the landing page and the dashboard, backed by an optional Cloudflare Worker proxy (Gemini primary with Groq failover) and an automatic offline local fallback engine.
 

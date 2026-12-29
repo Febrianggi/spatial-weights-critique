@@ -8,7 +8,9 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-21: Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy](#2026-12-21-menambahkan-asisten-spasial-hybrid-dan-cloudflare-worker-proxy)
+- [2026-12-29: Samakan waktu build dashboard dengan datanya dan perketat proxy asisten](#2026-12-29-samakan-waktu-build-dashboard-dengan-datanya-dan-perketat-proxy-asisten)
+- [`6779129` (2026-12-21): Atur URL Cloudflare Worker untuk asisten](#6779129-2026-12-21-atur-url-cloudflare-worker-untuk-asisten)
+- [`d595943` (2026-12-21): Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy](#d595943-2026-12-21-menambahkan-asisten-spasial-hybrid-dan-cloudflare-worker-proxy)
 - [`4ce0cbc` (2026-12-18): Gambar panel analisis spasial sesuai kebutuhan](#4ce0cbc-2026-12-18-gambar-panel-analisis-spasial-sesuai-kebutuhan)
 - [`c959d9e` (2026-12-16): Merapikan lokasi berkas](#c959d9e-2026-12-16-merapikan-lokasi-berkas)
 - [`c84ae0d` (2026-12-14): Menambahkan Lisensi MIT](#c84ae0d-2026-12-14-menambahkan-lisensi-mit)
@@ -34,7 +36,37 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-21: Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy
+## 2026-12-29: Samakan waktu build dashboard dengan datanya dan perketat proxy asisten
+
+Dashboard mencatat waktu build 12 Desember dan JSON hasil ekspor 2 Desember, padahal seluruh datanya sama. Proxy asisten juga menerima permintaan yang tidak datang dari situs web, dan alamat penyedia cadangannya salah.
+
+### Ringkasan perubahan
+
+- **Waktu build (`dashboard_html/index.html`):** sekarang sama dengan `output/json/columbus_results.json` dan berkas RDS. Tidak ada angka yang berubah.
+- **Pemeriksaan baru (`tests/check_site.py`):** tes gagal kalau data di dashboard berbeda dari JSON hasil ekspor.
+- **Proxy asisten (`worker/worker.js`):** pertanyaan tanpa header `Origin` ditolak, dan alamat Groq mendapat `/v1` yang tertinggal. Worker perlu di-deploy ulang supaya ini berlaku.
+
+### Berkas berubah (5)
+
+- `M` `dashboard_html/index.html` — waktu build data hasil ekspor
+- `M` `tests/check_site.py` — membandingkan dashboard dengan JSON
+- `M` `worker/worker.js` — mewajibkan origin yang diizinkan, memperbaiki alamat Groq
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri sebelumnya
+- `M` `docs/CHANGELOG.en.md` — entri ini dalam bahasa Inggris, dan hash entri sebelumnya
+
+---
+
+## `6779129` (2026-12-21): Atur URL Cloudflare Worker untuk asisten
+
+Asisten dashboard sekarang memanggil Cloudflare Worker yang sudah di-deploy.
+
+### Berkas berubah (1)
+
+- `M` `assets/js/bot.js` — alamat Worker yang sudah di-deploy
+
+---
+
+## `d595943` (2026-12-21): Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy
 
 Menambahkan asisten data hybrid dwibahasa ("Asisten Spasial" / "Spatial Assistant") ke halaman depan dan dashboard, lengkap dengan Cloudflare Worker proxy opsional (Gemini sebagai utama, Groq sebagai cadangan) dan fallback mesin lokal otomatis tanpa internet.
 

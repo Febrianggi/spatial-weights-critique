@@ -4,6 +4,7 @@
     python tests/check_site.py --build-only _site   # only assemble the site (used by the Pages workflow)
 
 Checks:
+  0. data: the dashboard embeds exactly output/json/columbus_results.json, including the build time;
   1. static: every relative href/src/url() in every HTML page resolves to a file inside the site, every
      #anchor exists, and no link starts with "/" (a root-absolute link breaks under /<repo>/ on GitHub Pages);
   2. browser: the site is served at http://127.0.0.1:<port>/<subpath>/ like GitHub Pages serves a project site,
@@ -11,7 +12,7 @@ Checks:
      languages. Any 4xx/5xx response, request outside the subpath, or console error fails the check.
 Set CHROME_PATH to use a specific Chrome binary.
 """
-import functools, http.server, os, pathlib, re, shutil, sys, threading
+import functools, http.server, json, os, pathlib, re, shutil, sys, threading
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 
@@ -74,6 +75,16 @@ class Links(HTMLParser):
     def handle_data(self, data):
         if self._style:
             self.refs += [("style", u) for u in re.findall(r"url\(['\"]?([^'\")]+)", data)]
+
+
+def data_check() -> int:
+    html = (ROOT / "dashboard_html/index.html").read_text(encoding="utf-8")
+    embedded, _ = json.JSONDecoder().raw_decode(html, html.index("const DATA = ") + len("const DATA = "))
+    exported = json.loads((ROOT / "output/json/columbus_results.json").read_text(encoding="utf-8"))
+    same = embedded == exported
+    print("data: dashboard matches columbus_results.json" if same else
+          f"FAIL dashboard data ({embedded['meta']['generated']}) differ from columbus_results.json ({exported['meta']['generated']})")
+    return 0 if same else 1
 
 
 def static_check(site: pathlib.Path) -> int:
@@ -211,7 +222,7 @@ if __name__ == "__main__":
         print(f"site built in {out}: {len(SITE_FILES)} files + .nojekyll")
         sys.exit(0)
     site = build((ROOT / "_site").resolve())
-    bad = static_check(site)
+    bad = data_check() + static_check(site)
     bad += browser_check(site)
     print("OK: site ready for GitHub Pages" if bad == 0 else f"FAILED: {bad} problems")
     sys.exit(1 if bad else 0)
