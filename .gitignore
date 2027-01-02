@@ -25,3 +25,6 @@ desktop.ini
 # GitHub Pages build (tests/check_site.py)
 _site/
 _serve/
+
+# Cloudflare Wrangler cache (holds account details; never commit it)
+.wrangler/

@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2027-01-02: Asisten hanya memakai Gemini](#2027-01-02-asisten-hanya-memakai-gemini)
+- [2027-01-02: Abaikan cache Wrangler](#2027-01-02-abaikan-cache-wrangler)
+- [`547e0e5` (2027-01-02): Asisten hanya memakai Gemini](#547e0e5-2027-01-02-asisten-hanya-memakai-gemini)
 - [`f226d88` (2027-01-02): Sembunyikan scrollbar abu-abu](#f226d88-2027-01-02-sembunyikan-scrollbar-abu-abu)
 - [`4b5e481` (2026-12-29): Samakan waktu build dashboard dengan datanya dan perketat proxy asisten](#4b5e481-2026-12-29-samakan-waktu-build-dashboard-dengan-datanya-dan-perketat-proxy-asisten)
 - [`6779129` (2026-12-21): Atur URL Cloudflare Worker untuk asisten](#6779129-2026-12-21-atur-url-cloudflare-worker-untuk-asisten)
@@ -38,7 +39,17 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2027-01-02: Asisten hanya memakai Gemini
+## 2027-01-02: Abaikan cache Wrangler
+
+`.wrangler/` kini diabaikan Git. Folder itu dibuat `wrangler deploy` di `worker/` dan berisi data akun Cloudflare, jadi tidak boleh ikut ter-commit. Folder ini belum pernah ada di riwayat repositori.
+
+### Berkas berubah (3)
+
+- `M` `.gitignore` — mengabaikan `.wrangler/`
+- `M` `docs/CHANGELOG.en.md` — entri ini dalam bahasa Inggris, dan hash entri sebelumnya
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri sebelumnya
+
+## `547e0e5` (2027-01-02): Asisten hanya memakai Gemini
 
 Layanan AI cadangan dihapus karena tidak dipakai. Asisten sekarang hanya memakai Google Gemini, dan tetap menjawab dari data situs kalau Gemini tidak tersambung.
 

@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2027-01-02: The assistant uses Gemini only](#2027-01-02-the-assistant-uses-gemini-only)
+- [2027-01-02: Ignore the Wrangler cache](#2027-01-02-ignore-the-wrangler-cache)
+- [`547e0e5` (2027-01-02): The assistant uses Gemini only](#547e0e5-2027-01-02-the-assistant-uses-gemini-only)
 - [`f226d88` (2027-01-02): Hide the grey scrollbar](#f226d88-2027-01-02-hide-the-grey-scrollbar)
 - [`4b5e481` (2026-12-29): Match the dashboard build time to its data and tighten the assistant proxy](#4b5e481-2026-12-29-match-the-dashboard-build-time-to-its-data-and-tighten-the-assistant-proxy)
 - [`6779129` (2026-12-21): Configure Cloudflare Worker URL for assistant](#6779129-2026-12-21-configure-cloudflare-worker-url-for-assistant)
@@ -38,7 +39,17 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2027-01-02: The assistant uses Gemini only
+## 2027-01-02: Ignore the Wrangler cache
+
+Git now ignores `.wrangler/`. `wrangler deploy` creates it in `worker/` and it holds Cloudflare account details, so it must never be committed. It has never been in the history of this repository.
+
+### Changed files (3)
+
+- `M` `.gitignore` — ignores `.wrangler/`
+- `M` `docs/CHANGELOG.en.md` — this entry, and the hash of the previous one
+- `M` `docs/CHANGELOG.id.md` — this entry in Indonesian, and the hash of the previous one
+
+## `547e0e5` (2027-01-02): The assistant uses Gemini only
 
 The backup AI service is removed because it is not used. The assistant now uses Google Gemini only, and still answers from the data of the site when Gemini cannot be reached.
 
