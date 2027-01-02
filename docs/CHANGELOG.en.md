@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-29: Match the dashboard build time to its data and tighten the assistant proxy](#2026-12-29-match-the-dashboard-build-time-to-its-data-and-tighten-the-assistant-proxy)
+- [2027-01-02: Hide the grey scrollbar](#2027-01-02-hide-the-grey-scrollbar)
+- [`4b5e481` (2026-12-29): Match the dashboard build time to its data and tighten the assistant proxy](#4b5e481-2026-12-29-match-the-dashboard-build-time-to-its-data-and-tighten-the-assistant-proxy)
 - [`6779129` (2026-12-21): Configure Cloudflare Worker URL for assistant](#6779129-2026-12-21-configure-cloudflare-worker-url-for-assistant)
 - [`d595943` (2026-12-21): Add hybrid Spatial Assistant and Cloudflare Worker proxy](#d595943-2026-12-21-add-hybrid-spatial-assistant-and-cloudflare-worker-proxy)
 - [`4ce0cbc` (2026-12-18): Render spatial analysis views on demand](#4ce0cbc-2026-12-18-render-spatial-analysis-views-on-demand)
@@ -36,7 +37,28 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-29: Match the dashboard build time to its data and tighten the assistant proxy
+## 2027-01-02: Hide the grey scrollbar
+
+The grey scrollbar at the right edge of the page is gone. Pages still scroll with the mouse wheel, touch and the keyboard.
+
+### What changed
+
+- **Page and panels (`dashboard_html/template.html`):** the scrollbar of the page and of every panel that scrolls up and down is hidden.
+- **Wide tables (`dashboard_html/template.html`):** areas that scroll sideways keep a thin bar without arrows, so a mouse user can see that there is more.
+
+### Changed files (7)
+
+- `M` `dashboard_html/index.html` — hides the scrollbars
+- `M` `dashboard_html/template.html` — hides the scrollbars
+- `M` `docs/CHANGELOG.en.md` — this entry, and the hash of the previous one
+- `M` `docs/CHANGELOG.id.md` — this entry, and the hash of the previous one
+- `M` `index.html` — hides the scrollbars
+- `M` `report_assets/report.css` — hides the scrollbars
+- `M` `reports/Columbus_Spatial_Analysis.html` — hides the scrollbars
+
+---
+
+## `4b5e481` (2026-12-29): Match the dashboard build time to its data and tighten the assistant proxy
 
 The dashboard carried a build time of 12 December and the exported JSON 2 December, although all of their data were equal. The assistant proxy also accepted requests that did not come from a website, and its backup provider had a wrong address.
 

@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2026-12-29: Samakan waktu build dashboard dengan datanya dan perketat proxy asisten](#2026-12-29-samakan-waktu-build-dashboard-dengan-datanya-dan-perketat-proxy-asisten)
+- [2027-01-02: Sembunyikan scrollbar abu-abu](#2027-01-02-sembunyikan-scrollbar-abu-abu)
+- [`4b5e481` (2026-12-29): Samakan waktu build dashboard dengan datanya dan perketat proxy asisten](#4b5e481-2026-12-29-samakan-waktu-build-dashboard-dengan-datanya-dan-perketat-proxy-asisten)
 - [`6779129` (2026-12-21): Atur URL Cloudflare Worker untuk asisten](#6779129-2026-12-21-atur-url-cloudflare-worker-untuk-asisten)
 - [`d595943` (2026-12-21): Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy](#d595943-2026-12-21-menambahkan-asisten-spasial-hybrid-dan-cloudflare-worker-proxy)
 - [`4ce0cbc` (2026-12-18): Gambar panel analisis spasial sesuai kebutuhan](#4ce0cbc-2026-12-18-gambar-panel-analisis-spasial-sesuai-kebutuhan)
@@ -36,7 +37,28 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2026-12-29: Samakan waktu build dashboard dengan datanya dan perketat proxy asisten
+## 2027-01-02: Sembunyikan scrollbar abu-abu
+
+Scrollbar abu-abu di tepi kanan halaman sudah tidak tampil. Halaman tetap bisa digulir dengan roda mouse, sentuhan, dan keyboard.
+
+### Ringkasan perubahan
+
+- **Halaman dan panel (`dashboard_html/template.html`):** scrollbar halaman dan semua panel yang bergulir naik turun disembunyikan.
+- **Tabel lebar (`dashboard_html/template.html`):** bagian yang bergulir ke samping tetap punya garis tipis tanpa panah, supaya pengguna mouse tahu masih ada isi lain.
+
+### Berkas berubah (7)
+
+- `M` `dashboard_html/index.html` — menyembunyikan scrollbar
+- `M` `dashboard_html/template.html` — menyembunyikan scrollbar
+- `M` `docs/CHANGELOG.en.md` — entri ini, dan hash entri sebelumnya
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri sebelumnya
+- `M` `index.html` — menyembunyikan scrollbar
+- `M` `report_assets/report.css` — menyembunyikan scrollbar
+- `M` `reports/Columbus_Spatial_Analysis.html` — menyembunyikan scrollbar
+
+---
+
+## `4b5e481` (2026-12-29): Samakan waktu build dashboard dengan datanya dan perketat proxy asisten
 
 Dashboard mencatat waktu build 12 Desember dan JSON hasil ekspor 2 Desember, padahal seluruh datanya sama. Proxy asisten juga menerima permintaan yang tidak datang dari situs web, dan alamat penyedia cadangannya salah.
 
