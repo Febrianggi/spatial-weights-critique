@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2027-01-02: Sembunyikan scrollbar abu-abu](#2027-01-02-sembunyikan-scrollbar-abu-abu)
+- [2027-01-02: Asisten hanya memakai Gemini](#2027-01-02-asisten-hanya-memakai-gemini)
+- [`f226d88` (2027-01-02): Sembunyikan scrollbar abu-abu](#f226d88-2027-01-02-sembunyikan-scrollbar-abu-abu)
 - [`4b5e481` (2026-12-29): Samakan waktu build dashboard dengan datanya dan perketat proxy asisten](#4b5e481-2026-12-29-samakan-waktu-build-dashboard-dengan-datanya-dan-perketat-proxy-asisten)
 - [`6779129` (2026-12-21): Atur URL Cloudflare Worker untuk asisten](#6779129-2026-12-21-atur-url-cloudflare-worker-untuk-asisten)
 - [`d595943` (2026-12-21): Menambahkan Asisten Spasial hybrid dan Cloudflare Worker proxy](#d595943-2026-12-21-menambahkan-asisten-spasial-hybrid-dan-cloudflare-worker-proxy)
@@ -37,7 +38,26 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2027-01-02: Sembunyikan scrollbar abu-abu
+## 2027-01-02: Asisten hanya memakai Gemini
+
+Layanan AI cadangan dihapus karena tidak dipakai. Asisten sekarang hanya memakai Google Gemini, dan tetap menjawab dari data situs kalau Gemini tidak tersambung.
+
+### Ringkasan perubahan
+
+- **Worker (`worker/worker.js`, `worker/wrangler.toml`):** kode dan pengaturan layanan cadangan dihapus. Model Gemini cadangan yang lama diganti `gemini-3.8-flash`. Worker perlu di-deploy ulang supaya ini berlaku.
+- **Tampilan (`assets/js/bot.js`):** keterangan di bawah jawaban hanya menyebut Gemini.
+
+### Berkas berubah (5)
+
+- `M` `assets/js/bot.js` — menyebut Gemini sebagai sumber jawaban
+- `M` `docs/CHANGELOG.en.md` — entri ini, dan hash entri sebelumnya
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri sebelumnya
+- `M` `worker/worker.js` — hanya bertanya ke Gemini
+- `M` `worker/wrangler.toml` — pengaturan layanan yang dihapus sudah tidak ada
+
+---
+
+## `f226d88` (2027-01-02): Sembunyikan scrollbar abu-abu
 
 Scrollbar abu-abu di tepi kanan halaman sudah tidak tampil. Halaman tetap bisa digulir dengan roda mouse, sentuhan, dan keyboard.
 

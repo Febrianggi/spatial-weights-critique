@@ -1,7 +1,7 @@
 /*
   Hybrid data assistant for Spatial Weights Critique (Columbus, Ohio 1980 CRIME).
   - When WORKER_URL is configured, sends the question plus a compact verified context
-    from assets/data/bot-data.json to the Cloudflare Worker proxy (Gemini primary, Groq failover).
+    from assets/data/bot-data.json to the Cloudflare Worker proxy (Gemini).
   - When WORKER_URL is empty, offline, or the proxy is unavailable/rate-limited, falls back
     automatically to a local bilingual rule engine with zero external requests.
   Used by both the landing page (/) and the dashboard (/dashboard_html/).
@@ -57,7 +57,7 @@ const WORKER_URL = "https://spatial-weights-bot.febrianggicaesarimmanuel.workers
         "Hasil jackknife?"
       ],
       footLocal: "Mode lokal: Tidak ada AI yang terlibat.",
-      footAi: (prov) => `Dijawab AI (${prov === "groq" ? "Groq" : "Gemini"}) berdasarkan data dashboard.`,
+      footAi: "Dijawab AI (Gemini) berdasarkan data dashboard.",
       help: "Coba sebut nama matriks (misalnya \"Queen W\", \"1/d W\", \"knn2_W\", \"band165_W\"), bandingkan dua matriks, tanya \"rekomendasi\", \"rentang Moran/LISA\", \"jackknife\", \"simulasi\", atau \"POLYID 16\".",
       nf: (v, d = 2) => Number(v).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d })
     },
@@ -84,7 +84,7 @@ const WORKER_URL = "https://spatial-weights-bot.febrianggicaesarimmanuel.workers
         "Jackknife results?"
       ],
       footLocal: "Local mode: No AI involved.",
-      footAi: (prov) => `Answered by AI (${prov === "groq" ? "Groq" : "Gemini"}) from dashboard data.`,
+      footAi: "Answered by AI (Gemini) from dashboard data.",
       help: "Try naming a matrix (e.g. \"Queen W\", \"1/d W\", \"knn2_W\", \"band165_W\"), comparing two matrices, or asking about \"recommendation\", \"Moran/LISA range\", \"jackknife\", \"simulation\", or \"POLYID 16\".",
       nf: (v, d = 2) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
     }
@@ -373,7 +373,7 @@ const WORKER_URL = "https://spatial-weights-bot.febrianggicaesarimmanuel.workers
         if (res.ok) {
           const body = await res.json();
           if (body && body.reply) {
-            return { text: body.reply, mode: "ai", provider: body.provider || "gemini" };
+            return { text: body.reply, mode: "ai" };
           }
         }
       } catch (_) {
@@ -437,7 +437,7 @@ const WORKER_URL = "https://spatial-weights-bot.febrianggicaesarimmanuel.workers
     input.setAttribute("aria-label", t.label);
     input.placeholder = t.placeholder;
     sendBtn.textContent = t.send;
-    foot.textContent = lastFootMode.mode === "ai" ? t.footAi(lastFootMode.provider) : t.footLocal;
+    foot.textContent = lastFootMode.mode === "ai" ? t.footAi : t.footLocal;
     chips.innerHTML = "";
     t.suggestions.forEach((q) => {
       const b = document.createElement("button");
@@ -503,7 +503,7 @@ const WORKER_URL = "https://spatial-weights-bot.febrianggicaesarimmanuel.workers
       const res = await ask(q);
       replyEl.textContent = res.text;
       lastFootMode = res;
-      foot.textContent = res.mode === "ai" ? UI[getLang()].footAi(res.provider) : UI[getLang()].footLocal;
+      foot.textContent = res.mode === "ai" ? UI[getLang()].footAi : UI[getLang()].footLocal;
       history.push({ role: "user", text: q }, { role: "assistant", text: res.text });
     } catch (_) {
       replyEl.textContent = UI[getLang()].error;
